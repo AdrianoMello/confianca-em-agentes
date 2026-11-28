@@ -1,0 +1,1196 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Balcão de credenciamento</title>
+<meta name="description" content="Protótipo de design de uma ferramenta de credenciamento em que o agente preenche o cadastro e o atendente confere as exceções.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* Tokens: os mesmos valores do DESIGN.md desta pasta. Cor, tamanho, espaço e sombra só aqui.
+   Ferramenta de balcão em três colunas: etapas, atendimento, pendências e credencial. */
+:root {
+  color-scheme: light;
+  --superficie: #eef0f3;
+  --superficie-elevada: #fff;
+  --superficie-funda: #e6e9ed;
+  --campo: #fbfbfc;
+  --linha-hover: #f5f7f9;
+  --texto: #161b22;
+  --texto-suave: #5a6472;
+  --borda: color-mix(in oklch, var(--texto) 14%, transparent);
+  --borda-forte: color-mix(in oklch, var(--texto) 30%, transparent);
+  --acao: #161b22;
+  --sobre-acao: #fff;
+  --ok: #1d6b3a;
+  --ok-fundo: #e8f3ec;
+  --atencao: #8a5300;
+  --atencao-fundo: #fff4e0;
+  --bloqueio: #b42318;
+  --bloqueio-fundo: #fdecea;
+  /* A credencial é um objeto: fica clara nos dois temas. */
+  --plena: #0e5f59;
+  --convenio: #2b4c7e;
+  --atividades: #7a4f00;
+  --sobre-credencial: #fff;
+  --cartao-fundo: #fff;
+  --cartao-texto: #161b22;
+  --cartao-suave: #4a5361;
+  --cartao-foto: #e6e8eb;
+  --cartao-traco: #b9bec6;
+
+  --fonte: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* Escala de tipos: 5 tamanhos, 2 pesos. */
+  --t-micro: 12px; --t-pequeno: 14px; --t-corpo: 16px; --t-titulo: 18px; --t-destaque: 22px;
+  --peso-normal: 400; --peso-forte: 600;
+  /* Escala de espaço: múltiplos de 4. */
+  --e1: 4px; --e2: 8px; --e3: 12px; --e4: 16px; --e5: 24px; --e6: 32px;
+  --raio-p: 4px; --raio-m: 6px; --raio-g: 10px;
+  --icone: 16px; --icone-nav: 20px;
+  --ease-saida: cubic-bezier(0.23, 1, 0.32, 1);
+  --topo: 56px;
+
+  /* Acabamento (ui-ux.md, seção 11). A luz vem de cima: botão sobe, campo afunda.
+     Sombras em duas camadas (contato e ambiente), tingidas com o tom da tinta. */
+  --elev-1: 0 1px 2px oklch(24% 0.02 255 / 0.06), 0 1px 3px oklch(24% 0.02 255 / 0.05);
+  --elev-2: 0 2px 4px oklch(24% 0.02 255 / 0.06), 0 8px 20px -6px oklch(24% 0.02 255 / 0.16);
+  --elev-3: 0 4px 8px oklch(24% 0.02 255 / 0.08), 0 18px 36px -10px oklch(24% 0.02 255 / 0.28);
+  --brilho-botao: linear-gradient(to bottom, oklch(100% 0 0 / 0.12), oklch(100% 0 0 / 0));
+  --relevo-primario: inset 0 1px 0 oklch(100% 0 0 / 0.2), 0 1px 2px oklch(24% 0.02 255 / 0.3), 0 3px 8px -2px oklch(24% 0.02 255 / 0.28);
+  --relevo-secundario: inset 0 -1px 0 oklch(24% 0.02 255 / 0.08), 0 1px 2px oklch(24% 0.02 255 / 0.08);
+  --apertado: inset 0 1px 3px oklch(0% 0 0 / 0.25);
+  --afundado: inset 0 1px 2px oklch(24% 0.02 255 / 0.07);
+  --anel: 0 0 0 3px oklch(24% 0.02 255 / 0.16);
+  --brilho-cartao: linear-gradient(160deg, oklch(100% 0 0 / 0.16), oklch(100% 0 0 / 0) 55%);
+  --selecao: oklch(24% 0.02 255 / 0.14);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --superficie: #0d1014;
+    --superficie-elevada: #171b21;
+    --superficie-funda: #1f242c;
+    --campo: #12161b;
+    --linha-hover: #1c2128;
+    --texto: #e6e9ed;
+    --texto-suave: #9aa3ae;
+    --acao: #e6e9ed;
+    --sobre-acao: #0f1216;
+    --ok: #73c793;
+    --ok-fundo: #15281d;
+    --atencao: #e9b05b;
+    --atencao-fundo: #2c2112;
+    --bloqueio: #f28b82;
+    --bloqueio-fundo: #321715;
+    /* No escuro a sombra quase some: a altura vem da superfície mais clara e do realce no topo. */
+    --elev-1: inset 0 1px 0 oklch(100% 0 0 / 0.05), 0 1px 2px oklch(0% 0 0 / 0.4);
+    --elev-2: inset 0 1px 0 oklch(100% 0 0 / 0.06), 0 8px 20px -6px oklch(0% 0 0 / 0.6);
+    --elev-3: inset 0 1px 0 oklch(100% 0 0 / 0.08), 0 18px 36px -10px oklch(0% 0 0 / 0.7);
+    --brilho-botao: linear-gradient(to bottom, oklch(100% 0 0 / 0), oklch(0% 0 0 / 0.08));
+    --relevo-primario: inset 0 1px 0 oklch(100% 0 0 / 0.6), 0 1px 2px oklch(0% 0 0 / 0.5), 0 3px 8px -2px oklch(0% 0 0 / 0.5);
+    --relevo-secundario: inset 0 1px 0 oklch(100% 0 0 / 0.06), 0 1px 2px oklch(0% 0 0 / 0.4);
+    --apertado: inset 0 1px 3px oklch(0% 0 0 / 0.45);
+    --afundado: inset 0 1px 2px oklch(0% 0 0 / 0.35);
+    --anel: 0 0 0 3px oklch(100% 0 0 / 0.2);
+    --selecao: oklch(100% 0 0 / 0.18);
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --superficie: #0d1014;
+  --superficie-elevada: #171b21;
+  --superficie-funda: #1f242c;
+  --campo: #12161b;
+  --linha-hover: #1c2128;
+  --texto: #e6e9ed;
+  --texto-suave: #9aa3ae;
+  --acao: #e6e9ed;
+  --sobre-acao: #0f1216;
+  --ok: #73c793;
+  --ok-fundo: #15281d;
+  --atencao: #e9b05b;
+  --atencao-fundo: #2c2112;
+  --bloqueio: #f28b82;
+  --bloqueio-fundo: #321715;
+  --elev-1: inset 0 1px 0 oklch(100% 0 0 / 0.05), 0 1px 2px oklch(0% 0 0 / 0.4);
+  --elev-2: inset 0 1px 0 oklch(100% 0 0 / 0.06), 0 8px 20px -6px oklch(0% 0 0 / 0.6);
+  --elev-3: inset 0 1px 0 oklch(100% 0 0 / 0.08), 0 18px 36px -10px oklch(0% 0 0 / 0.7);
+  --brilho-botao: linear-gradient(to bottom, oklch(100% 0 0 / 0), oklch(0% 0 0 / 0.08));
+  --relevo-primario: inset 0 1px 0 oklch(100% 0 0 / 0.6), 0 1px 2px oklch(0% 0 0 / 0.5), 0 3px 8px -2px oklch(0% 0 0 / 0.5);
+  --relevo-secundario: inset 0 1px 0 oklch(100% 0 0 / 0.06), 0 1px 2px oklch(0% 0 0 / 0.4);
+  --apertado: inset 0 1px 3px oklch(0% 0 0 / 0.45);
+  --afundado: inset 0 1px 2px oklch(0% 0 0 / 0.35);
+  --anel: 0 0 0 3px oklch(100% 0 0 / 0.2);
+  --selecao: oklch(100% 0 0 / 0.18);
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  font: var(--peso-normal) var(--t-corpo)/1.5 var(--fonte);
+  font-variant-numeric: tabular-nums;
+  background: var(--superficie);
+  color: var(--texto);
+}
+h1, h2, h3 { margin: 0; line-height: 1.25; text-wrap: balance; font-weight: var(--peso-forte); }
+h1 { letter-spacing: -0.01em; }
+::selection { background: var(--selecao); }
+/* A faixa da área segura do celular, na cor do topo. */
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 30; background: var(--superficie-elevada); }
+p { margin: 0; text-wrap: pretty; }
+b, strong, th { font-weight: var(--peso-forte); }
+button, input, select { font: inherit; color: inherit; }
+/* Zera os espaços padrão do navegador: quem define espaço é a escala. */
+input[type="checkbox"], input[type="radio"] { margin: 0; }
+legend { padding: 0; }
+:focus-visible { outline: 2px solid var(--texto); outline-offset: 2px; border-radius: var(--raio-p); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.pular { position: absolute; left: var(--e4); top: -100px; background: var(--acao); color: var(--sobre-acao); padding: var(--e2) var(--e4); border-radius: var(--raio-m); z-index: 50; }
+.pular:focus { top: var(--e2); }
+.suave { color: var(--texto-suave); }
+.pequeno { font-size: var(--t-pequeno); }
+.pag { color: var(--texto-suave); white-space: nowrap; }
+/* Tecla com cara de tecla: borda de baixo mais grossa e um realce. */
+kbd { font: var(--peso-forte) var(--t-micro)/1 var(--fonte); background: var(--superficie-elevada); border: 1px solid var(--borda-forte); border-bottom-width: 2px; border-radius: var(--raio-p); padding: var(--e1) var(--e2); color: var(--texto-suave); box-shadow: var(--relevo-secundario); }
+
+/* Ícones: um conjunto de traço (24 px, traço 2), sempre com texto ao lado. */
+.icone { width: var(--icone); height: var(--icone); flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vertical-align: -3px; }
+.icone.nav { width: var(--icone-nav); height: var(--icone-nav); }
+.com-icone { display: inline-flex; align-items: center; gap: var(--e2); }
+@media (prefers-reduced-motion: no-preference) {
+  .desenhar .traco { stroke-dasharray: 24; stroke-dashoffset: 24; animation: desenhar 300ms var(--ease-saida) 120ms forwards; }
+  @keyframes desenhar { to { stroke-dashoffset: 0; } }
+}
+
+/* Topo */
+.topo {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20;
+  box-shadow: var(--elev-1);
+  display: flex; align-items: center; gap: var(--e5);
+  min-height: var(--topo); padding: var(--e2) var(--e5);
+  background: var(--superficie-elevada); border-bottom: 1px solid var(--borda);
+}
+.marca { font-weight: var(--peso-forte); font-size: var(--t-titulo); white-space: nowrap; }
+.selo { display: inline-block; font: var(--peso-forte) var(--t-micro)/1 var(--fonte); padding: var(--e1) var(--e2); border-radius: var(--raio-p); background: var(--superficie-funda); color: var(--texto-suave); vertical-align: 2px; margin-left: var(--e1); }
+.busca { display: flex; align-items: center; gap: var(--e2); flex: 1; max-width: 420px; position: relative; }
+.busca .icone { position: absolute; left: var(--e3); color: var(--texto-suave); pointer-events: none; }
+.busca input { flex: 1; min-width: 0; height: 36px; padding: 0 var(--e3) 0 36px; border: 1px solid var(--borda-forte); border-radius: var(--raio-m); background: var(--campo); box-shadow: var(--afundado); }
+.topo-caso { display: flex; align-items: center; gap: var(--e2); font-size: var(--t-pequeno); min-width: 0; max-width: 100%; }
+.topo-caso select { min-width: 0; flex: 1; height: 36px; border: 1px solid var(--borda-forte); border-radius: var(--raio-m); background: var(--superficie-elevada); padding: 0 var(--e2); font-size: var(--t-pequeno); box-shadow: var(--relevo-secundario); cursor: pointer; }
+/* Campo afunda; no foco, a borda escurece e o anel aparece. */
+.busca input:focus-visible, .campo input:focus-visible, .campo select:focus-visible, .topo-caso select:focus-visible { outline: none; border-color: var(--texto); box-shadow: var(--afundado), var(--anel); }
+::placeholder { color: var(--texto-suave); opacity: 1; }
+.atendente { margin-left: auto; font-size: var(--t-pequeno); color: var(--texto-suave); white-space: nowrap; }
+.aviso-prototipo { max-width: 1600px; margin: var(--e4) auto 0; padding: 0 var(--e5); font-size: var(--t-pequeno); color: var(--texto-suave); }
+
+/* Estrutura */
+.layout {
+  display: grid; grid-template-columns: 200px minmax(0, 1fr) 360px;
+  grid-template-areas: "etapas principal lateral";
+  gap: var(--e5); align-items: start;
+  max-width: 1600px; margin: 0 auto; padding: var(--e4) var(--e5) var(--e6);
+}
+.etapas { grid-area: etapas; position: sticky; top: calc(var(--topo) + var(--e4)); }
+main { grid-area: principal; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--e4); min-width: 0; }
+.lateral { grid-area: lateral; position: sticky; top: calc(var(--topo) + var(--e4)); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--e4); min-width: 0; max-height: calc(100dvh - var(--topo) - var(--e5)); overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; scrollbar-width: thin; scrollbar-color: var(--borda-forte) transparent; padding: 0 var(--e1) var(--e2) 0; }
+
+.etapas ol { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--e1); }
+.etapas a { display: flex; align-items: center; gap: var(--e2); min-height: 40px; padding: var(--e2) var(--e3); border-radius: var(--raio-m); color: inherit; text-decoration: none; }
+.etapas a .icone { color: var(--texto-suave); }
+.etapas a .contagem { margin-left: auto; }
+.etapas a:hover { background: var(--superficie-funda); }
+/* A seção em que você está sobe um nível, em vez de ganhar uma barra colorida. */
+.etapas a[aria-current="true"] { background: var(--superficie-elevada); box-shadow: var(--elev-1); font-weight: var(--peso-forte); }
+.etapas a[aria-current="true"] .icone { color: var(--texto); }
+.contagem { font: var(--peso-forte) var(--t-micro)/1 var(--fonte); padding: var(--e1) var(--e2); border-radius: 999px; white-space: nowrap; }
+.contagem.falta { background: var(--bloqueio-fundo); color: var(--bloqueio); }
+.contagem.duvida { background: var(--atencao-fundo); color: var(--atencao); }
+.contagem.ok { background: var(--ok-fundo); color: var(--ok); }
+
+.painel { min-width: 0; background: var(--superficie-elevada); border: 1px solid var(--borda); border-radius: var(--raio-g); padding: var(--e5); box-shadow: var(--elev-1); scroll-margin-top: calc(var(--topo) + var(--e4)); }
+.painel > header { display: flex; justify-content: space-between; align-items: center; gap: var(--e3); margin-bottom: var(--e4); flex-wrap: wrap; }
+.painel h2 { font-size: var(--t-titulo); }
+.painel h3 { font-size: var(--t-pequeno); color: var(--texto-suave); margin: var(--e5) 0 var(--e3); }
+.painel > header + h3 { margin-top: 0; }
+
+/* Resumo */
+.resumo h1 { font-size: var(--t-destaque); }
+.resumo .linha { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e2) var(--e4); margin-top: var(--e1); color: var(--texto-suave); }
+.tipo { display: inline-block; font: var(--peso-forte) var(--t-micro)/1 var(--fonte); padding: var(--e1) var(--e2); border-radius: var(--raio-p); color: var(--sobre-credencial); }
+.tipo.plena { background: var(--plena); } .tipo.convenio { background: var(--convenio); } .tipo.atividades { background: var(--atividades); }
+.agente { margin-top: var(--e5); padding-top: var(--e4); border-top: 1px solid var(--borda); display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--e4) var(--e6); align-items: start; }
+.agente ul { margin: var(--e2) 0 0; padding-left: var(--e5); columns: 2 240px; column-gap: var(--e6); color: var(--texto-suave); }
+.placar { display: grid; grid-template-columns: repeat(3, auto); gap: var(--e1) var(--e5); }
+.placar b { font-size: var(--t-destaque); display: block; }
+.placar span { font-size: var(--t-pequeno); color: var(--texto-suave); }
+.placar .n-falta { color: var(--bloqueio); } .placar .n-duvida { color: var(--atencao); }
+
+/* Enquadramento */
+.opcoes { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--e3); border: 0; padding: 0; margin: 0; }
+.opcoes legend { font: var(--peso-forte) var(--t-pequeno)/1.3 var(--fonte); color: var(--texto-suave); margin-bottom: var(--e2); }
+.opcao { display: grid; grid-template-columns: auto 1fr; gap: var(--e1) var(--e2); padding: var(--e3); border: 1px solid var(--borda-forte); border-radius: var(--raio-m); background: var(--superficie-elevada); box-shadow: var(--relevo-secundario); cursor: pointer; transition: background-color 150ms ease, border-color 150ms ease; }
+.opcao:hover { background: var(--linha-hover); }
+.opcao:has(input:checked) { border-color: var(--texto); box-shadow: inset 0 0 0 1px var(--texto), var(--elev-2); }
+.opcao:has(input:focus-visible) { box-shadow: inset 0 0 0 1px var(--texto), var(--anel); }
+.opcao input { margin: var(--e1) 0 0; width: 16px; height: 16px; accent-color: var(--texto); }
+.opcao small { grid-column: 2; color: var(--texto-suave); font-size: var(--t-pequeno); }
+.passos { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--e2); }
+.passos li { display: grid; grid-template-columns: var(--icone) minmax(0, 1fr) auto; gap: var(--e2); align-items: baseline; }
+.passos .icone { color: var(--ok); }
+
+/* Campos */
+.campos { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: var(--e4) var(--e5); }
+.campo { display: grid; gap: var(--e1); align-content: start; min-width: 0; }
+.campo label { font: var(--peso-forte) var(--t-pequeno)/1.3 var(--fonte); color: var(--texto-suave); }
+.campo input, .campo select { width: 100%; height: 40px; padding: 0 var(--e3); border: 1px solid var(--borda-forte); border-radius: var(--raio-m); background: var(--campo); box-shadow: var(--afundado); transition: border-color 150ms ease, box-shadow 150ms ease; }
+.campo input:hover, .campo select:hover { border-color: color-mix(in oklch, var(--texto) 45%, transparent); }
+.campo .origem, .campo .motivo { font-size: var(--t-pequeno); }
+.campo .origem { color: var(--texto-suave); }
+.campo.falta input, .campo.falta select { border-color: var(--bloqueio); box-shadow: inset 0 0 0 1px var(--bloqueio); }
+.campo.duvida input, .campo.duvida select { border-color: var(--atencao); box-shadow: inset 0 0 0 1px var(--atencao); }
+.campo.falta .motivo { color: var(--bloqueio); } .campo.duvida .motivo { color: var(--atencao); }
+.consentimento { display: flex; gap: var(--e2); align-items: center; margin-top: var(--e5); min-height: 24px; }
+.consentimento input { width: 18px; height: 18px; flex: none; accent-color: var(--texto); }
+
+/* Tabelas */
+/* position: relative segura os .sr (absolutos) dentro da rolagem; sem isso eles esticam a página. */
+.tabela-rolagem { position: relative; overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th { text-align: left; font-size: var(--t-pequeno); color: var(--texto-suave); padding: var(--e2) var(--e3); border-bottom: 1px solid var(--borda-forte); white-space: nowrap; }
+td { padding: var(--e2) var(--e3); border-bottom: 1px solid var(--borda); vertical-align: top; transition: background-color 150ms ease; }
+tbody tr:not(.grupo):hover td { background: var(--linha-hover); }
+tr.grupo th { background: var(--superficie-funda); color: var(--texto); border-bottom: 1px solid var(--borda); white-space: normal; }
+.situ { display: inline-flex; align-items: center; gap: var(--e1); font-weight: var(--peso-forte); font-size: var(--t-pequeno); white-space: nowrap; }
+.situ.ok { color: var(--ok); } .situ.falta, .situ.vencido { color: var(--bloqueio); } .situ.duvida { color: var(--atencao); }
+.detalhe { display: block; font-size: var(--t-pequeno); color: var(--texto-suave); }
+
+/* Botões */
+/* Botão com relevo, em quatro estados: repouso, hover, apertado (afunda) e foco. */
+.botao { display: inline-flex; align-items: center; justify-content: center; gap: var(--e2); min-height: 32px; padding: 0 var(--e3); border-radius: var(--raio-m); border: 1px solid var(--borda-forte); background: var(--superficie-elevada); box-shadow: var(--relevo-secundario); cursor: pointer; font-size: var(--t-pequeno); font-weight: var(--peso-forte); white-space: nowrap; transition: background-color 150ms ease, box-shadow 150ms ease; }
+.botao:hover { background: var(--linha-hover); }
+.botao:active { background: var(--superficie-funda); box-shadow: var(--apertado); }
+.botao.primario { min-height: 44px; padding: 0 var(--e5); background: var(--acao) var(--brilho-botao); color: var(--sobre-acao); border-color: var(--acao); font-size: var(--t-corpo); box-shadow: var(--relevo-primario); }
+.botao.primario:hover { background-color: color-mix(in oklch, var(--acao) 88%, var(--superficie-elevada)); }
+.botao.primario:active { background-image: none; box-shadow: var(--apertado); }
+.botao:focus-visible { outline: none; box-shadow: var(--relevo-secundario), var(--anel); }
+.botao.primario:focus-visible { box-shadow: var(--relevo-primario), var(--anel); }
+@media (prefers-reduced-motion: no-preference) {
+  .botao { transition: background-color 150ms ease, box-shadow 150ms ease, transform 100ms var(--ease-saida); }
+  .botao:active { transform: translateY(1px); }
+}
+
+/* Dependentes */
+.novo-dep { margin-top: var(--e5); padding-top: var(--e4); border-top: 1px solid var(--borda); }
+.veredito { margin-top: var(--e4); padding: var(--e3) var(--e4); border-radius: var(--raio-m); background: var(--superficie-funda); }
+.veredito.pode { background: var(--ok-fundo); }
+.veredito.nao { background: var(--bloqueio-fundo); }
+.veredito ul { margin: var(--e2) 0 0; padding-left: var(--e5); }
+.linha-acoes { display: flex; flex-wrap: wrap; gap: var(--e2); align-items: center; margin-top: var(--e4); }
+
+/* Emissão */
+/* A barra de emitir flutua sobre o conteúdo: elevação 2. */
+.barra { position: sticky; bottom: env(safe-area-inset-bottom, 0px); z-index: 10; display: flex; align-items: center; justify-content: space-between; gap: var(--e4); flex-wrap: wrap; padding: var(--e3) var(--e5); background: var(--superficie-elevada); border: 1px solid var(--borda); border-radius: var(--raio-g); box-shadow: var(--elev-2); }
+.barra .atalho { font-size: var(--t-pequeno); color: var(--texto-suave); }
+.checks { list-style: none; padding: 0; margin: var(--e3) 0 0; display: grid; gap: var(--e2); }
+.checks label { display: flex; gap: var(--e2); align-items: center; min-height: 32px; }
+.checks input { width: 18px; height: 18px; flex: none; accent-color: var(--texto); }
+
+/* Lateral: pendências */
+.pendencias h2, .normas h2 { font-size: var(--t-corpo); }
+.pendencias header { display: flex; justify-content: space-between; align-items: baseline; gap: var(--e2); margin-bottom: var(--e2); }
+.pend { list-style: none; margin: 0; padding: 0; }
+.pend li { padding: var(--e3) 0; border-top: 1px solid var(--borda); display: grid; gap: var(--e2); }
+.pend li:focus { outline: 2px solid var(--texto); outline-offset: 2px; }
+.pend .rotulo { font: var(--peso-forte) var(--t-micro)/1.2 var(--fonte); }
+.pend .rotulo.falta { color: var(--bloqueio); } .pend .rotulo.duvida { color: var(--atencao); } .pend .rotulo.aviso { color: var(--texto-suave); }
+.pend .acoes { display: flex; flex-wrap: wrap; gap: var(--e2); }
+.tudo-certo { display: flex; align-items: center; gap: var(--e2); padding: var(--e3) var(--e4); border-radius: var(--raio-m); background: var(--ok-fundo); color: var(--ok); font-weight: var(--peso-forte); }
+.tudo-certo .icone { width: 20px; height: 20px; }
+
+/* Credencial: o lugar ousado */
+.quem { display: flex; flex-wrap: wrap; gap: var(--e1); margin-bottom: var(--e3); }
+.quem button { min-height: 28px; padding: 0 var(--e2); border: 1px solid var(--borda-forte); border-radius: 999px; background: var(--superficie-elevada); box-shadow: var(--relevo-secundario); font-size: var(--t-pequeno); cursor: pointer; }
+.quem button:hover { background: var(--linha-hover); }
+.quem button[aria-pressed="true"] { background: var(--acao) var(--brilho-botao); color: var(--sobre-acao); border-color: var(--acao); box-shadow: var(--relevo-primario); }
+.quem button:focus-visible { outline: none; box-shadow: var(--anel); }
+/* A credencial é o lugar ousado: um cartão de verdade, com sombra longa e o brilho da faixa. */
+.cartao { width: min(100%, 300px); margin: 0 auto var(--e2); aspect-ratio: 54 / 86; display: grid; grid-template-rows: auto 1fr auto; border-radius: var(--raio-g); overflow: hidden; background: var(--cartao-fundo); color: var(--cartao-texto); border: 1px solid var(--borda); box-shadow: var(--elev-3); }
+.cartao .faixa { padding: var(--e3) var(--e4) var(--e4); color: var(--sobre-credencial); display: grid; gap: var(--e2); background-image: var(--brilho-cartao); }
+.cartao.plena .faixa, .cartao.plena .rodape { background-color: var(--plena); }
+.cartao.convenio .faixa, .cartao.convenio .rodape { background-color: var(--convenio); }
+.cartao.atividades .faixa, .cartao.atividades .rodape { background-color: var(--atividades); }
+.cartao .logo { display: flex; justify-content: space-between; align-items: center; font-size: var(--t-micro); }
+.cartao .logo span:first-child { border: 1px dashed color-mix(in oklch, var(--sobre-credencial) 70%, transparent); border-radius: var(--raio-p); padding: var(--e1) var(--e2); }
+.cartao .tipo-nome { font-size: var(--t-destaque); font-weight: var(--peso-forte); line-height: 1.1; }
+.cartao .corpo { padding: var(--e4); display: grid; grid-template-columns: 64px 1fr; grid-template-rows: auto auto 1fr; gap: var(--e4) var(--e3); }
+.cartao .foto { width: 64px; height: 80px; border-radius: var(--raio-p); background: var(--cartao-foto); overflow: hidden; }
+.cartao .nome { font-size: var(--t-titulo); font-weight: var(--peso-forte); line-height: 1.2; text-wrap: balance; overflow-wrap: anywhere; }
+.cartao .dado { font-size: var(--t-micro); color: var(--cartao-suave); }
+.cartao .dado b { display: block; font-size: var(--t-corpo); color: var(--cartao-texto); }
+.cartao .dados { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: var(--e3); }
+/* A credencial digital é lida na entrada: o QR é grande porque tem função. */
+.cartao .acesso { grid-column: 1 / -1; align-self: end; display: flex; align-items: flex-end; gap: var(--e3); }
+.cartao .acesso .qr { width: 96px; height: 96px; flex: none; }
+.cartao .acesso .dado b { font-size: var(--t-pequeno); white-space: nowrap; }
+.cartao .qr-vazio { display: grid; place-items: center; border: 1px dashed var(--cartao-traco); border-radius: var(--raio-p); font-size: var(--t-micro); color: var(--cartao-suave); text-align: center; padding: var(--e2); }
+.cartao .rodape { padding: var(--e2) var(--e4); color: var(--sobre-credencial); font-size: var(--t-micro); font-weight: var(--peso-forte); }
+.previa { text-align: center; font-size: var(--t-pequeno); color: var(--texto-suave); margin-top: var(--e2); }
+
+.normas ul { margin: var(--e2) 0 0; padding: 0; list-style: none; display: grid; gap: var(--e2); font-size: var(--t-pequeno); }
+.normas li { padding-left: var(--e3); border-left: 2px solid var(--borda); }
+
+/* Toast */
+.toast { position: fixed; right: calc(var(--e5) + env(safe-area-inset-right, 0px)); bottom: calc(var(--e5) + env(safe-area-inset-bottom, 0px)); z-index: 40; display: flex; align-items: center; gap: var(--e2); max-width: min(380px, calc(100vw - 2 * var(--e4))); padding: var(--e3) var(--e4); border-radius: var(--raio-m); background: var(--acao); color: var(--sobre-acao); font-weight: var(--peso-forte); box-shadow: var(--elev-3); opacity: 0; pointer-events: none; }
+.toast.visivel { opacity: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  .toast { transform: translateY(var(--e2)); transition: opacity 200ms var(--ease-saida), transform 200ms var(--ease-saida); }
+  .toast.visivel { transform: none; }
+}
+
+/* Larguras menores */
+@media (max-width: 1279px) {
+  .layout { grid-template-columns: minmax(0, 1fr) 340px; grid-template-areas: "etapas etapas" "principal lateral"; }
+  .etapas { position: static; }
+  .etapas ol { display: flex; flex-wrap: wrap; gap: var(--e2); }
+  .etapas a { border: 1px solid var(--borda); background: var(--superficie-elevada); }
+}
+@media (max-width: 959px) {
+  .topo { position: static; flex-wrap: wrap; gap: var(--e3); padding: var(--e3) var(--e4); }
+  .busca { order: 3; max-width: none; flex-basis: 100%; }
+  .atendente { margin-left: 0; }
+  .layout { grid-template-columns: minmax(0, 1fr); grid-template-areas: "etapas" "principal" "lateral"; padding: var(--e4); }
+  /* Uma coluna: o script move as pendências para logo depois do resumo. */
+  .lateral { position: static; max-height: none; overflow: visible; }
+  #dependentes .tabela-rolagem table { min-width: 540px; }
+  .aviso-prototipo { padding: 0 var(--e4); }
+  .agente { grid-template-columns: minmax(0, 1fr); }
+  .painel { padding: var(--e4); }
+  .barra { padding: var(--e3) var(--e4); }
+  .barra .atalho { display: none; }
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position: absolute" aria-hidden="true">
+  <!-- Ícones de traço desenhados para este protótipo (24 px, traço 2, cantos arredondados). -->
+  <symbol id="i-resumo" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M8 12h8M8 16h5"/></symbol>
+  <symbol id="i-enquadramento" viewBox="0 0 24 24"><path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z"/><circle cx="7.5" cy="7.5" r="1.5"/></symbol>
+  <symbol id="i-documentos" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h6"/></symbol>
+  <symbol id="i-cadastro" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></symbol>
+  <symbol id="i-dependentes" viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M16 4a4 4 0 0 1 0 8M18 15c2.5.6 4 2.6 4 6"/></symbol>
+  <symbol id="i-emissao" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M6 16c.6-1.4 1.7-2 3-2s2.4.6 3 2M15 9h3M15 13h3"/></symbol>
+  <symbol id="i-busca" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
+  <symbol id="i-falta" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 7v6M12 17h.01"/></symbol>
+  <symbol id="i-duvida" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/></symbol>
+  <symbol id="i-aviso" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-5M12 7h.01"/></symbol>
+  <symbol id="i-ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path class="traco" d="m8 12 3 3 5-6"/></symbol>
+  <symbol id="i-vencido" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-agente" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 8h8M7 12h10M7 16h6"/></symbol>
+  <symbol id="i-incluir" viewBox="0 0 24 24"><circle cx="10" cy="8" r="4"/><path d="M3 21c0-4 3-6 7-6 1.7 0 3.2.3 4.4 1M19 14v6M16 17h6"/></symbol>
+  <symbol id="i-tirar" viewBox="0 0 24 24"><circle cx="10" cy="8" r="4"/><path d="M3 21c0-4 3-6 7-6 1.7 0 3.2.3 4.4 1M16 17h6"/></symbol>
+</svg>
+<a class="pular" href="#principal">Pular para o atendimento</a>
+<a class="pular" href="#h-pendencias">Pular para as pendências</a>
+
+<header class="topo">
+  <div class="marca">Credenciar <span class="selo">protótipo</span></div>
+  <form class="busca" role="search" id="form-busca">
+    <svg class="icone" aria-hidden="true"><use href="#i-busca"/></svg>
+    <label class="sr" for="busca-cpf">Buscar cliente pelo CPF</label>
+    <input id="busca-cpf" inputmode="numeric" autocomplete="off" placeholder="CPF do cliente…" aria-describedby="dica-busca">
+    <kbd aria-hidden="true">/</kbd>
+  </form>
+  <div class="topo-caso">
+    <label for="caso">Caso de exemplo</label>
+    <select id="caso">
+      <option value="mariana">Mariana: novo, com dependentes</option>
+      <option value="jose">José: renovação, aposentado</option>
+      <option value="ana">Ana: desempregada há 26 meses</option>
+    </select>
+  </div>
+  <div class="atendente">Balcão 3, atendente Carla M.</div>
+</header>
+<p class="aviso-prototipo" id="dica-busca">Protótipo de design com dados fictícios, para mostrar o agente preenchendo e o atendente conferindo as exceções. As regras e as páginas citadas vêm das Normas gerais para credenciamento e acesso ao Sesc (Resolução Sesc nº 1.618/2025, em vigor desde 1º de janeiro de 2026). Não é um sistema oficial. Data simulada: 28/11/2026. CPFs de teste: 123.456.789-09, 987.654.321-00 e 111.444.777-35.</p>
+
+<div class="layout">
+  <nav class="etapas" aria-label="Etapas do atendimento"><ol id="etapas"></ol></nav>
+  <main id="principal" tabindex="-1">
+    <section class="painel resumo" id="resumo" aria-labelledby="titulo-cliente"></section>
+    <section class="painel" id="enquadramento" aria-labelledby="h-enquadramento"></section>
+    <section class="painel" id="documentos" aria-labelledby="h-documentos"></section>
+    <section class="painel" id="cadastro" aria-labelledby="h-cadastro"></section>
+    <section class="painel" id="dependentes" aria-labelledby="h-dependentes"></section>
+    <section class="painel" id="emissao" aria-labelledby="h-emissao"></section>
+    <div class="barra" id="barra"></div>
+  </main>
+  <aside class="lateral" aria-label="Pendências e credencial">
+    <section class="painel pendencias" id="pendencias" aria-labelledby="h-pendencias"></section>
+    <section class="painel" id="credencial" aria-labelledby="h-credencial"></section>
+    <section class="painel normas" id="normas" aria-labelledby="h-normas"></section>
+  </aside>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+
+/* ---------- As normas, como dados (páginas do PDF da Resolução Sesc nº 1.618/2025) ---------- */
+
+const HOJE = new Date(2026, 10, 28);
+const MES_ATUAL = new Date(2026, 10, 1);
+
+const CATEGORIAS = {
+  trabalhador: { nome: "Trabalhador do comércio de bens, serviços e turismo", curto: "Trabalhador do comércio", credencial: "plena" },
+  conveniado: { nome: "Conveniado", curto: "Conveniado", credencial: "convenio" },
+  publico: { nome: "Público em geral", curto: "Público em geral", credencial: "atividades" },
+};
+
+const CREDENCIAIS = {
+  plena: { nome: "Credencial plena", meses: 24, abrangencia: "Válida em todo o território nacional", acesso: "acesso a todos os serviços, em todo o país" },
+  convenio: { nome: "Credencial convênio", meses: 12, abrangencia: "Válida no Departamento Regional emissor", acesso: "acesso a serviços definidos no convênio, só no Departamento Regional de origem" },
+  atividades: { nome: "Credencial atividades", meses: 12, abrangencia: "Válida no Departamento Regional emissor", acesso: "acesso a serviços definidos pelo Departamento Regional, só nele" },
+};
+
+// Documentos do titular por caracterização (credencial plena, p. 26–27).
+const CARACTERIZACOES = {
+  atividade: { nome: "Em atividade", docs: [["ctps", "Carteira de trabalho digital", "26"], ["remuneracao", "Último comprovante de remuneração", "26"]] },
+  licenciado: { nome: "Licenciado", docs: [["ctps", "Carteira de trabalho digital", "26"], ["remuneracao", "Último comprovante de remuneração", "26"]] },
+  temporario: { nome: "Temporário", docs: [["ctps", "Carteira de trabalho digital", "26"], ["remuneracao", "Último comprovante de remuneração", "26"]] },
+  aprendiz: { nome: "Aprendiz", docs: [["ctps", "Carteira de trabalho digital", "26"], ["remuneracao", "Último comprovante de remuneração", "26"]] },
+  suspenso: { nome: "Contrato suspenso temporariamente", docs: [["ctps", "Carteira de trabalho digital", "26"], ["remuneracao", "Último comprovante de remuneração", "27"], ["termo-suspensao", "Termo de Acordo para Suspensão do Contrato de Trabalho", "27"]] },
+  aposentado: { nome: "Aposentado", docs: [["ctps", "Aposentadoria na carteira de trabalho digital", "27"], ["carta-inss", "Carta de concessão ou cadastro no aplicativo do INSS", "27"], ["cnis", "Registro no CNIS", "27"], ["extrato", "Extrato do benefício", "27"]] },
+  desempregado: { nome: "Desempregado (até 24 meses)", docs: [["ctps", "Carteira de trabalho digital com a data de rescisão", "27"]] },
+  estagiario: { nome: "Estagiário", docs: [["matricula", "Declaração de matrícula com situação acadêmica", "27"], ["termo-estagio", "Termo de compromisso de estágio assinado pelas três partes", "27"]] },
+};
+
+// Quem pode ser dependente (p. 18–19), limite de idade e documentos por categoria (p. 28–37).
+const UNIAO = "Certidão de casamento ou documento de união estável";
+const PARENTESCOS = {
+  conjuge: { nome: "Cônjuge ou companheiro(a)", cat: ["trabalhador", "conveniado", "publico"], docs: [["uniao", UNIAO]], p: { trabalhador: "28", conveniado: "32", publico: "35" } },
+  viuvo: { nome: "Viúvo(a) do titular", cat: ["trabalhador"], docs: [["obito", "Certidão de óbito do titular"], ["ctps-falecido", "Carteira de trabalho digital do titular falecido"], ["uniao", UNIAO + ", se ainda não apresentado"]], p: { trabalhador: "28" } },
+  filho: { nome: "Filho(a)", cat: ["trabalhador", "conveniado", "publico"], limite: 24, docs: [["vinculo", "Documento de identificação que comprove o vínculo"]], p: { trabalhador: "28", conveniado: "33", publico: "36" } },
+  enteado: { nome: "Enteado(a)", cat: ["trabalhador", "conveniado", "publico"], limite: 24, relacao: true, docs: [["uniao", UNIAO + " do titular"]], p: { trabalhador: "29", conveniado: "33", publico: "36" } },
+  irmao: { nome: "Irmão ou irmã", cat: ["trabalhador"], limite: 24, docs: [["vinculo", "Documento de identificação que comprove o vínculo"]], p: { trabalhador: "28" } },
+  neto: { nome: "Neto(a)", cat: ["trabalhador"], limite: 24, docs: [["genitor", "Documento de identificação do pai ou da mãe do neto"], ["titular-id", "Documento de identificação do titular"]], p: { trabalhador: "29" } },
+  pai_mae: { nome: "Pai ou mãe", cat: ["trabalhador", "conveniado", "publico"], docs: [["titular-id", "Documento de identificação do titular"]], p: { trabalhador: "30", conveniado: "33", publico: "36" } },
+  padrasto: { nome: "Padrasto ou madrasta", cat: ["trabalhador", "conveniado", "publico"], docs: [["uniao", UNIAO]], p: { trabalhador: "30", conveniado: "33", publico: "36" } },
+  avos: { nome: "Avô ou avó", cat: ["trabalhador"], docs: [["genitor", "Documento de identificação do pai ou da mãe do titular"], ["titular-id", "Documento de identificação do titular"]], p: { trabalhador: "30" } },
+  guarda: { nome: "Sob guarda (até 17) ou com guarda extinta (18 a 24)", cat: ["trabalhador", "conveniado", "publico"], limite: 24, docs: [["guarda", "Documento de órgão competente que comprove a guarda"]], p: { trabalhador: "29", conveniado: "33", publico: "36" } },
+  tutela: { nome: "Tutelado (até 17) ou com tutela extinta (18 a 24)", cat: ["trabalhador", "conveniado", "publico"], limite: 24, docs: [["tutela", "Documento de órgão competente que comprove a tutela"]], p: { trabalhador: "29", conveniado: "33", publico: "36" } },
+  curatelado: { nome: "Curatelado", cat: ["trabalhador", "conveniado", "publico"], docs: [["curatela", "Documento de órgão competente que comprove a curatela"]], p: { trabalhador: "29", conveniado: "33", publico: "36" } },
+};
+const PAG_BASE_DEP = { trabalhador: "25–26", conveniado: "31–32", publico: "34–35" };
+const PAG_TERMO_MENOR = { trabalhador: "30", conveniado: "34", publico: "37" };
+const PAG_DEP_LISTA = { trabalhador: "18–19", conveniado: "19", publico: "19" };
+
+const ESCOLARIDADES = ["Fundamental incompleto", "Fundamental completo", "Médio incompleto", "Médio completo", "Superior incompleto", "Superior completo", "Pós-graduação"];
+
+const GRUPOS_CAMPOS = [
+  { nome: "Identificação", campos: [["nomeCivil", "Nome civil completo"], ["nomeSocial", "Nome social (se a pessoa pedir)", true], ["cpf", "CPF"], ["nascimento", "Data de nascimento"], ["genero", "Gênero"], ["estadoCivil", "Estado civil"], ["nacionalidade", "Nacionalidade"], ["escolaridade", "Escolaridade"], ["pcd", "Pessoa com deficiência"]] },
+  { nome: "Contato e endereço", campos: [["endereco", "Endereço residencial"], ["municipio", "Município e UF"], ["telefone", "Telefone"], ["email", "E-mail"]] },
+  { nome: "Trabalho", so: "trabalhador", campos: [["situacao", "Situação profissional"], ["empresa", "Empresa"], ["cnpj", "CNPJ da empresa"], ["remuneracao", "Remuneração (faixa salarial)"]] },
+  { nome: "Programa de Comprometimento e Gratuidade", campos: [["pcg", "Autodeclaração de baixa renda (PCG)"]] },
+];
+
+/* ---------- Os casos (fictícios), como o agente os deixou ---------- */
+
+const CASOS = {
+  mariana: {
+    tipo: "novo", categoria: "trabalhador", caracterizacao: "atividade",
+    lidos: ["RG (CIN) de Mariana", "Carteira de trabalho digital, aberta no app no balcão", "Holerite de outubro de 2026", "Certidão de nascimento de Pedro", "RG de Lúcia", "RG de Rafael"],
+    campos: {
+      nomeCivil: { v: "Mariana Duarte Lima", o: "do RG", duvida: "No holerite o nome aparece abreviado (“Mariana D. Lima”). Confere com o RG?" },
+      nomeSocial: { v: "", o: "" },
+      cpf: { v: "123.456.789-09", o: "do RG" },
+      nascimento: { v: "14/03/1992", o: "do RG" },
+      genero: { v: "Feminino", o: "informado pela cliente" },
+      estadoCivil: { v: "União estável", o: "informado pela cliente" },
+      nacionalidade: { v: "Brasileira", o: "do RG" },
+      escolaridade: { v: "", o: "" },
+      pcd: { v: "Não", o: "informado pela cliente" },
+      endereco: { v: "Rua das Acácias, 120, ap. 34", o: "informado pela cliente" },
+      municipio: { v: "São Paulo/SP", o: "informado pela cliente" },
+      telefone: { v: "(11) 98765-4321", o: "informado pela cliente" },
+      email: { v: "mariana.lima@exemplo.com", o: "informado pela cliente" },
+      situacao: { v: "Empregada", o: "da CTPS digital" },
+      empresa: { v: "Mercado Bom Preço Ltda. (fictícia)", o: "da CTPS digital" },
+      cnpj: { v: "12.345.678/0001-90", o: "da CTPS digital" },
+      remuneracao: { v: "R$ 2.874,30 (out/2026)", o: "do holerite" },
+      pcg: { v: "Não", o: "informado pela cliente" },
+    },
+    aderencia: { natureza: "206-2, Sociedade Empresária Limitada", cnae: "4711-3/02, comércio varejista com predominância de alimentos (supermercados)", fpas: "515" },
+    docs: {
+      id: { s: "ok", o: "RG (CIN) lido pelo agente" }, cpf: { s: "ok", o: "no RG" }, foto: { s: "ok", o: "capturada no balcão" },
+      ctps: { s: "ok", o: "aberta no app do governo, no balcão" }, remuneracao: { s: "ok", o: "holerite de outubro de 2026" },
+    },
+    dependentes: [
+      { nome: "Pedro Duarte Lima", parentesco: "filho", nascimento: "02/05/2019", pcd: false, docs: { id: { s: "ok", o: "certidão de nascimento (menor de 12)" }, cpf: { s: "ok", o: "na certidão" }, foto: { s: "ok", o: "capturada no balcão" }, vinculo: { s: "ok", o: "a certidão mostra Mariana como mãe" } } },
+      { nome: "Lúcia Duarte", parentesco: "pai_mae", nascimento: "20/08/1964", pcd: false, docs: { id: { s: "ok", o: "RG lido pelo agente" }, cpf: { s: "ok", o: "no RG" }, foto: { s: "ok", o: "capturada no balcão" }, "titular-id": { s: "ok", o: "o RG de Mariana mostra Lúcia como mãe" } } },
+      { nome: "Rafael Souza Prado", parentesco: "enteado", nascimento: "11/01/2003", pcd: false, docs: { id: { s: "ok", o: "RG lido pelo agente" }, cpf: { s: "ok", o: "no RG" }, foto: { s: "ok", o: "capturada no balcão" } } },
+    ],
+  },
+  jose: {
+    tipo: "renovacao", categoria: "trabalhador", caracterizacao: "aposentado", vence: "01/2027",
+    lidos: ["CNH digital de José (vencida em 2024)", "Carteira de trabalho digital em PDF, enviada por e-mail", "Extrato do benefício de outubro de 2026", "Cadastro anterior (credenciado desde 2018)"],
+    campos: {
+      nomeCivil: { v: "José Carlos Ramos", o: "da CNH" },
+      nomeSocial: { v: "", o: "" },
+      cpf: { v: "987.654.321-00", o: "da CNH" },
+      nascimento: { v: "09/07/1959", o: "da CNH" },
+      genero: { v: "Masculino", o: "do cadastro anterior" },
+      estadoCivil: { v: "Casado", o: "do cadastro anterior" },
+      nacionalidade: { v: "Brasileira", o: "do cadastro anterior" },
+      escolaridade: { v: "Médio completo", o: "do cadastro anterior" },
+      pcd: { v: "Não", o: "do cadastro anterior" },
+      endereco: { v: "Av. Jabaquara, 1.500, casa 2", o: "do cadastro anterior" },
+      municipio: { v: "São Paulo/SP", o: "do cadastro anterior" },
+      telefone: { v: "(11) 3456-7890", o: "do cadastro anterior", duvida: "O cliente informou hoje outro telefone: (11) 91234-5678. Atualizar?", troca: "(11) 91234-5678" },
+      email: { v: "jose.ramos@exemplo.com", o: "do cadastro anterior" },
+      situacao: { v: "Aposentado", o: "da CTPS digital" },
+      empresa: { v: "Ferragens Ramos Ltda. (fictícia), último vínculo", o: "da CTPS digital" },
+      cnpj: { v: "98.765.432/0001-10", o: "da CTPS digital" },
+      remuneracao: { v: "R$ 3.120,00 (benefício, out/2026)", o: "do extrato do benefício" },
+      pcg: { v: "Não", o: "do cadastro anterior" },
+    },
+    aderencia: { natureza: "206-2, Sociedade Empresária Limitada", cnae: "4744-0/01, comércio varejista de ferragens e ferramentas", fpas: "515" },
+    docs: {
+      id: { s: "ok", o: "CNH digital vencida em 2024: aceita para identificação (p. 26)" },
+      foto: { s: "duvida", o: "", nota: "A foto do cadastro é de 2022. Atualizar agora?", acoes: [["Capturar nova foto", "ok", "capturada no balcão hoje"], ["Manter a atual", "ok", "foto de 2022 mantida"]] },
+      ctps: { s: "vencido", o: "", nota: "O PDF da carteira de trabalho foi emitido há 41 dias; o máximo é 30 (p. 27). Peça para abrir no app do governo, aqui no balcão.", acoes: [["Conferida no app", "ok", "aberta no app do governo, no balcão"]] },
+      remuneracao: { s: "duvida", o: "", nota: "José é aposentado e trouxe o extrato do benefício, não um holerite. Na renovação, a p. 38 pede o último comprovante de remuneração e, para aposentado, o extrato do benefício.", acoes: [["Aceitar o extrato", "ok", "extrato do benefício aceito como comprovante"], ["Pedir outro comprovante", "falta", ""]] },
+      extrato: { s: "ok", o: "extrato de outubro de 2026" },
+    },
+    dependentes: [
+      { nome: "Teresa Ramos", parentesco: "conjuge", nascimento: "17/03/1961", pcd: false, docs: { id: { s: "ok", o: "RG lido pelo agente" }, foto: { s: "ok", o: "foto de 2024, atual" }, uniao: { s: "ok", o: "certidão de casamento, no cadastro desde 2018" } } },
+    ],
+  },
+  ana: {
+    tipo: "novo", categoria: "trabalhador", caracterizacao: "desempregado", rescisao: "15/09/2024",
+    lidos: ["RG (CIN) de Ana", "Carteira de trabalho digital, aberta no app no balcão (rescisão em 15/09/2024)"],
+    campos: {
+      nomeCivil: { v: "Ana Paula Reis", o: "do RG" },
+      nomeSocial: { v: "", o: "" },
+      cpf: { v: "111.444.777-35", o: "do RG" },
+      nascimento: { v: "22/02/1985", o: "do RG" },
+      genero: { v: "Feminino", o: "informado pela cliente" },
+      estadoCivil: { v: "Solteira", o: "informado pela cliente" },
+      nacionalidade: { v: "Brasileira", o: "do RG" },
+      escolaridade: { v: "Superior completo", o: "informado pela cliente" },
+      pcd: { v: "Não", o: "informado pela cliente" },
+      endereco: { v: "Rua Tito, 45", o: "informado pela cliente" },
+      municipio: { v: "São Paulo/SP", o: "informado pela cliente" },
+      telefone: { v: "(11) 97777-1234", o: "informado pela cliente" },
+      email: { v: "ana.reis@exemplo.com", o: "informado pela cliente" },
+      situacao: { v: "Desempregada desde 15/09/2024", o: "da CTPS digital" },
+      empresa: { v: "Livraria Ponto Final Ltda. (fictícia), último vínculo", o: "da CTPS digital" },
+      cnpj: { v: "45.678.901/0001-23", o: "da CTPS digital" },
+      remuneracao: { v: "Sem remuneração", o: "da CTPS digital" },
+      pcg: { v: "", o: "" },
+    },
+    aderencia: { natureza: "206-2, Sociedade Empresária Limitada", cnae: "4761-0/01, comércio varejista de livros", fpas: "515" },
+    docs: {
+      id: { s: "ok", o: "RG (CIN) lido pelo agente" }, cpf: { s: "ok", o: "no RG" }, foto: { s: "ok", o: "capturada no balcão" },
+      ctps: { s: "ok", o: "aberta no app do governo; rescisão em 15/09/2024" },
+    },
+    dependentes: [],
+  },
+};
+
+/* ---------- Utilidades ---------- */
+
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch]);
+const pag = (p) => `<span class="pag">(p. ${esc(p)})</span>`;
+const icone = (nome, classe = "") => `<svg class="icone ${classe}" aria-hidden="true" focusable="false"><use href="#i-${nome}"/></svg>`;
+const data = (s) => { const [d, m, a] = s.split("/").map(Number); return new Date(a, m - 1, d); };
+const idadeEm = (nasc, ref = HOJE) => { let i = ref.getFullYear() - nasc.getFullYear(); const m = ref.getMonth() - nasc.getMonth(); if (m < 0 || (m === 0 && ref.getDate() < nasc.getDate())) i--; return i; };
+const mesesEntre = (a, b) => (b.getFullYear() - a.getFullYear()) * 12 + (b.getMonth() - a.getMonth()) - (b.getDate() < a.getDate() ? 1 : 0);
+const mesAno = (d) => `${String(d.getMonth() + 1).padStart(2, "0")}/${d.getFullYear()}`;
+const mesExtenso = (d) => d.toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
+const primeiroNome = (n) => String(n).split(" ")[0];
+// "Foto recente" vira "foto recente", mas "CPF" continua "CPF".
+const minuscula = (s) => /^\p{Lu}\p{Ll}/u.test(s) ? s[0].toLowerCase() + s.slice(1) : s;
+const acao = (obj) => esc(JSON.stringify(obj));
+
+/* ---------- O motor de regras ---------- */
+
+let estado;
+
+function carregar(id) {
+  estado = { casoId: id, c: structuredClone(CASOS[id]), emitida: false, checks: {}, concluido: false, cartao: "titular", consentimento: false, novoDep: { nome: "", parentesco: "filho", nascimento: "", pcd: false }, bloqueiamAntes: null };
+  document.getElementById("caso").value = id;
+  render();
+}
+
+const credencialDe = (c) => CATEGORIAS[c.categoria].credencial;
+
+function validade(c) {
+  const tipo = credencialDe(c);
+  if (tipo === "plena" && c.caracterizacao === "desempregado" && c.rescisao) {
+    const r = data(c.rescisao);
+    return { fim: new Date(r.getFullYear(), r.getMonth() + 24, 1), regra: "24 meses a contar da rescisão do contrato", p: "23" };
+  }
+  const meses = CREDENCIAIS[tipo].meses;
+  const fim = new Date(MES_ATUAL.getFullYear(), MES_ATUAL.getMonth() + meses - 1, 1);
+  return { fim, regra: `${meses} meses a contar do mês do ${c.tipo === "renovacao" ? "credenciamento ou da renovação" : "credenciamento"}`, p: "23" };
+}
+
+function documentosTitular(c) {
+  const renov = c.tipo === "renovacao";
+  const docs = renov
+    ? [["id", "Documento de identificação", "37"], ["foto", "Foto recente, se precisar atualizar", "37"]]
+    : [["id", "Documento de identificação", c.categoria === "trabalhador" ? "25–26" : c.categoria === "conveniado" ? "31–32" : "34–35"], ["cpf", "CPF", c.categoria === "trabalhador" ? "26" : c.categoria === "conveniado" ? "32" : "35"], ["foto", "Foto recente (dispensada se capturada no balcão)", c.categoria === "trabalhador" ? "26" : c.categoria === "conveniado" ? "32" : "35"]];
+  if (c.categoria === "trabalhador") {
+    if (renov) {
+      docs.push(["ctps", "Carteira de trabalho digital", "38"], ["remuneracao", "Último comprovante de remuneração", "38"]);
+      if (c.caracterizacao === "aposentado") docs.push(["extrato", "Extrato do benefício de aposentadoria", "38"]);
+      if (c.caracterizacao === "estagiario") docs.push(["termo-estagio", "Termo de compromisso de estágio assinado", "38"]);
+    } else {
+      for (const d of CARACTERIZACOES[c.caracterizacao].docs) docs.push(d);
+    }
+  }
+  if (c.categoria === "conveniado") docs.push(["conveniado", "Documento que comprove a condição de conveniado", renov ? "39" : "32"]);
+  return docs.map(([id, nome, p]) => ({ id, nome, p }));
+}
+
+function avaliarDependente(d, c) {
+  const regra = PARENTESCOS[d.parentesco];
+  const r = { pode: true, motivos: [], docs: [], avisos: [], classe: "regular" };
+  if (!regra) return { ...r, pode: false, motivos: ["Vínculo excepcional: confira a lista das p. 18–19 com a supervisão antes de incluir."] };
+  const idade = d.nascimento && /^\d{2}\/\d{2}\/\d{4}$/.test(d.nascimento) ? idadeEm(data(d.nascimento)) : null;
+  r.idade = idade;
+  if (!regra.cat.includes(c.categoria)) {
+    r.pode = false;
+    r.motivos.push(`${regra.nome} só pode ser dependente de trabalhador do comércio ${pag("18–19")}.`);
+  }
+  if (regra.limite && idade !== null && idade > regra.limite && !d.pcd) {
+    r.pode = false;
+    r.motivos.push(`${idade} anos: o limite é até ${regra.limite} ${pag("18")}. Para pessoa com deficiência não há limite de idade ${pag("20")}.`);
+  }
+  if (!r.pode) return r;
+  const p = regra.p[c.categoria];
+  const base = PAG_BASE_DEP[c.categoria];
+  if (c.tipo === "renovacao") r.docs.push({ id: "id", nome: "Documento de identificação", p: "37" }, { id: "foto", nome: "Foto recente, se precisar atualizar", p: "37" });
+  else r.docs.push({ id: "id", nome: "Documento de identificação", p: base }, { id: "cpf", nome: "CPF", p: base }, { id: "foto", nome: "Foto recente", p: base });
+  if (c.tipo !== "renovacao") for (const [id, nome] of regra.docs) r.docs.push({ id, nome, p });
+  if (d.pcd && c.categoria === "trabalhador") r.docs.push({ id: "laudo", nome: "Laudo, relatório médico ou documento de órgão competente que comprove a deficiência", p: "29" });
+  if (idade !== null && idade < 18) r.docs.push({ id: "termo-menor", nome: "Termo de autorização de dados, assinado pelo responsável legal presente", p: PAG_TERMO_MENOR[c.categoria] });
+  if (regra.limite && idade !== null && !d.pcd) {
+    const fim = validade(c).fim;
+    const idadeNoFim = idadeEm(data(d.nascimento), new Date(fim.getFullYear(), fim.getMonth() + 1, 0));
+    if (idadeNoFim >= 25) r.avisos.push(`${esc(primeiroNome(d.nome || "O dependente"))} terá ${idadeNoFim} anos quando esta credencial vencer (${mesAno(fim)}) e não poderá renovar como dependente ${pag("23")}.`);
+  }
+  if (regra.relacao) r.avisos.push(`${esc(primeiroNome(d.nome || "O enteado"))} só continua dependente enquanto durar a união do titular ${pag("20")}.`);
+  return r;
+}
+
+function pendencias() {
+  const { c } = estado;
+  const lista = [];
+  const nome = primeiroNome(c.campos.nomeCivil.v);
+  const add = (nivel, secao, texto, acoes = []) => lista.push({ nivel, secao, texto, acoes });
+
+  // Enquadramento
+  if (c.categoria === "trabalhador" && c.caracterizacao === "desempregado" && c.rescisao) {
+    const meses = mesesEntre(data(c.rescisao), HOJE);
+    if (meses > 24) add("falta", "enquadramento", `${esc(nome)} está desempregada há ${meses} meses; o limite é 24 ${pag("15")}. Ela não se enquadra como trabalhadora do comércio. Quem não é trabalhador do comércio nem conveniado é público em geral ${pag("17")}.`, [["Credenciar como público em geral", { a: "categoria", v: "publico" }]]);
+  }
+  if (c.tipo === "renovacao" && c.vence) {
+    const [m, a] = c.vence.split("/").map(Number);
+    const faltam = (a - HOJE.getFullYear()) * 12 + (m - 1 - HOJE.getMonth());
+    const tipo = credencialDe(c);
+    const janela = tipo === "plena" ? 3 : tipo === "atividades" ? 1 : 0;
+    if (faltam > janela || (tipo === "convenio" && faltam >= 0)) add("falta", "enquadramento", `Ainda não dá para renovar: a credencial vence em ${esc(c.vence)} ${pag("23")}.`);
+  }
+
+  // Documentos do titular
+  for (const d of documentosTitular(c)) {
+    const st = c.docs[d.id];
+    if (!st || st.s === "falta") add("falta", "documentos", `Falta: ${esc(minuscula(d.nome))}, de ${esc(nome)} ${pag(d.p)}.`, [["Apresentado", { a: "doc", quem: "t", doc: d.id, s: "ok", o: "apresentado no balcão" }]]);
+    else if (st.s === "vencido") add("falta", "documentos", esc(st.nota), (st.acoes || []).map(([r, s, o]) => [r, { a: "doc", quem: "t", doc: d.id, s, o }]));
+    else if (st.s === "duvida") add("duvida", "documentos", esc(st.nota), (st.acoes || []).map(([r, s, o]) => [r, { a: "doc", quem: "t", doc: d.id, s, o }]));
+  }
+
+  // Cadastro
+  for (const g of GRUPOS_CAMPOS) {
+    if (g.so && g.so !== c.categoria) continue;
+    for (const [id, rotulo, opcional] of g.campos) {
+      const f = c.campos[id];
+      if (!opcional && !f.v) add("falta", "cadastro", `Falta ${esc(minuscula(rotulo))}: dado obrigatório do cadastro ${pag(id === "pcg" ? "41" : "39–40")}. Pergunte a ${esc(nome)}.`, [["Preencher", { a: "focar", alvo: `campo-${id}` }]]);
+      else if (f.duvida) add("duvida", "cadastro", esc(f.duvida), f.troca ? [["Atualizar", { a: "campo", campo: id, v: f.troca, o: "informado hoje pelo cliente" }], ["Manter", { a: "campo-ok", campo: id }]] : [["Confere", { a: "campo-ok", campo: id }], ["Corrigir", { a: "focar", alvo: `campo-${id}` }]]);
+    }
+  }
+
+  // Dependentes
+  c.dependentes.forEach((d, i) => {
+    const av = avaliarDependente(d, c);
+    if (!av.pode) { add("falta", "dependentes", `${esc(d.nome)} não pode ser dependente: ${av.motivos.join(" ")}`, [["Tirar deste atendimento", { a: "dep-remover", i }]]); return; }
+    for (const doc of av.docs) {
+      const st = d.docs[doc.id];
+      if (!st || st.s === "falta") {
+        const texto = doc.id === "termo-menor"
+          ? `${esc(d.nome)} tem ${av.idade} anos: o responsável legal precisa assinar o termo de autorização de dados ${pag(doc.p)}.`
+          : `Falta para ${esc(d.nome)}: ${esc(minuscula(doc.nome))} ${pag(doc.p)}.`;
+        const acoes = [[doc.id === "termo-menor" ? "Termo assinado" : "Apresentado", { a: "doc", quem: i, doc: doc.id, s: "ok", o: doc.id === "termo-menor" ? "assinado no balcão" : "apresentado no balcão" }]];
+        if (doc.id !== "termo-menor") acoes.push(["Tirar deste atendimento", { a: "dep-remover", i }]);
+        add("falta", "dependentes", texto, acoes);
+      }
+    }
+    for (const aviso of av.avisos) add("aviso", "dependentes", aviso);
+  });
+
+  if (c.categoria === "publico" && !c.campos.pcg.v) {
+    add("aviso", "cadastro", `A gratuidade do credenciamento vale para o trabalhador do comércio e seus dependentes e para quem se enquadra no PCG ${pag("22")}. Pergunte se ${esc(nome)} quer fazer a autodeclaração de baixa renda.`);
+  }
+  return lista;
+}
+
+function normasAplicadas() {
+  const { c } = estado;
+  const tipo = credencialDe(c);
+  const v = validade(c);
+  const n = [];
+  n.push(`${CREDENCIAIS[tipo].nome}: ${CREDENCIAIS[tipo].acesso} ${pag("22")}.`);
+  n.push(`Validade de ${v.regra}: até ${mesExtenso(v.fim)} ${pag(v.p)}.`);
+  if (c.dependentes.length) n.push(`Os dependentes têm a mesma validade do titular ${pag("23")}.`);
+  if (c.tipo === "renovacao") n.push(`Renovação: a plena pode ser renovada até 3 meses antes do vencimento; a atividades, até 1 mês; a convênio, só depois de vencer ${pag("23")}.`);
+  n.push(c.categoria === "trabalhador" ? `Credenciamento gratuito para trabalhador do comércio e dependentes ${pag("22")}.` : `Credenciamento gratuito só para quem se enquadra no PCG ${pag("22")}.`);
+  if (c.categoria === "trabalhador") {
+    n.push(`Carteira de trabalho digital aberta no app do governo, no balcão; em PDF, emitida há no máximo 30 dias ${pag("27")}.`);
+    n.push(`Aderência da empresa: natureza jurídica, CNAE principal e FPAS ${pag("44–45")}.`);
+  }
+  n.push(`Documento de identificação vencido (CNH, passaporte) é aceito; para menor de 12, a certidão de nascimento ${pag("26")}.`);
+  n.push(`Foto capturada no balcão dispensa a foto do cliente ${pag("26")}.`);
+  n.push(`A lista de documentos não inclui comprovante de endereço ${pag("25–26")}.`);
+  n.push(`A condição de PCG não aparece na credencial ${pag("42")}.`);
+  n.push(`O credenciamento só termina depois de informar validade, abrangência, direitos e deveres ${pag("25")}.`);
+  return n;
+}
+
+/* ---------- Renderização ---------- */
+
+const SECOES = [["resumo", "Resumo"], ["enquadramento", "Enquadramento"], ["documentos", "Documentos"], ["cadastro", "Cadastro"], ["dependentes", "Dependentes"], ["emissao", "Emissão"]];
+
+function contagemSecao(pend, secao) {
+  const f = pend.filter((p) => p.secao === secao && p.nivel === "falta").length;
+  const d = pend.filter((p) => p.secao === secao && p.nivel === "duvida").length;
+  if (f) return `<span class="contagem falta">${f} falta${f > 1 ? "m" : ""}</span>`;
+  if (d) return `<span class="contagem duvida">${d} dúvida${d > 1 ? "s" : ""}</span>`;
+  return "";
+}
+
+function renderEtapas(pend) {
+  const atual = estado.secaoAtual ?? "resumo";
+  document.getElementById("etapas").innerHTML = SECOES.map(([id, nome]) => `<li><a href="#${id}" ${id === atual ? 'aria-current="true"' : ""}>${icone(id, "nav")}<span>${nome}</span>${contagemSecao(pend, id)}</a></li>`).join("");
+}
+
+function renderResumo(pend) {
+  const { c } = estado;
+  const tipo = credencialDe(c);
+  // Conta o que o agente preencheu ao abrir o caso; o que o atendente preenche depois não entra.
+  const preenchidos = Object.values(CASOS[estado.casoId].campos).filter((f) => f.v).length;
+  const faltas = pend.filter((p) => p.nivel === "falta").length;
+  const duvidas = pend.filter((p) => p.nivel === "duvida").length;
+  const avisos = pend.filter((p) => p.nivel === "aviso").length;
+  document.getElementById("resumo").innerHTML = `
+    <h1 id="titulo-cliente">${esc(c.campos.nomeCivil.v)}</h1>
+    <div class="linha">
+      <span>CPF ${esc(c.campos.cpf.v)}</span>
+      <span>${c.tipo === "renovacao" ? `Renovação, credencial atual vence em ${esc(c.vence)}` : "Novo credenciamento"}</span>
+      <span class="tipo ${tipo}">${CREDENCIAIS[tipo].nome}</span>
+    </div>
+    <div class="agente">
+      <div>
+        <h2 class="sr">O que o agente fez</h2>
+        <p><strong>${icone("agente")} O agente leu ${c.lidos.length} documento${c.lidos.length > 1 ? "s" : ""} e preencheu ${preenchidos} campos.</strong></p>
+        <p>Ele usa só os documentos deste atendimento, o cadastro existente e as normas de 2026. Você confere as exceções.</p>
+        <ul>${c.lidos.map((l) => `<li>${esc(l)}</li>`).join("")}</ul>
+      </div>
+      <div class="placar" aria-label="Para você">
+        <div><b class="${faltas ? "n-falta" : ""}">${faltas}</b><span>falta${faltas === 1 ? "" : "m"} pela norma</span></div>
+        <div><b class="${duvidas ? "n-duvida" : ""}">${duvidas}</b><span>dúvida${duvidas === 1 ? "" : "s"} do agente</span></div>
+        <div><b>${avisos}</b><span>aviso${avisos === 1 ? "" : "s"}</span></div>
+      </div>
+    </div>`;
+}
+
+function renderEnquadramento(pend) {
+  const { c } = estado;
+  const ad = c.aderencia;
+  const opcoes = Object.entries(CATEGORIAS).map(([id, cat]) => `
+    <label class="opcao"><input type="radio" name="categoria" value="${id}" ${c.categoria === id ? "checked" : ""}>
+      <strong>${cat.curto}</strong><small>${CREDENCIAIS[cat.credencial].nome}, ${CREDENCIAIS[cat.credencial].meses} meses</small></label>`).join("");
+  const passo = (texto, situ) => `<li>${icone("check")}<span>${texto}</span><span class="situ ok">${situ}</span></li>`;
+  const carac = c.categoria === "trabalhador" ? `
+    <div class="campos" style="margin-top: var(--e4)">
+      <div class="campo"><label for="carac">Caracterização ${pag("14–15")}</label>
+        <select id="carac">${Object.entries(CARACTERIZACOES).map(([id, k]) => `<option value="${id}" ${c.caracterizacao === id ? "selected" : ""}>${k.nome}</option>`).join("")}</select>
+        <span class="origem">da CTPS digital</span></div>
+      ${c.caracterizacao === "desempregado" ? `<div class="campo"><label for="rescisao">Data da rescisão</label><input id="rescisao" value="${esc(c.rescisao || "")}" inputmode="numeric" autocomplete="off"><span class="origem">da CTPS digital: há ${mesesEntre(data(c.rescisao), HOJE)} meses</span></div>` : ""}
+    </div>
+    <h3>Aderência da empresa ao plano do comércio ${pag("44–45")}</h3>
+    <ol class="passos">
+      ${passo(`CNPJ ${esc(c.campos.cnpj.v)}`, "identificado")}
+      ${passo(`Natureza jurídica ${esc(ad.natureza)}`, "certificada")}
+      ${passo(`CNAE principal ${esc(ad.cnae)}`, "identificada")}
+      ${passo(`FPAS ${esc(ad.fpas)}`, "aderente")}
+    </ol>
+    <p class="suave pequeno" style="margin-top: var(--e2)">Consulta à Receita Federal simulada neste protótipo.</p>` : "";
+  document.getElementById("enquadramento").innerHTML = `
+    <header><h2 id="h-enquadramento">Enquadramento</h2>${contagemSecao(pend, "enquadramento") || '<span class="contagem ok">confere</span>'}</header>
+    <fieldset class="opcoes"><legend>Categoria de cliente ${pag("11–12")}</legend>${opcoes}</fieldset>
+    ${carac}`;
+}
+
+const SITUACOES = { ok: ["Conferido", "ok"], falta: ["Falta", "falta"], vencido: ["Vencido", "vencido"], duvida: ["Dúvida", "duvida"] };
+
+function linhaDoc(d, st) {
+  const s = st ? st.s : "falta";
+  const [rot, ic] = SITUACOES[s];
+  const detalhe = s === "ok" ? esc(st.o) : s === "falta" ? "a apresentar" : esc(st.nota);
+  return `<tr><td>${esc(d.nome)}</td><td><span class="situ ${s}">${icone(ic)}${rot}</span><span class="detalhe">${detalhe}</span></td><td>${pag(d.p)}</td></tr>`;
+}
+
+function renderDocumentos(pend) {
+  const { c } = estado;
+  // Um <tbody> por pessoa, para o cabeçalho de grupo valer só para as linhas dela.
+  const grupo = (titulo, linhasDocs) => `<tbody><tr class="grupo"><th scope="rowgroup" colspan="3">${esc(titulo)}</th></tr>${linhasDocs}</tbody>`;
+  let linhas = grupo(`${c.campos.nomeCivil.v}, titular`, documentosTitular(c).map((d) => linhaDoc(d, c.docs[d.id])).join(""));
+  c.dependentes.forEach((dep) => {
+    const av = avaliarDependente(dep, c);
+    if (!av.pode) return;
+    linhas += grupo(`${dep.nome}, ${minuscula(PARENTESCOS[dep.parentesco].nome)}`, av.docs.map((d) => linhaDoc(d, dep.docs[d.id])).join(""));
+  });
+  document.getElementById("documentos").innerHTML = `
+    <header><h2 id="h-documentos">Documentos</h2>${contagemSecao(pend, "documentos") || '<span class="contagem ok">confere</span>'}</header>
+    <div class="tabela-rolagem"><table>
+      <thead><tr><th scope="col">Documento</th><th scope="col">Situação</th><th scope="col">Norma</th></tr></thead>
+      ${linhas}</table></div>`;
+}
+
+function renderCadastro(pend) {
+  const { c } = estado;
+  const grupos = GRUPOS_CAMPOS.filter((g) => !g.so || g.so === c.categoria).map((g) => `
+    <h3>${g.nome}</h3>
+    <div class="campos">${g.campos.map(([id, rotulo, opcional]) => {
+      const f = c.campos[id];
+      const classe = !opcional && !f.v ? "falta" : f.duvida ? "duvida" : "";
+      const motivo = classe === "falta" ? "Obrigatório. Pergunte ao cliente." : classe === "duvida" ? "O agente tem uma dúvida: veja em Para você." : "";
+      const controle = id === "escolaridade"
+        ? `<select id="campo-${id}" data-campo="${id}"><option value="">Escolha…</option>${ESCOLARIDADES.map((e) => `<option ${f.v === e ? "selected" : ""}>${e}</option>`).join("")}</select>`
+        : `<input id="campo-${id}" data-campo="${id}" value="${esc(f.v)}" autocomplete="off" ${id === "cpf" || id === "nascimento" || id === "telefone" || id === "cnpj" ? 'inputmode="numeric"' : ""}>`;
+      return `<div class="campo ${classe}"><label for="campo-${id}">${esc(rotulo)}</label>${controle}
+        <span class="origem">${f.o ? esc(f.o) : opcional ? "opcional" : ""}</span>${motivo ? `<span class="motivo">${motivo}</span>` : ""}</div>`;
+    }).join("")}</div>`).join("");
+  document.getElementById("cadastro").innerHTML = `
+    <header><h2 id="h-cadastro">Cadastro</h2>${contagemSecao(pend, "cadastro") || '<span class="contagem ok">confere</span>'}</header>
+    <p class="suave pequeno">Os dados mínimos do cadastro ${pag("39–41")}. Campo com origem em documento foi preenchido pelo agente.</p>
+    ${grupos}
+    <label class="consentimento"><input type="checkbox" id="consentimento" ${estado.consentimento ? "checked" : ""}>
+      <span>Autoriza o uso dos dados cadastrais em divulgações institucionais <span class="suave">(opcional; não impede o credenciamento)</span> ${pag("55")}</span></label>`;
+}
+
+function renderDependentes(pend) {
+  const { c, novoDep } = estado;
+  const linhas = c.dependentes.map((d, i) => {
+    const av = avaliarDependente(d, c);
+    const faltam = av.pode ? av.docs.filter((doc) => !d.docs[doc.id] || d.docs[doc.id].s === "falta").length : 0;
+    const situ = !av.pode ? `<span class="situ falta">${icone("falta")}Não pode</span>` : faltam ? `<span class="situ falta">${icone("falta")}Falta${faltam > 1 ? "m" : ""} ${faltam}</span>` : `<span class="situ ok">${icone("ok")}Confere</span>`;
+    return `<tr><td>${esc(d.nome)}</td><td>${situ}</td><td>${esc(PARENTESCOS[d.parentesco].nome)}</td><td>${av.idade ?? "?"} anos${d.pcd ? ", com deficiência" : ""}</td><td>${av.pode ? "Regular " + pag(PAG_DEP_LISTA[c.categoria]) : "Fora da norma"}</td>
+      <td><button class="botao" type="button" data-acao="${acao({ a: "dep-remover", i })}">${icone("tirar")}Tirar<span class="sr"> ${esc(d.nome)}</span></button></td></tr>`;
+  }).join("");
+  const opcoes = Object.entries(PARENTESCOS).filter(([, p]) => p.cat.includes(c.categoria)).map(([id, p]) => `<option value="${id}" ${novoDep.parentesco === id ? "selected" : ""}>${p.nome}</option>`).join("") + `<option value="excepcional" ${novoDep.parentesco === "excepcional" ? "selected" : ""}>Outro vínculo (excepcional)</option>`;
+  document.getElementById("dependentes").innerHTML = `
+    <header><h2 id="h-dependentes">Dependentes</h2>${contagemSecao(pend, "dependentes") || (c.dependentes.length ? '<span class="contagem ok">confere</span>' : "")}</header>
+    ${c.dependentes.length ? `<div class="tabela-rolagem"><table>
+      <thead><tr><th scope="col">Nome</th><th scope="col">Documentos</th><th scope="col">Parentesco</th><th scope="col">Idade</th><th scope="col">Enquadramento</th><th scope="col"><span class="sr">Ações</span></th></tr></thead>
+      <tbody>${linhas}</tbody></table></div>` : `<p class="suave">Nenhum dependente neste atendimento.</p>`}
+    <div class="novo-dep">
+      <h3>Incluir dependente</h3>
+      <div class="campos">
+        <div class="campo"><label for="nd-nome">Nome civil</label><input id="nd-nome" data-nd="nome" value="${esc(novoDep.nome)}" autocomplete="off"></div>
+        <div class="campo"><label for="nd-parentesco">Parentesco ${pag(PAG_DEP_LISTA[c.categoria])}</label><select id="nd-parentesco" data-nd="parentesco">${opcoes}</select></div>
+        <div class="campo"><label for="nd-nascimento">Data de nascimento</label><input id="nd-nascimento" data-nd="nascimento" value="${esc(novoDep.nascimento)}" inputmode="numeric" placeholder="dd/mm/aaaa" autocomplete="off"></div>
+        <div class="campo"><label class="consentimento" style="margin-top: var(--e5)"><input type="checkbox" id="nd-pcd" data-nd="pcd" ${novoDep.pcd ? "checked" : ""}><span>Pessoa com deficiência</span></label></div>
+      </div>
+      <div id="veredito" aria-live="polite">${htmlVeredito()}</div>
+      <div class="linha-acoes"><button class="botao" type="button" data-acao="${acao({ a: "dep-incluir" })}">${icone("incluir")}Incluir dependente</button></div>
+    </div>`;
+}
+
+function htmlVeredito() {
+  const { c, novoDep } = estado;
+  if (novoDep.parentesco === "excepcional") return `<div class="veredito nao">Vínculos excepcionais (tutor, ex-tutor, guarda de dependente do cônjuge…) estão nas ${pag("18–19")}. Confira o caso com a supervisão antes de incluir.</div>`;
+  if (!/^\d{2}\/\d{2}\/\d{4}$/.test(novoDep.nascimento)) return `<div class="veredito">Escolha o parentesco e digite a data de nascimento: a norma diz na hora se pode e quais documentos pedir.</div>`;
+  const av = avaliarDependente(novoDep, c);
+  if (!av.pode) return `<div class="veredito nao"><strong>Não pode ser dependente.</strong> ${av.motivos.join(" ")}</div>`;
+  return `<div class="veredito pode"><strong>Pode ser dependente (${av.idade} anos).</strong> Peça:<ul>${av.docs.map((d) => `<li>${esc(d.nome)} ${pag(d.p)}</li>`).join("")}</ul>${av.avisos.length ? `<p style="margin-top: var(--e2)">${av.avisos.join(" ")}</p>` : ""}</div>`;
+}
+
+function renderEmissao(pend) {
+  const { c } = estado;
+  const tipo = credencialDe(c);
+  const v = validade(c);
+  const pessoas = 1 + c.dependentes.filter((d) => avaliarDependente(d, c).pode).length;
+  let corpo;
+  if (estado.concluido) {
+    corpo = `<div><p><strong>Atendimento concluído.</strong> ${pessoas} credencia${pessoas > 1 ? "is" : "l"} emitida${pessoas > 1 ? "s" : ""}, válida${pessoas > 1 ? "s" : ""} até ${mesAno(v.fim)}.</p>
+      <div class="linha-acoes"><button class="botao primario" type="button" data-acao="${acao({ a: "proximo" })}">Próximo cliente</button></div></div>`;
+  } else if (estado.emitida) {
+    const itens = [["validade", `Informei a validade (até ${mesExtenso(v.fim)}) e a abrangência: ${CREDENCIAIS[tipo].abrangencia.toLowerCase()}.`], ["direitos", "Apresentei os direitos e deveres do cliente (p. 53–56)."], ["entregue", "Entreguei a credencial digital."]];
+    corpo = `<p><strong>Credenciais emitidas.</strong> Para concluir, a norma pede que o cliente saiba o seguinte ${pag("25")}:</p>
+      <ul class="checks">${itens.map(([id, t]) => `<li><label><input type="checkbox" data-check="${id}" ${estado.checks[id] ? "checked" : ""}><span>${esc(t)}</span></label></li>`).join("")}</ul>
+      <div class="linha-acoes"><button class="botao primario" type="button" data-acao="${acao({ a: "concluir" })}">Concluir atendimento</button></div>`;
+  } else {
+    corpo = `<p>${pessoas} credencia${pessoas > 1 ? "is" : "l"}: ${CREDENCIAIS[tipo].nome.toLowerCase()}, ${CREDENCIAIS[tipo].abrangencia.toLowerCase()}, até ${mesExtenso(v.fim)} ${pag("22–23")}.</p>`;
+  }
+  document.getElementById("emissao").innerHTML = `<header><h2 id="h-emissao">Emissão</h2></header>${corpo}`;
+
+  const bloqueiam = pend.filter((p) => p.nivel !== "aviso").length;
+  document.getElementById("barra").innerHTML = estado.emitida ? `<p>${estado.concluido ? "Atendimento concluído." : "Credenciais emitidas. Falta concluir o atendimento."}</p>` : `
+    <p id="estado-emissao">${bloqueiam ? `Resolva ${bloqueiam} ${bloqueiam > 1 ? "itens" : "item"} para emitir.` : "Tudo confere com a norma."}</p>
+    <span class="atalho"><kbd>Ctrl</kbd> + <kbd>Enter</kbd></span>
+    <button class="botao primario" id="emitir" type="button" data-acao="${acao({ a: "emitir" })}" aria-describedby="estado-emissao" aria-keyshortcuts="Control+Enter">${icone("emissao")}Emitir credencia${pessoas > 1 ? "is" : "l"}</button>`;
+}
+
+function renderPendencias(pend) {
+  const grupos = [["falta", "Falta pela norma"], ["duvida", "Dúvida do agente"], ["aviso", "Aviso"]];
+  const bloqueiam = pend.filter((p) => p.nivel !== "aviso").length;
+  // O check se desenha só quando a última pendência acaba de ser resolvida.
+  const acabouDeZerar = bloqueiam === 0 && estado.bloqueiamAntes > 0;
+  estado.bloqueiamAntes = bloqueiam;
+  const ordenadas = grupos.flatMap(([n]) => pend.filter((p) => p.nivel === n));
+  document.getElementById("pendencias").innerHTML = `
+    <header><h2 id="h-pendencias" tabindex="-1">Para você</h2><span class="suave pequeno">${bloqueiam ? `${bloqueiam} antes de emitir` : ""}</span></header>
+    ${bloqueiam === 0 ? `<p class="tudo-certo ${acabouDeZerar ? "desenhar" : ""}">${icone("ok")}Nada impede a emissão.</p>` : ""}
+    <ul class="pend">${ordenadas.map((p, i) => `
+      <li id="pend-${i}" tabindex="-1">
+        <span class="rotulo ${p.nivel} com-icone">${icone(p.nivel)}${grupos.find(([n]) => n === p.nivel)[1]}</span>
+        <p>${p.texto}</p>
+        ${p.acoes.length ? `<div class="acoes">${p.acoes.map(([r, a]) => `<button class="botao" type="button" data-acao="${acao(a)}">${esc(r)}</button>`).join("")}</div>` : ""}
+      </li>`).join("")}</ul>`;
+}
+
+function qrSvg(seed) {
+  let x = 0;
+  for (const ch of seed) x = (x * 31 + ch.charCodeAt(0)) >>> 0;
+  const rnd = () => ((x = (x * 1103515245 + 12345) >>> 0) / 4294967296);
+  const n = 21;
+  let r = "";
+  // Os três quadrados de canto; o resto é ruído determinístico. Não codifica nada.
+  const canto = (i, j) => {
+    for (const [oi, oj] of [[0, 0], [0, n - 7], [n - 7, 0]]) {
+      const a = i - oi, b = j - oj;
+      if (a >= 0 && a < 7 && b >= 0 && b < 7) return [a, b];
+    }
+    return null;
+  };
+  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+    const k = canto(i, j);
+    const on = k
+      ? k[0] === 0 || k[0] === 6 || k[1] === 0 || k[1] === 6 || (k[0] >= 2 && k[0] <= 4 && k[1] >= 2 && k[1] <= 4)
+      : rnd() > 0.52;
+    if (on) r += `<rect x="${j}" y="${i}" width="1" height="1"/>`;
+  }
+  return `<svg class="qr" viewBox="-1 -1 23 23" aria-hidden="true"><rect x="-1" y="-1" width="23" height="23" fill="var(--cartao-fundo)"/><g fill="var(--cartao-texto)">${r}</g></svg>`;
+}
+
+const FOTO = `<svg viewBox="0 0 64 80" aria-hidden="true"><rect width="64" height="80" fill="var(--cartao-foto)"/><circle cx="32" cy="30" r="13" fill="var(--cartao-traco)"/><path d="M8 80c2-17 12-26 24-26s22 9 24 26z" fill="var(--cartao-traco)"/></svg>`;
+
+function renderCredencial() {
+  const { c } = estado;
+  const tipo = credencialDe(c);
+  const v = validade(c);
+  const deps = c.dependentes.map((d, i) => [d, i]).filter(([d]) => avaliarDependente(d, c).pode);
+  if (estado.cartao !== "titular" && !deps.some(([, i]) => i === estado.cartao)) estado.cartao = "titular";
+  const p = estado.cartao === "titular" ? null : c.dependentes[estado.cartao];
+  const nome = p ? p.nome : (c.campos.nomeSocial.v || c.campos.nomeCivil.v);
+  const nasc = p ? p.nascimento : c.campos.nascimento.v;
+  const categoria = p ? `Dependente de ${CATEGORIAS[c.categoria].curto.toLowerCase()}` : CATEGORIAS[c.categoria].curto;
+  const idx = p ? deps.findIndex(([, i]) => i === estado.cartao) + 1 : 0;
+  const numero = estado.emitida ? `SP-2026-118402-${String(idx).padStart(2, "0")}` : "na emissão";
+  document.getElementById("credencial").innerHTML = `
+    <h2 id="h-credencial" class="sr">Prévia da credencial</h2>
+    ${deps.length ? `<div class="quem" role="group" aria-label="Ver a credencial de">
+      <button type="button" aria-pressed="${estado.cartao === "titular"}" data-acao="${acao({ a: "cartao", v: "titular" })}">${esc(primeiroNome(c.campos.nomeCivil.v))}</button>
+      ${deps.map(([d, i]) => `<button type="button" aria-pressed="${estado.cartao === i}" data-acao="${acao({ a: "cartao", v: i })}">${esc(primeiroNome(d.nome))}</button>`).join("")}</div>` : ""}
+    <div class="cartao ${tipo}" role="img" aria-label="${esc(`${CREDENCIAIS[tipo].nome} de ${nome}, válida até ${mesAno(v.fim)}`)}">
+      <div class="faixa">
+        <div class="logo"><span>logomarca</span><span>Departamento Regional SP</span></div>
+        <div class="tipo-nome">${CREDENCIAIS[tipo].nome}</div>
+      </div>
+      <div class="corpo">
+        <div class="foto">${FOTO}</div>
+        <div><div class="nome">${esc(nome)}</div><div class="dado" style="margin-top: var(--e2)">${esc(categoria)}</div></div>
+        <div class="dados"><div class="dado">Nascimento<b>${esc(nasc)}</b></div><div class="dado">Validade<b>${mesAno(v.fim)}</b></div></div>
+        <div class="acesso">
+          ${estado.emitida ? qrSvg(numero) : `<div class="qr qr-vazio">QR Code na emissão</div>`}
+          <div class="dado">Número<b>${numero}</b></div>
+        </div>
+      </div>
+      <div class="rodape">${CREDENCIAIS[tipo].abrangencia}</div>
+    </div>
+    <p class="previa">${estado.emitida ? "Credencial digital emitida (dados fictícios)." : "Prévia: muda conforme o atendimento."} Conteúdo e formato vertical ${pag("41–42")}.</p>`;
+}
+
+function renderNormas() {
+  document.getElementById("normas").innerHTML = `<h2 id="h-normas">Normas aplicadas</h2><ul>${normasAplicadas().map((t) => `<li>${t}</li>`).join("")}</ul>`;
+}
+
+function render() {
+  const foco = document.activeElement && document.activeElement.id;
+  const pend = pendencias();
+  estado.pend = pend;
+  renderEtapas(pend);
+  renderResumo(pend);
+  renderEnquadramento(pend);
+  renderDocumentos(pend);
+  renderCadastro(pend);
+  renderDependentes(pend);
+  renderEmissao(pend);
+  renderPendencias(pend);
+  renderCredencial();
+  renderNormas();
+  if (foco) { const el = document.getElementById(foco); if (el) el.focus({ preventScroll: true }); }
+}
+
+/* ---------- Ações ---------- */
+
+let tempoToast;
+function aviso(texto, sucesso = false) {
+  const t = document.getElementById("toast");
+  t.innerHTML = `${sucesso ? `<span class="desenhar">${icone("ok")}</span>` : ""}<span>${esc(texto)}</span>`;
+  t.classList.add("visivel");
+  clearTimeout(tempoToast);
+  tempoToast = setTimeout(() => t.classList.remove("visivel"), 3200);
+}
+
+// Depois de resolver uma pendência, o foco vai para a próxima; sem pendência, para o botão de emitir.
+function focarProxima() {
+  const alvo = document.getElementById("pend-0");
+  const temAcao = alvo && alvo.querySelector("button");
+  (temAcao ? alvo : document.getElementById("emitir") || document.getElementById("h-pendencias"))?.focus();
+}
+
+function executar(a, origem) {
+  const { c } = estado;
+  const daLista = origem && origem.closest("#pendencias");
+  switch (a.a) {
+    case "doc": {
+      const alvo = a.quem === "t" ? c.docs : c.dependentes[a.quem].docs;
+      alvo[a.doc] = { s: a.s, o: a.o || "" };
+      break;
+    }
+    case "campo": c.campos[a.campo] = { v: a.v, o: a.o }; break;
+    case "campo-ok": delete c.campos[a.campo].duvida; break;
+    case "focar": { const el = document.getElementById(a.alvo); if (el) { el.scrollIntoView({ block: "center" }); el.focus({ preventScroll: true }); } return; }
+    case "categoria": c.categoria = a.v; if (a.v !== "trabalhador") c.caracterizacao = null; aviso(`Enquadramento alterado para ${CATEGORIAS[a.v].curto.toLowerCase()}.`); break;
+    case "dep-remover": { const [d] = c.dependentes.splice(a.i, 1); estado.cartao = "titular"; aviso(`${d.nome} saiu deste atendimento.`); break; }
+    case "dep-incluir": {
+      const nd = estado.novoDep;
+      if (!nd.nome.trim()) { aviso("Digite o nome do dependente."); document.getElementById("nd-nome").focus(); return; }
+      const av = nd.parentesco === "excepcional" ? { pode: false } : avaliarDependente(nd, c);
+      if (!/^\d{2}\/\d{2}\/\d{4}$/.test(nd.nascimento) || !av.pode) { aviso("Este dependente não pode ser incluído: veja o motivo abaixo do formulário."); document.getElementById("veredito").scrollIntoView({ block: "center" }); return; }
+      c.dependentes.push({ nome: nd.nome.trim(), parentesco: nd.parentesco, nascimento: nd.nascimento, pcd: nd.pcd, docs: {} });
+      estado.novoDep = { nome: "", parentesco: "filho", nascimento: "", pcd: false };
+      aviso(`${primeiroNome(nd.nome)} incluído. Os documentos dele estão em Para você.`);
+      break;
+    }
+    case "cartao": estado.cartao = a.v; break;
+    case "emitir": {
+      const bloqueiam = estado.pend.filter((p) => p.nivel !== "aviso").length;
+      if (bloqueiam) { const el = document.getElementById("pend-0"); if (el) { el.scrollIntoView({ block: "nearest" }); el.focus(); } aviso(`Ainda ${bloqueiam > 1 ? "faltam" : "falta"} ${bloqueiam} ${bloqueiam > 1 ? "itens" : "item"}: comece pelo primeiro da lista.`); return; }
+      estado.emitida = true; aviso("Credenciais emitidas.", true);
+      render();
+      document.querySelector('[data-check="validade"]')?.focus();
+      return;
+    }
+    case "concluir": {
+      const faltam = ["validade", "direitos", "entregue"].filter((k) => !estado.checks[k]);
+      if (faltam.length) { aviso("Marque os três itens: a norma só considera o credenciamento concluído depois deles."); const el = document.querySelector(`[data-check="${faltam[0]}"]`); if (el) el.focus(); return; }
+      estado.concluido = true; aviso("Atendimento concluído.", true); break;
+    }
+    case "proximo": carregar(estado.casoId); document.getElementById("busca-cpf").focus(); return;
+  }
+  render();
+  if (daLista) focarProxima();
+}
+
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-acao]");
+  if (b) executar(JSON.parse(b.dataset.acao), b);
+});
+
+document.addEventListener("change", (e) => {
+  const t = e.target;
+  const { c } = estado;
+  if (t.name === "categoria") { executar({ a: "categoria", v: t.value }); return; }
+  if (t.id === "carac") { c.caracterizacao = t.value; if (t.value === "desempregado" && !c.rescisao) c.rescisao = "01/06/2026"; render(); return; }
+  if (t.id === "rescisao") { if (/^\d{2}\/\d{2}\/\d{4}$/.test(t.value)) c.rescisao = t.value; render(); return; }
+  if (t.dataset.campo) { const f = c.campos[t.dataset.campo]; f.v = t.value.trim(); f.o = f.v ? "corrigido no balcão" : ""; delete f.duvida; render(); return; }
+  if (t.id === "consentimento") { estado.consentimento = t.checked; return; }
+  if (t.dataset.check) { estado.checks[t.dataset.check] = t.checked; return; }
+  if (t.dataset.nd) atualizarNovoDep(t);
+});
+
+document.addEventListener("input", (e) => { if (e.target.dataset.nd) atualizarNovoDep(e.target); });
+
+function atualizarNovoDep(t) {
+  estado.novoDep[t.dataset.nd] = t.type === "checkbox" ? t.checked : t.value;
+  document.getElementById("veredito").innerHTML = htmlVeredito();
+}
+
+document.getElementById("caso").addEventListener("change", (e) => carregar(e.target.value));
+document.getElementById("form-busca").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const digitos = document.getElementById("busca-cpf").value.replace(/\D/g, "");
+  const achado = Object.entries(CASOS).find(([, k]) => k.campos.cpf.v.replace(/\D/g, "") === digitos);
+  if (achado) {
+    carregar(achado[0]);
+    aviso(`Atendimento de ${primeiroNome(achado[1].campos.nomeCivil.v)} aberto.`);
+    // O próximo passo do atendente é a lista de exceções: o foco vai para ela.
+    document.getElementById("h-pendencias").focus();
+  } else aviso("Nenhum cliente com esse CPF neste protótipo. Use um dos CPFs de teste.");
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "/" && !/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName)) { e.preventDefault(); document.getElementById("busca-cpf").focus(); }
+  if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
+    e.preventDefault();
+    document.activeElement?.blur(); // confirma o campo em edição antes de emitir
+    executar({ a: estado.emitida ? "concluir" : "emitir" });
+  }
+});
+
+// Em uma coluna, as pendências vão para logo depois do resumo; em três, voltam para a lateral.
+const umaColuna = matchMedia("(max-width: 959px)");
+function posicionarPendencias() {
+  const pend = document.getElementById("pendencias");
+  if (umaColuna.matches) document.getElementById("resumo").after(pend);
+  else document.querySelector(".lateral").prepend(pend);
+}
+umaColuna.addEventListener("change", posicionarPendencias);
+posicionarPendencias();
+
+// A etapa em que você está sobe na navegação.
+function marcarEtapa(id) {
+  if (!estado || estado.secaoAtual === id) return;
+  estado.secaoAtual = id;
+  for (const a of document.querySelectorAll("#etapas a")) {
+    if (a.getAttribute("href") === `#${id}`) a.setAttribute("aria-current", "true");
+    else a.removeAttribute("aria-current");
+  }
+}
+const observador = new IntersectionObserver(
+  (entradas) => { for (const e of entradas) if (e.isIntersecting) marcarEtapa(e.target.id); },
+  { rootMargin: "-25% 0px -65% 0px" },
+);
+for (const [id] of SECOES) observador.observe(document.getElementById(id));
+
+document.documentElement.lang = "pt-BR";
+carregar("mariana");
+</script>
+</body>
+</html>

@@ -1,0 +1,110 @@
+@import "tailwindcss";
+
+/* Tema do Tailwind v4 gerado a partir do DESIGN.md. Mudou um, mude o outro no mesmo PR.
+   O reset (--*: initial) tira a paleta e as escalas padrão: bg-indigo-500, font-sans,
+   rounded-xl e shadow-lg deixam de existir, e o lint (no-unknown-classes) acusa quem usar. */
+@theme {
+  --color-*: initial;
+  --font-*: initial;
+  --text-*: initial;
+  --radius-*: initial;
+  --shadow-*: initial;
+  --ease-*: initial;
+
+  /* Tipografia: uma família, a escala do DESIGN.md. */
+  --font-texto: "Atkinson Hyperlegible Next", system-ui, sans-serif;
+  --default-font-family: var(--font-texto);
+
+  --text-rotulo: 0.9375rem;
+  --text-rotulo--line-height: 1.3;
+  --text-corpo: 1.0625rem;
+  --text-corpo--line-height: 1.55;
+  --text-titulo: 1.5rem;
+  --text-titulo--line-height: 1.25;
+  --text-destaque: clamp(2rem, 1.5rem + 2.5vw, 2.5rem);
+  --text-destaque--line-height: 1.1;
+
+  /* Forma e profundidade. */
+  --radius-p: 6px;
+  --radius-m: 10px;
+  --radius-g: 16px;
+
+  /* Movimento: curvas fortes; as durações ficam na tabela do DESIGN.md e no lint. */
+  --ease-saida: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-movimento: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-gaveta: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+/* Cores por papel, não por nome. O modo escuro troca os valores, não as classes. */
+@theme inline {
+  --color-superficie: var(--superficie);
+  --color-superficie-elevada: var(--superficie-elevada);
+  --color-texto: var(--texto);
+  --color-texto-suave: var(--texto-suave);
+  --color-borda: var(--borda);
+  --color-destaque: var(--destaque);
+  --color-sobre-destaque: var(--sobre-destaque);
+  --color-perigo: var(--perigo);
+  --color-sobre-perigo: var(--sobre-perigo);
+
+  /* Elevação em escala (ui-ux.md, seção 11): shadow-baixa, shadow-media, shadow-alta. */
+  --shadow-baixa: var(--sombra-1);
+  --shadow-media: var(--sombra-2);
+  --shadow-alta: var(--sombra-3);
+}
+
+:root {
+  color-scheme: light dark;
+  --superficie: #f6f7f5;
+  --superficie-elevada: #fff;
+  --texto: #1f2a2e;
+  --texto-suave: #56666b;
+  --borda: color-mix(in oklch, var(--texto) 16%, transparent);
+  --destaque: #2f6f5e;
+  --sobre-destaque: #fff;
+  --perigo: #b3261e;
+  --sobre-perigo: #fff;
+
+  /* Acabamento: a luz vem de cima. Sombras em duas camadas, tingidas com o tom da tinta. */
+  --sombra-1: 0 1px 2px oklch(25% 0.02 200 / 0.06), 0 1px 3px oklch(25% 0.02 200 / 0.05);
+  --sombra-2: 0 2px 4px oklch(25% 0.02 200 / 0.06), 0 8px 20px -6px oklch(25% 0.02 200 / 0.16);
+  --sombra-3: 0 4px 8px oklch(25% 0.02 200 / 0.08), 0 18px 36px -10px oklch(25% 0.02 200 / 0.28);
+  --brilho-botao: linear-gradient(to bottom, oklch(100% 0 0 / 0.12), oklch(100% 0 0 / 0));
+  --relevo: inset 0 1px 0 oklch(100% 0 0 / 0.2), 0 1px 2px oklch(25% 0.02 200 / 0.3), 0 3px 8px -2px oklch(25% 0.02 200 / 0.28);
+  --apertado: inset 0 1px 3px oklch(0% 0 0 / 0.25);
+  --afundado: inset 0 1px 2px oklch(25% 0.02 200 / 0.07);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --superficie: #121817;
+    --superficie-elevada: #1b2321;
+    --texto: #e4e9e7;
+    --texto-suave: #9aa8a4;
+    --destaque: #6fbfa6;
+    --sobre-destaque: #0d1f1a;
+    --perigo: #f2b8b5;
+    --sobre-perigo: #601410;
+    /* No escuro a sombra quase some: a altura vem da superfície mais clara e do realce no topo. */
+    --sombra-1: inset 0 1px 0 oklch(100% 0 0 / 0.05), 0 1px 2px oklch(0% 0 0 / 0.4);
+    --sombra-2: inset 0 1px 0 oklch(100% 0 0 / 0.06), 0 8px 20px -6px oklch(0% 0 0 / 0.6);
+    --sombra-3: inset 0 1px 0 oklch(100% 0 0 / 0.08), 0 18px 36px -10px oklch(0% 0 0 / 0.7);
+    --brilho-botao: linear-gradient(to bottom, oklch(100% 0 0 / 0.06), oklch(100% 0 0 / 0));
+    --relevo: inset 0 1px 0 oklch(100% 0 0 / 0.14), 0 1px 2px oklch(0% 0 0 / 0.5), 0 3px 8px -2px oklch(0% 0 0 / 0.5);
+    --apertado: inset 0 1px 3px oklch(0% 0 0 / 0.45);
+    --afundado: inset 0 1px 2px oklch(0% 0 0 / 0.35);
+  }
+}
+
+/* Botão sobe: realce no topo, gradiente de luz de 3 a 6%, sombra embaixo; ao apertar, afunda.
+   É o único gradiente permitido, e só por esta classe: o lint barra gradiente avulso. */
+@utility relevo {
+  background-image: var(--brilho-botao);
+  box-shadow: var(--relevo);
+  &:active { background-image: none; box-shadow: var(--apertado); }
+}
+
+/* Campo afunda: sombra interna leve no topo. */
+@utility afundado {
+  box-shadow: var(--afundado);
+}

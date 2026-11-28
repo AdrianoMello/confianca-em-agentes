@@ -247,6 +247,30 @@ vai ler o arquivo. Na prática:
 - A correção acontece no banco sempre que possível (constraint, operação atômica): é o "eliminar o
   problema no design", o primeiro da ordem de preferência.
 
+### 5.12 Interface sem cara de IA
+
+A interface que o agente faz sem direção funciona, mas parece feita por IA: gradiente roxo, fonte
+Inter, três cards com ícone, fade em tudo. O modelo tende à saída mais provável, e proibir o
+clichê só o empurra para o próximo clichê. Adjetivo também não resolve: a Vercel viu cada modelo
+ler "elegante" de um jeito.
+
+`ui-ux.md` aplica a mesma pirâmide deste guia à tela:
+- **A direção é humana:** referências, três palavras, um único lugar ousado. Vira um `DESIGN.md`
+  que o agente lê sempre, com lint que confere o contraste de cada par de cores.
+- **Eliminar no design:** o tema sem a paleta padrão. Se `bg-indigo-500` não existe, o agente não
+  usa, e o lint acusa quem tentar.
+- **Lint e tipo:** valor arbitrário, cor solta, `transition-all` e `h-screen` quebram o build; no
+  React Native, espaço fora da escala não compila.
+- **Testes de tela:** nada rola para o lado em 320 px, alvos de 24 px, axe nos dois temas, um
+  estado por história e regressão visual só nas telas-chave.
+- **Evidência:** a grade de telas (largura × tema × estado) no PR. Você revisa a grade, não o JSX;
+  o avaliador também, sem ver o código.
+- **Uso:** o controle certo para cada escolha, espaço que agrupa, listas com busca ou paginação,
+  ícones com texto e um teste da tarefa principal só com o teclado, com orçamento de passos.
+- **Projeto existente:** o tapa de design. O `inventario.mjs` mede quantas cores, fontes e espaços
+  a interface usa de fato. Depois vem uma passada por PR, sem mudar comportamento, com os números
+  de antes e de depois. No CI, o inventário não pode piorar.
+
 ---
 
 ## 6. A política de risco na prática
@@ -481,6 +505,10 @@ Os detalhes (fluxo de exemplo, permissões, riscos de código nativo) estão na 
   `fundamentos.md` para a spec.
 - **Teste de permissão com a chave de serviço.** `service_role` e o dono das tabelas ignoram o RLS:
   o teste passa sem testar nada. Teste logado como o usuário.
+- **"Faça bonito" no prompt.** Cada modelo lê o adjetivo de um jeito, e proibir o clichê só troca
+  um clichê por outro. Direção escrita no `DESIGN.md`, tokens e lint.
+- **Atualizar a referência de screenshot para o teste passar.** É o "apagar a asserção" da
+  interface: conta como mudar teste e deixa o PR amarelo.
 
 ---
 
@@ -504,6 +532,7 @@ Os detalhes (fluxo de exemplo, permissões, riscos de código nativo) estão na 
 - [ ] **Mobile (se houver):** fluxos do Maestro com `testID`, trava do aparelho, publicação gradual nas lojas
 - [ ] **Segredos:** manifesto, `scripts/segredos.ps1`, checagem no CI e seção "Configuração" nos PRs
 - [ ] **Fundamentos:** auditoria feita, correções na ordem de risco, cada uma com a sua regra que fica
+- [ ] **Interface (se houver tela):** `DESIGN.md` com lint, tema sem a paleta padrão, lint de tokens, testes de tela e a grade de telas nos PRs
 
 ---
 
@@ -529,3 +558,4 @@ Os detalhes (fluxo de exemplo, permissões, riscos de código nativo) estão na 
 - OpenAI: [codex-plugin-cc](https://github.com/openai/codex-plugin-cc), plugin oficial para usar o Codex dentro do Claude Code
 - Maestro: [Android e aparelhos físicos](https://docs.maestro.dev/get-started/supported-platform/android), [MCP](https://docs.maestro.dev/get-started/maestro-mcp), [instalação no Windows](https://docs.maestro.dev/getting-started/installing-maestro/windows), [comandos](https://docs.maestro.dev/reference/commands-available)
 - [Understanding the (In)Security of Vibe-Coded Applications](https://arxiv.org/abs/2606.23130) (2026); as demais fontes dos fundamentos estão no fim de `fundamentos.md`
+- Vercel: [Teaching agents product design at Vercel](https://vercel.com/blog/teaching-agents-product-design-at-vercel) (jun/2026); as demais fontes de interface estão no fim de `ui-ux.md`

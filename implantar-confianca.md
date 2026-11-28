@@ -21,6 +21,11 @@ description: Implanta no projeto atual um sistema para confiar em agentes de có
 > - **Fundamentos do app:** `fundamentos.md` reúne os erros que o agente mais comete em apps com
 >   usuários, banco e pagamento (concorrência, idempotência, autorização…), com prompts de correção
 >   e uma auditoria que só lê. A Fase 0 roda a auditoria quando o perfil pede.
+> - **Interface:** `ui-ux.md` cuida da tela que funciona mas tem "cara de IA" ou é difícil de usar:
+>   direção visual, tokens, controles, espaço, listas, ícones, movimento, a tarefa principal testada
+>   no teclado e a grade de screenshots que você revisa no lugar do JSX. Em projeto existente, o
+>   tapa de design mede antes e depois com o inventário. Os modelos testados ficam em
+>   `modelos/interface/`.
 >
 > **Aonde isto leva.** Você não para de revisar: você muda **o que** revisa.
 >
@@ -158,6 +163,7 @@ existe, mostre o comando e **peça permissão** (regra 4). Registre as versões 
 | Android platform-tools | `adb`, para falar com o celular pelo USB | Perfil mobile | `winget install --id Google.PlatformTools -e` | `adb devices` |
 | Maestro | Fluxos de interface no aparelho | Perfil mobile (Fase 6.7) | Baixar o pacote da página de releases do Maestro no GitHub, extrair e pôr a pasta `bin` no PATH | `maestro --version` |
 | Maestro MCP | O agente lê a tela do celular | Perfil mobile | `claude mcp add maestro -- maestro mcp` | `claude mcp list` |
+| Biblioteca de telas reais (opcional) | O agente consulta telas e fluxos de apps reais | Tela ou fluxo novo; tapa de design (ver `ui-ux.md`, "Repertório de telas reais") | Mobbin, pago: `claude mcp add --transport http --scope user mobbin https://api.mobbin.com/mcp` e `/mcp`. Lazyweb, gratuito: `claude mcp add --transport http --scope user lazyweb https://www.lazyweb.com/mcp/public` | `/mcp` mostra conectado |
 | Oracle Database Free (container) | Banco de teste | Projetos com Oracle | `podman run -d --name oracle-teste -p 1521:1521 -e ORACLE_PASSWORD=<senha-de-teste> -e APP_USER=app -e APP_USER_PASSWORD=<senha-de-teste> gvenzl/oracle-free:23-slim` (ou `docker run`, igual) | `podman logs oracle-teste` |
 | SQLcl e o MCP dele | O agente consulta o Oracle por conexão salva | Projetos com Oracle | Baixar o SQLcl no site da Oracle (roda em Java) e depois `claude mcp add sqlcl -- sql -mcp` | `claude mcp list` |
 
@@ -265,6 +271,12 @@ Os níveis são os da escada de autonomia (`guia-de-construcao.md`, seção 7): 
     `fundamentos.md`), rode o prompt de auditoria de lá. Ele só lê e entrega o `AUDITORIA.md`, que
     não vai para o git. Traga para este relatório os 5 achados de maior risco. Segredos aparecem só
     com o nome e o arquivo:linha, nunca com o valor.
+15. **Interface:** se o app tem tela, rode o `modelos/interface/inventario.mjs` nas telas
+    principais (quantas cores, fontes, espaços, raios e sombras a interface usa de fato, espaços
+    fora da escala, rolagens sem teclado, listas longas), conte no código as classes da paleta
+    padrão e veja se existe `DESIGN.md`. Em produto com usuários, rode a auditoria de interface de
+    `ui-ux.md` (só lê; o `AUDITORIA-UI.md` não vai para o git) e traga os 5 achados de maior
+    impacto. Se houver muito a arrumar, proponha o tapa de design (seção 19 de `ui-ux.md`).
 
 **Entregue** um relatório curto com:
 1. Tabela "comando → funciona? → tempo".
@@ -277,6 +289,8 @@ Os níveis são os da escada de autonomia (`guia-de-construcao.md`, seção 7): 
 7. Se houver mais de um agente ou o Spec Kit: a divisão de trabalho proposta e onde cada um entra.
 8. As ferramentas que faltam para o perfil, na ordem do roteiro, com o comando de instalação de cada uma.
 9. Os 5 achados de maior risco da auditoria de fundamentos (item 14) e o fundamento por onde começar.
+10. Se o app tem tela: as contagens do item 15 e os 5 achados de maior impacto da auditoria de
+    interface.
 
 **Pare aqui** e espere o usuário aprovar ou ajustar.
 
@@ -502,6 +516,11 @@ certa**, não só proibir, porque o hook vai entregá-la ao agente no momento ex
   fronteira nova nesta checagem.
 - Regras duras candidatas vindas dos fundamentos: `catch` vazio, `fetch` direto fora do cliente
   com timeout, cliente com `service_role` importado em código de front.
+- **Interface:** o tema sem a paleta padrão e as regras de tokens de `ui-ux.md` (seção 5): classe
+  fora do tema, valor arbitrário, cor em hex, `transition-all`, `h-screen`, gradiente, elemento
+  com clique sem semântica, segunda biblioteca de ícones, emoji como ícone, `type="number"` em
+  código, margem em componente de `components/ui/`. No React Native, o tipo `Espaco` faz o
+  compilador recusar espaço fora da escala. Modelos em `modelos/interface/`.
 
 ### 2.3 Princípios de ouro
 
@@ -666,6 +685,15 @@ Crie `docs/specs/_modelo.md`:
 - E se o serviço de fora falhar ou demorar?
 - Muda o banco? Dá para voltar atrás?
 
+## Interface (se tiver tela; ver ui-ux.md)
+- Tarefa principal de cada tela e o orçamento de passos (ex.: emitir em até 8 teclas)
+- Telas e estados: carregando, vazio, erro, texto longo, sem conexão...
+- Controles: que escolhas a pessoa faz e com que controle (rádio, select, chave...)
+- Larguras e temas em que precisa funcionar
+- Movimento: o que anima e o que não anima
+- Texto: o verbo de cada ação e as mensagens de erro e de vazio
+- Token ou componente novo? (muda o DESIGN.md)
+
 ## Plano de verificação
 | Critério | Como será provado | Evidência |
 |---|---|---|
@@ -788,6 +816,14 @@ banco_depois:
    - **concorrência:** 10 a 20 requisições juntas, com o teste mostrado falhando antes da correção;
    - **acesso indevido:** sempre logado como o usuário, porque `service_role` e o dono das tabelas
      ignoram o RLS.
+9. **Testes de tela** (ver `ui-ux.md`): nas telas-chave, nada rola para o lado de 320 a 1440 px,
+   todo alvo de toque tem 24 × 24 px e o axe não acha violação grave nos temas claro e escuro
+   (`modelos/interface/interface.spec.ts`). Uma história do Storybook por estado. Regressão visual
+   (`toHaveScreenshot`) só nas telas-chave: atualizar a referência é mudar teste. Nos testes de
+   componente, busque pelo papel e pelo nome (`getByRole('button', { name: ... })`), para o
+   teste quebrar quando o botão perder o nome acessível. E um **teste de tarefa** por tela-chave:
+   a tarefa principal só com o teclado, dentro do orçamento de passos da spec (seção 3 de
+   `ui-ux.md`).
 
 **Prova:** (a) a edição de um teste de aceitação existente é bloqueada; (b) um relatório de
 mutação de um arquivo; (c) um cenário holdout rodando no CI ou localmente pelo usuário.
@@ -870,6 +906,7 @@ vista de quem usa**: o que é, como chegar, atalhos, sub-itens, código principa
 ## Evidências
 - Testes: <comando> → <resultado>
 - App: <prints, vídeo ou trace nos anexos do CI>
+- Telas: <grade de telas (largura × tema × estado), gerada por scripts/telas.mjs>
 - Fluxo: <diagrama de estados, se mudou>
 - Dados: <o que mudou no banco de teste, antes e depois, sem dados sensíveis>
 
@@ -923,6 +960,8 @@ appId: com.seuapp
   `claude mcp add maestro -- maestro mcp`.
 - **Evidências:** `takeScreenshot` nos pontos-chave e, quando precisar, `startRecording` e
   `stopRecording` para vídeo. Anexe ao PR.
+- **Telas:** em mudança de interface, screenshots num telefone pequeno, num tablet e com a fonte
+  do sistema no tamanho máximo, nos temas claro e escuro (ver `ui-ux.md`, seção 14).
 - **Testes de aceitação** viram fluxos em `.maestro/aceitacao/`: acrescente esse caminho à guarda
   da Fase 1. Componentes e lógica ficam em testes rápidos, sem aparelho (ex.: Jest com React Native
   Testing Library).
@@ -980,6 +1019,10 @@ Escale se não conseguir verificar algo importante.
 
 Quando possível, use um modelo diferente do que implementou: vieses diferentes pegam erros diferentes.
 
+**Em mudança de interface**, o avaliador recebe só a grade de telas, o `DESIGN.md` e a spec, sem o
+código, e julga pela rubrica da seção 18 de `ui-ux.md`. Sem ver o código, ele julga o que a pessoa
+vai ver.
+
 ### 7.2 Calibração
 
 Guarde em `evals/avaliador/exemplos/` de 3 a 5 casos que o usuário já julgou (um bom, um ruim
@@ -1032,7 +1075,8 @@ Meta: decidir, por PR, quem precisa olhar o quê. É aqui que deixa de ser neces
 {
   "vermelho": ["src/auth/**", "src/pagamentos/**", "src/**/webhooks/**", "migrations/**",
                "supabase/migrations/**", "docs/permissoes.md", ".github/**", "infra/**"],
-  "amarelo": ["src/api/**", "src/shared/**", "package.json"],
+  "amarelo": ["src/api/**", "src/shared/**", "package.json", "DESIGN.md", "src/tema.*",
+              "src/components/ui/**"],
   "limiteLinhasAmarelo": 400,
   "limiteLinhasVermelho": 1000
 }
@@ -1055,6 +1099,8 @@ ou `risco:vermelho`: o **maior** nível que algum sinal disparar.
 | Teste existente alterado ou apagado, `skip` adicionado, cobertura do arquivo em queda | amarelo |
 | Mais linhas que `limiteLinhasAmarelo`, ou confiança declarada média | amarelo |
 | Duplicação do projeto subiu, mesmo abaixo do limite | amarelo |
+| `DESIGN.md`, tema ou componente compartilhado de interface alterado (muda todas as telas) | amarelo |
+| Referência de screenshot (`toHaveScreenshot`) atualizada | amarelo, com o motivo no PR |
 | Nenhum dos anteriores | verde |
 
 ### 8.3 Barreiras obrigatórias (para todos os níveis)
@@ -1180,3 +1226,4 @@ agentes entre os planos disponíveis.
 - Maestro: [Android e aparelhos físicos](https://docs.maestro.dev/get-started/supported-platform/android), [MCP](https://docs.maestro.dev/get-started/maestro-mcp), [instalação no Windows](https://docs.maestro.dev/getting-started/installing-maestro/windows), [comandos](https://docs.maestro.dev/reference/commands-available)
 - Oracle: [privilégios por schema no 23ai](https://blogs.oracle.com/cloudsecurity/post/schemalevel-privilege-grants-with-database-23c), [Database Free](https://www.oracle.com/database/free/), [imagem gvenzl/oracle-free](https://hub.docker.com/r/gvenzl/oracle-free), [SQLcl MCP Server](https://docs.oracle.com/en/database/oracle/sql-developer-vscode/25.3/sqdnx/sqlcl-mcp-server.html)
 - Fundamentos do app (OWASP, Kleppmann, Stripe, AWS, estudos sobre código gerado por IA): no fim de `fundamentos.md`
+- Interface (Anthropic, Vercel, Emil Kowalski, DESIGN.md, WCAG, React, Expo): no fim de `ui-ux.md`
