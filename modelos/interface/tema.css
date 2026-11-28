@@ -42,6 +42,7 @@
   --color-texto: var(--texto);
   --color-texto-suave: var(--texto-suave);
   --color-borda: var(--borda);
+  --color-borda-campo: var(--borda-campo);
   --color-destaque: var(--destaque);
   --color-sobre-destaque: var(--sobre-destaque);
   --color-perigo: var(--perigo);
@@ -60,6 +61,8 @@
   --texto: #1f2a2e;
   --texto-suave: #56666b;
   --borda: color-mix(in oklch, var(--texto) 16%, transparent);
+  /* Contorno de campo: 3:1 contra o fundo (WCAG 1.4.11). Painel e divisor usam a --borda. */
+  --borda-campo: color-mix(in oklch, var(--texto) 58%, transparent);
   --destaque: #2f6f5e;
   --sobre-destaque: #fff;
   --perigo: #b3261e;

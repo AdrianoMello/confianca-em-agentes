@@ -651,6 +651,32 @@ relevo vem de uma classe do tema (`relevo`, no `modelos/interface/tema.css`).
 **O campo afundado:** fundo um tom diferente da superfície, borda e uma sombra interna leve no
 topo. No foco, a borda escurece e o anel aparece. O placeholder tem contraste suficiente.
 
+**Cantos e bordas: firmes, não rígidos.**
+- **Raio por papel, numa escala:**
+
+  | Raio | Onde |
+  |---|---|
+  | Pequeno (4 a 6 px) | Campo, etiqueta, checkbox |
+  | Médio (8 a 12 px) | Botão, cartão pequeno |
+  | Grande (14 a 20 px) | Painel, sheet, modal |
+  | Total | Só em pílula: chip, selo, chave, avatar |
+
+  O raio cresce com o tamanho do elemento.
+- **A personalidade escolhe a escala, no `DESIGN.md`:** mais reta para o técnico e denso, mais
+  redonda para o amigável. Uma escala por produto. Canto reto e canto redondo não ficam lado a
+  lado na mesma tela.
+- **Raio aninhado:** o raio de dentro é o de fora menos o espaço entre eles. Por exemplo, um cartão
+  de 16 px com 8 px de padding leva itens de 8 px. Se a conta der zero ou menos, use 2 a 4 px.
+- **Canto contínuo:** no iOS, use `borderCurve: 'continuous'` nos cartões e botões do React Native,
+  que é o canto do próprio sistema. Na web, use `corner-shape: squircle` dentro de
+  `@supports (corner-shape: squircle)`, com o `border-radius` como base.
+- **Borda que contorna sem gritar:** 1 px, derivada da cor do texto com transparência (10 a 16% em
+  painel e divisor). Nunca preto nem um cinza solto. Onde a sombra já separa, a borda pode sair.
+  Borda e divisor juntos, não.
+- **O campo precisa aparecer:** o contorno de campo (texto, select) tem 3:1 de contraste contra o
+  redor (WCAG 1.4.11), ou o próprio fundo do campo tem esse contraste. É para isso o token
+  `borda-campo`: macio, mas visível. Botão e cartão não precisam, porque o texto já os identifica.
+
 **Estados em tudo que se toca:** passar o mouse, apertado, foco visível, selecionado e
 desabilitado. Uma tela sem hover parece morta. Linha de tabela e de lista têm hover. O item
 selecionado sobe um nível (fundo da superfície e sombra 1) em vez de ganhar uma barra colorida do
@@ -934,7 +960,7 @@ Lint e testes garantem o piso. O resto se vê na tela. O ciclo é este:
 | Ritmo | Menos espaço dentro do grupo que entre grupos? Os alinhamentos são deliberados? |
 | Listas | Lista longa tem busca, paginação ou rolagem com motivo? Dá para rolar com o teclado? |
 | Ícones | Cada ícone ajuda a reconhecer, tem texto junto e é do mesmo conjunto? |
-| Acabamento | Botão sobe, campo afunda? Tudo que se toca tem os estados? A elevação segue a escala? |
+| Acabamento | Botão sobe, campo afunda? Tudo que se toca tem os estados? A elevação e os raios seguem a escala? O campo tem contorno visível? |
 | Estados | Todos os da spec existem e parecem do mesmo produto? |
 | Sinais de IA | Algum item da seção 1 apareceu sem motivo? |
 | Movimento | Só o que a spec pede; respeita a redução de movimento? |
@@ -1176,6 +1202,8 @@ Não comece a passada seguinte sem o meu OK.
 | Rolagem acessível pelo teclado; nada de `overflow-y-scroll` | axe; `inventario.mjs`; `no-restricted-classes` | 2 e 5 |
 | Uma biblioteca de ícones; nada de emoji como ícone | `no-restricted-imports`; `no-restricted-syntax` | 2 |
 | Sombra só dos tokens, numa escala de elevação; relevo pela classe do tema | Reset `--shadow-*` e `no-unknown-classes`; `inventario.mjs` | 2 |
+| Raio só da escala; nada de `rounded-xl` nem raio arbitrário | Reset `--radius-*`; `no-unknown-classes` e `no-restricted-classes` | 2 |
+| Todo campo tem contorno de 3:1 (WCAG 1.4.11), nos dois temas | `interface.spec.ts` | 5 |
 | CPF, CEP e códigos como texto com `inputmode="numeric"` | `no-restricted-syntax` | 2 |
 | A tarefa principal só com teclado, dentro do orçamento de passos | Teste de tarefa no Playwright | 5 |
 | O inventário não piora | `inventario.mjs --comparar` no CI | 2 e 8 |

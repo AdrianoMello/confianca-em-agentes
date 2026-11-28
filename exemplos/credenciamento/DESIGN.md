@@ -206,7 +206,9 @@ afundados. No escuro, a altura vem da superfície mais clara e de um realce de 1
 
 ## Shapes
 
-`sm` nos selos, `md` nos campos e botões, `lg` nos painéis e na credencial.
+`sm` nos selos, `md` nos campos e botões, `lg` nos painéis e na credencial. Bordas de 1 px com a
+cor do texto em transparência: 14% nos painéis, 30% nos botões e 58% nos campos (`borda-campo`),
+que precisam de 3:1 contra o fundo.
 
 ## Motion & Micro-interaction
 

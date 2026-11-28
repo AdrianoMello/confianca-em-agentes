@@ -104,7 +104,65 @@ for (const tema of ["light", "dark"]) {
   await p.context().close();
 }
 
+// 7. Todo campo tem contorno de 3:1 contra o redor (WCAG 1.4.11), nos dois temas e nos três casos.
+for (const tema of ["light", "dark"]) {
+  for (const caso of ["mariana", "jose", "ana"]) {
+    const p = await abrir({ colorScheme: tema });
+    await p.selectOption("#caso", caso);
+    const fracos = await p.evaluate(contornosFracos);
+    if (fracos.length) falhas.push(`contorno ${tema}/${caso}: ${fracos.length} campo(s) abaixo de 3:1, ex.: ${fracos[0]}`);
+    await p.context().close();
+  }
+}
+
 await navegador.close();
 if (erros.length) falhas.push(...erros.map((e) => `erro de JavaScript: ${e}`));
 console.log(falhas.length ? `FALHOU:\n- ${falhas.join("\n- ")}` : "Tudo certo: larguras, alvos, axe e os três casos.");
 process.exit(falhas.length ? 1 : 0);
+
+function contornosFracos() {
+  const tela = document.createElement("canvas");
+  tela.width = tela.height = 1;
+  const ctx = tela.getContext("2d", { willReadFrequently: true });
+  const pintar = (camadas) => {
+    ctx.clearRect(0, 0, 1, 1);
+    for (const cor of ["#fff", ...camadas]) { ctx.fillStyle = cor; ctx.fillRect(0, 0, 1, 1); }
+    return Array.from(ctx.getImageData(0, 0, 1, 1).data.slice(0, 3));
+  };
+  const luminancia = (rgb) => {
+    const [r, g, b] = rgb.map((v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; });
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const razao = (a, b) => {
+    const [x, y] = [luminancia(a), luminancia(b)].sort((m, n) => n - m);
+    return (x + 0.05) / (y + 0.05);
+  };
+  const fundos = (el) => {
+    const camadas = [];
+    for (let e = el; e; e = e.parentElement) {
+      const cor = getComputedStyle(e).backgroundColor;
+      if (cor !== "rgba(0, 0, 0, 0)") camadas.unshift(cor);
+    }
+    return camadas;
+  };
+  const campos = document.querySelectorAll(
+    'input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not([type="button"]):not([type="submit"]), select, textarea',
+  );
+  const fracos = [];
+  for (const campo of campos) {
+    const r = campo.getBoundingClientRect();
+    if (r.width === 0 || r.height === 0) continue;
+    const s = getComputedStyle(campo);
+    const redor = fundos(campo.parentElement);
+    const corRedor = pintar(redor);
+    const corCampo = pintar([...redor, s.backgroundColor]);
+    let melhor = razao(corCampo, corRedor);
+    for (const lado of ["Top", "Right", "Bottom", "Left"]) {
+      if (parseFloat(s.getPropertyValue(`border-${lado.toLowerCase()}-width`)) <= 0) continue;
+      const borda = pintar([...redor, s.getPropertyValue(`border-${lado.toLowerCase()}-color`)]);
+      melhor = Math.max(melhor, razao(borda, corRedor));
+    }
+    if (melhor < 3) fracos.push(`${campo.outerHTML.slice(0, 70)} → ${melhor.toFixed(2)}:1`);
+  }
+  return fracos;
+}

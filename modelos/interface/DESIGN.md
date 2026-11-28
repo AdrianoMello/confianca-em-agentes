@@ -131,7 +131,8 @@ de 60 anos e usam o celular com a fonte grande.
 - **Erro (error):** só erro e ação destrutiva, sempre junto de texto (nunca só a cor).
 - **Superfícies:** `surface` é o fundo; `surface-raised` é o cartão. No escuro, quanto mais
   elevada a superfície, mais clara.
-- **Bordas:** a cor do texto a 16% (`color-mix`), nunca um cinza novo.
+- **Bordas:** a cor do texto a 16% (`color-mix`), nunca um cinza novo. O contorno de campo usa a
+  cor do texto a 58% (`borda-campo`), para ter 3:1 contra o fundo (WCAG 1.4.11).
 - **Sem gradiente de enfeite, sem brilho, sem vidro.** O único gradiente é a luz do botão (`relevo`).
 
 ## Typography

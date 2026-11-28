@@ -61,6 +61,14 @@ for (const { nome, rota } of TELAS) {
           .map((v) => `${v.id}: ${v.help} (${v.nodes.length}x)`);
         expect(graves).toEqual([]);
       });
+
+      test(`tema ${tema}: todo campo tem contorno de 3:1 (WCAG 1.4.11)`, async ({ page }) => {
+        // Borda macia, sim; campo invisível, não. O axe não confere este critério.
+        await page.emulateMedia({ colorScheme: tema });
+        await page.goto(rota);
+        const fracos = await page.evaluate(contornosFracos);
+        expect(fracos, "campos cujo contorno e cujo fundo têm menos de 3:1 contra o redor").toEqual([]);
+      });
     }
 
     if (REGRESSAO.includes(nome)) {
@@ -75,4 +83,53 @@ for (const { nome, rota } of TELAS) {
       }
     }
   });
+}
+
+// Roda dentro da página. Um canvas de 1 px faz a mistura das cores (inclusive oklch e
+// transparência) do jeito que o navegador pinta; depois é a conta de contraste da WCAG.
+function contornosFracos() {
+  const tela = document.createElement("canvas");
+  tela.width = tela.height = 1;
+  const ctx = tela.getContext("2d", { willReadFrequently: true })!;
+  const pintar = (camadas: string[]) => {
+    ctx.clearRect(0, 0, 1, 1);
+    for (const cor of ["#fff", ...camadas]) { ctx.fillStyle = cor; ctx.fillRect(0, 0, 1, 1); }
+    return Array.from(ctx.getImageData(0, 0, 1, 1).data.slice(0, 3));
+  };
+  const luminancia = (rgb: number[]) => {
+    const [r, g, b] = rgb.map((v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; });
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const razao = (a: number[], b: number[]) => {
+    const [x, y] = [luminancia(a), luminancia(b)].sort((m, n) => n - m);
+    return (x + 0.05) / (y + 0.05);
+  };
+  const fundos = (el: Element | null) => {
+    const camadas: string[] = [];
+    for (let e = el; e; e = e.parentElement) {
+      const cor = getComputedStyle(e).backgroundColor;
+      if (cor !== "rgba(0, 0, 0, 0)") camadas.unshift(cor);
+    }
+    return camadas;
+  };
+  const campos = document.querySelectorAll<HTMLElement>(
+    'input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not([type="button"]):not([type="submit"]), select, textarea',
+  );
+  const fracos: string[] = [];
+  for (const campo of campos) {
+    const r = campo.getBoundingClientRect();
+    if (r.width === 0 || r.height === 0) continue;
+    const s = getComputedStyle(campo);
+    const redor = fundos(campo.parentElement);
+    const corRedor = pintar(redor);
+    const corCampo = pintar([...redor, s.backgroundColor]);
+    let melhor = razao(corCampo, corRedor);
+    for (const lado of ["Top", "Right", "Bottom", "Left"]) {
+      if (parseFloat(s.getPropertyValue(`border-${lado.toLowerCase()}-width`)) <= 0) continue;
+      const borda = pintar([...redor, s.getPropertyValue(`border-${lado.toLowerCase()}-color`)]);
+      melhor = Math.max(melhor, razao(borda, corRedor));
+    }
+    if (melhor < 3) fracos.push(`${campo.outerHTML.slice(0, 70)} → ${melhor.toFixed(2)}:1`);
+  }
+  return fracos;
 }

@@ -15,7 +15,7 @@ ESLint 9, Playwright 1.63, `@google/design.md` 0.4.0):
 | `tema.css` | Tema do Tailwind v4 sem a paleta padrão, com os tokens do DESIGN.md | `src/` (o caminho do CSS principal) |
 | `eslint.web.mjs` | Lint de interface para React na web | Junte ao `eslint.config` do projeto |
 | `stylelint.interface.json` | Lint dos arquivos `.css` | Junte ao `.stylelintrc` do projeto |
-| `interface.spec.ts` | Larguras, alvos de toque, axe e regressão visual das telas-chave | `tests/` do Playwright |
+| `interface.spec.ts` | Larguras, alvos de toque, axe, contorno de campo com 3:1 e regressão visual das telas-chave | `tests/` do Playwright |
 | `telas.mjs` | Gera a grade de telas (largura × tema) para o PR | `scripts/` |
 | `inventario.mjs` | Mede quantas cores, fontes, espaços, raios, sombras e ícones a interface usa de fato; com `--comparar`, reprova se algum número subir | `scripts/` |
 | `tema.ts` | Os tokens em código para React Native, com tipos | `src/` |
