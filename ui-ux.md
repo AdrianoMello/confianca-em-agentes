@@ -100,14 +100,27 @@ claude mcp add --transport http --scope user mobbin https://api.mobbin.com/mcp
 **A alternativa gratuita é o Lazyweb:**
 - **O que é:** mais de 280 mil telas de apps reais, com MCP para Claude Code, Codex e Cursor e
   algumas skills de pesquisa de design.
-- **O que é grátis:** o próprio site diz que é grátis. Ao mesmo tempo, menciona relatórios
-  parciais fora do plano Pro e acesso "dependente do plano" a parte dos dados. Teste se o grátis
-  basta antes de contar com ele.
-- **A instalação:** é por um script do próprio Lazyweb (o guia está em `lazyweb.com/claude.md`).
-  Leia o script antes de rodar, como qualquer código de fora (fundamento 11).
-- **Os dados:** um dos fluxos dele manda uma screenshot da sua tela para buscar telas parecidas.
-  Só faça isso com dados fictícios: a tela não pode mostrar cliente nem informação interna.
-- **O limite:** a gratuidade é da primeira versão do produto e pode mudar.
+- **O que é grátis:** o guia de instalação (novembro de 2026) diz que toda conta inclui o plano
+  Pro, sem cartão, com limite diário de uso.
+- **Dois jeitos de ligar:**
+  - **Sem conta:** o MCP público, que busca nas páginas públicas de fluxos
+    (`claude mcp add --transport http lazyweb-publico https://www.lazyweb.com/mcp/public`);
+  - **Com conta gratuita:** o MCP completo (`https://www.lazyweb.com/mcp`), que exige um token
+    ligado à conta.
+- **A instalação com conta:** o script oficial clona outro repositório e roda um segundo script
+  para pegar o token. Leia os dois antes de rodar (fundamento 11).
+- **Os dados:** as ferramentas pedem "objetivo, empresa, alternativas" junto da busca. Mande
+  `null`: a busca não leva dado do projeto. O fluxo de buscar telas parecidas manda uma
+  screenshot da sua tela; só com dados fictícios.
+- **O teste deste repo (28/11/2026), com o MCP público e sem conta:**
+  - até 8 resultados por busca, com no máximo 3 telas de cada fluxo; o resto pede cadastro;
+  - acertou nos padrões de app de consumo: carteirinha digital trouxe o cartão de fidelidade com
+    QR Code;
+  - errou nos de sistema interno: fila de revisão e inclusão de dependente trouxeram telas sem
+    relação;
+  - as imagens ficam num storage à parte, que também precisa estar liberado na rede.
+- **O limite:** o site principal do Lazyweb mudou de foco (agora é análise de visitas de agentes)
+  e a biblioteca de design foi para `design.lazyweb.com`. Use, mas não dependa dele.
 
 Como usar sem virar cópia:
 - **Quando buscar:** tela ou fluxo novo, a direção de um produto e as passadas de controles,
