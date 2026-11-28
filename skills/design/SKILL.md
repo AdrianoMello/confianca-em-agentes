@@ -1,7 +1,7 @@
 ---
 name: design
-description: Preenche o DESIGN.md do projeto (direção visual, tokens e intenção) e aplica as regras de interface do confianca-em-agentes. São elas o tema sem a paleta padrão, o lint, os testes de tela, o inventário e o tapa de design, em React na web e em React Native. Use quando pedirem para criar ou arrumar o DESIGN.md, definir a direção visual, tirar a "cara de IA" da interface, implantar as regras de UI/UX, auditar a interface ou dar um tapa de design num projeto que já existe.
-argument-hint: "[design-md | auditar | tapa]"
+description: Preenche o DESIGN.md do projeto (direção visual, tokens e intenção) e aplica as regras de interface do confianca-em-agentes. São elas o tema sem a paleta padrão, o lint, os testes de tela, o inventário e o tapa de design, em React na web e em React Native. Também conduz a jornada de uma dúvida de uso, da pergunta ao critério de aceitação. Use quando pedirem para criar ou arrumar o DESIGN.md, definir a direção visual, tirar a "cara de IA" da interface, implantar as regras de UI/UX, auditar a interface, decidir entre dois caminhos de uso ou dar um tapa de design num projeto que já existe.
+argument-hint: "[design-md | auditar | jornada | tapa]"
 ---
 
 # Design: do DESIGN.md às regras que ficam
@@ -19,18 +19,22 @@ Ela decide o gosto. Você faz o resto e para nos pontos de aprovação.
 - vazio: o fluxo inteiro, da etapa 0 à 6;
 - `design-md`: só as etapas 0 e 1;
 - `auditar`: só a auditoria da seção 21 do `ui-ux.md` ("Auditoria de interface (só lê)");
+- `jornada`: a jornada de uma dúvida de uso (abaixo), sem mexer no resto;
 - `tapa`: a etapa 6. Se o projeto não tiver DESIGN.md, faça antes as etapas 0 e 1.
 
 ## Conduta, em todas as etapas
 
-- **Uma etapa por vez.** No fim de cada uma, mostre o que fez e a prova (saída do comando,
-  screenshot), diga o que vem a seguir e pare até a pessoa aprovar.
+- **Pare só nas decisões que são da pessoa:** o caminho e a tarefa (fim da etapa 0), a direção
+  visual (fim da etapa 1) e, na jornada, o percurso. As etapas técnicas (2 a 5) pedem um OK só,
+  com a lista do que vai ser feito e instalado, e rodam em seguida, cada uma com a sua prova. Elas
+  só param se algo falhar ou se aparecer uma decisão que é da pessoa: o mapeamento da paleta
+  padrão, um pacote fora da lista, uma regra com muitas violações.
 - **Pergunte pouco e já com a resposta.** Use a ferramenta de perguntas, se houver: até 4 por vez,
   cada uma com uma resposta sugerida, tirada do código e do README, que a pessoa pode só aceitar.
   Nada de pergunta que o código responde.
 - **Bibliotecas: primeiro a do projeto** (seção "Bibliotecas: primeiro a do projeto"). As dos
-  modelos são sugestões. Instalar qualquer pacote só com OK, um por vez, conferido como no
-  fundamento 11 (`${CLAUDE_PLUGIN_ROOT}/fundamentos.md`).
+  modelos são sugestões. Pacote novo só com OK, cada um conferido como no fundamento 11
+  (`${CLAUDE_PLUGIN_ROOT}/fundamentos.md`).
 - **Nenhuma barreira enfraquecida.** Teste ou lint falhando se corrige no código, nunca no teste.
   Regra nova com muitas violações entra como aviso, e o número não pode subir.
 - **Aparência só muda depois do DESIGN.md aprovado**, e o reset do tema só depois do mapeamento
@@ -53,6 +57,9 @@ Não altere nada nesta etapa. Descubra:
 4. **Os números do código:** cores soltas (hex, rgb), valores arbitrários (`[...]`), classes da
    paleta padrão (`bg-blue-500`), famílias de fonte. Dê a contagem e os 5 arquivos que mais têm.
 5. **As telas:** quantas existem e quais são as 3 a 5 mais importantes (as telas-chave).
+6. **A tarefa de cada tela-chave em três tempos:** o que quem usa precisa perceber primeiro,
+   entender em seguida e fazer por último; e o efeito que a tela deve causar. Proponha a resposta
+   a partir do código, do README e das specs.
 
 Entregue um resumo curto e proponha o caminho, com a resposta sugerida:
 - **A, direção nova:** projeto sem tela, protótipo ou redesign pedido;
@@ -78,6 +85,9 @@ intenção em texto embaixo, títulos das seções em inglês. Troque tudo do mo
 2. Proponha a consolidação: as cores, fontes e espaços mais usados viram tokens, e os outros vão
    para o token mais próximo. Mostre o mapeamento. A marca fica; o que muda é a bagunça.
 
+**Nos dois caminhos, escolha o elemento sob medida** (seção 11): o objeto do domínio que a pessoa
+reconhece do mundo real e que vira o lugar ousado.
+
 **Nos dois caminhos, o DESIGN.md sai completo:**
 - cores do claro e do escuro, com cada par de fundo e texto declarado como componente, para o
   contraste de todos ser conferido;
@@ -91,9 +101,11 @@ intenção em texto embaixo, títulos das seções em inglês. Troque tudo do mo
 **A prova:**
 - o lint, que precisa passar sem erro e sem contraste abaixo do AA:
   `npx -p @google/design.md@0.4.0 designmd lint --format json DESIGN.md | node ${CLAUDE_PLUGIN_ROOT}/modelos/interface/checar-design.mjs`;
-- uma página de amostra fora do git (numa pasta temporária), com a paleta, os tipos, um botão nos
-  quatro estados, um campo, um cartão e uma mensagem de erro, nos dois temas. Mostre o screenshot:
-  é mais fácil aprovar vendo.
+- **para aprovar a direção, a situação mais exigente:** a tela principal, numa pasta temporária
+  fora do git, com dados plausíveis e difíceis (nome comprido, documento vencido, pendências de
+  gravidades diferentes), no celular e no computador, nos dois temas. Mostre o screenshot. A
+  amostra de componentes (paleta, tipos, botão nos quatro estados) fica para a inspeção técnica,
+  se a pessoa quiser.
 
 Pare para o OK. Com o argumento `design-md`, o trabalho termina aqui.
 
@@ -134,6 +146,24 @@ Pare para o OK. Com o argumento `design-md`, o trabalho termina aqui.
 - Uma linha no `AGENTS.md` (ou `CLAUDE.md`): "Toda mudança de interface segue o DESIGN.md e usa
   só os tokens do tema; entregue a grade de telas."
 
+## Jornada de uma dúvida de uso (argumento `jornada`)
+
+Para o trecho em que ninguém sabe qual caminho funciona melhor. Siga a seção 3 do `ui-ux.md`
+("Quando a dúvida é de uso: a jornada"):
+1. **Formular a dúvida:** quem usa, em que situação, qual decisão é difícil, e a pergunta que se
+   responde vendo alguém agir.
+2. **Pesquisar por tarefa:** percursos completos em produtos comparáveis e num domínio vizinho.
+   Para cada referência: fonte, sequência, o detalhe que guia a atenção e quando faria sentido
+   aqui. Onde procurar, pela pergunta, está na mesma seção.
+3. **Comparar dois percursos:** só o trecho duvidoso, em duas versões clicáveis com uma diferença
+   só (um parâmetro na URL basta), mesma identidade, mesmo texto e mesmos dados. O teste de tarefa
+   com orçamento de teclas passa nas duas. Aqui a pessoa escolhe o que vai para a sessão.
+4. **Observar:** o roteiro da sessão com pessoas do público (a tarefa, o que não ensinar, o que
+   registrar: hesitação, erro, recuperação e como a pessoa explica a decisão). A sessão é da
+   equipe. Nunca invente resultado: sem sessão feita, registre como pendente.
+5. **Proteger o aprendizado:** com o resultado em mãos, escreva o critério de aceitação na spec e
+   o teste que impede a regressão. A spec diz qual decisão a pesquisa mudou.
+
 ## Etapa 6. Aplicar as regras nas telas
 
 É o tapa de design (seção 19): uma passada por PR, na ordem da tabela de lá, começando pela que a
@@ -148,4 +178,5 @@ Entregue um resumo com:
 - o que virou regra que fica (lint, teste, CI), com o comando de cada uma;
 - o que ficou como aviso e a contagem atual;
 - o que não foi verificado e por quê;
-- o que segue com a pessoa: a rubrica da seção 18 a cada tela nova, olhando a grade, não o código.
+- o que segue com a pessoa: a rubrica da seção 18 a cada tela nova, olhando a grade, não o código,
+  e a jornada (`/confianca:design jornada`) quando houver dúvida de uso.

@@ -1,8 +1,16 @@
-# UI e UX: interface sem cara de IA
+# UI e UX: da tarefa à tela pronta
 
-O playbook garante que o código funciona. Este arquivo cuida da interface que funciona, mas que
-qualquer pessoa reconhece como feita por IA: gradiente roxo, fonte Inter, três cards com ícone,
-tudo surgindo com fade ao rolar. Nada disso está errado. O problema é que ninguém escolheu.
+O playbook garante que o código funciona. Este arquivo leva uma tela da tarefa ao acabamento. Toda
+tela começa por duas respostas: **o que quem usa precisa perceber primeiro, entender em seguida e
+fazer por último**, e **que efeito a tela deve causar** (calma num balcão cheio, confiança num
+pagamento, vontade de voltar num app de criação). O resto deste arquivo serve a essas duas
+respostas.
+
+O risco de deixar o agente decidir sozinho é a interface que funciona, mas que qualquer pessoa
+reconhece como feita por IA: gradiente roxo, fonte Inter, três cards com ícone, tudo surgindo com
+fade ao rolar. Nada disso está errado. O problema é que ninguém escolheu. A lista desses sinais
+([seção 1](#1-os-sinais-de-feito-por-ia)) serve para criticar uma proposta concreta, não para
+começar por ela.
 
 Sem direção, o agente pega o padrão mais provável: a fonte de interface mais comum, a cor dos
 exemplos que mais viu. Pedir "faça bonito" não resolve:
@@ -150,7 +158,8 @@ Na rotina trimestral, o que saiu do ar sai da tabela.
 ## 1. Os sinais de "feito por IA"
 
 Nenhum destes é proibido. São padrões, não escolhas, e aparecem em todo projeto, qualquer que seja o
-assunto. Se a direção pedir um deles, use.
+assunto. Se a direção pedir um deles, use. Use a lista na crítica, quando já existe uma tela para
+discutir: ela aponta o que ninguém escolheu, mas não diz o que a tela deve ser.
 
 **Cor e superfície**
 
@@ -229,6 +238,11 @@ A direção é a parte em que o seu gosto entra. Ela cabe numa página e respond
 O agente ajuda a explorar, mas a escolha é sua. Ferramentas de protótipo (Claude Design, Figma)
 servem para ver opções; o que vale é o que vira `DESIGN.md` no repositório.
 
+**Para aprovar a direção, veja a situação mais exigente, não a amostra de componentes.** A tela
+principal com dados plausíveis e difíceis: nome comprido, documento vencido, pendências de
+gravidades diferentes, lista longa. A amostra de componentes (paleta, tipos, botões) serve para a
+inspeção técnica, não para decidir se a direção funciona.
+
 ### Prompt de direção
 
 ```text
@@ -294,6 +308,41 @@ expect(teclas.length).toBeLessThanOrEqual(8);
 
 O teste cobra o que deixa o fluxo rápido: ao abrir um registro, o foco vai para o que falta; ao
 resolver um item, vai para o próximo; a ação final tem atalho (`Ctrl+Enter`).
+
+### Quando a dúvida é de uso: a jornada
+
+Quando ninguém sabe qual caminho funciona melhor (por onde abrir o caso, como revisar antes de
+enviar, onde mostrar a exceção), opinião não decide. A jornada leva a dúvida até uma regra que
+fica:
+
+| Etapa | O agente faz | Sai daqui |
+|---|---|---|
+| 1. Formular a dúvida | Diz quem usa, em que situação e qual decisão é difícil | Uma pergunta que se responde vendo alguém agir: "o atendente consegue explicar por que a categoria mudou, antes de emitir?" |
+| 2. Pesquisar por tarefa | Busca percursos completos em produtos comparáveis e num domínio vizinho (para revisão por exceção, a conciliação financeira) | Para cada referência: a fonte, a sequência, o detalhe que guia a atenção e em que condição o padrão faria sentido aqui |
+| 3. Comparar dois percursos | Prototipa só o trecho duvidoso, em duas versões com a mesma identidade, o mesmo texto e os mesmos dados | Duas alternativas clicáveis com uma diferença só, que possa explicar o resultado |
+| 4. Observar | Prepara com a equipe uma sessão com pessoas do público: a tarefa, sem ensinar o caminho, e o que registrar (hesitação, erro, recuperação e como a pessoa explica a decisão) | Uma observação que confirma ou enfraquece a hipótese. Sessão ainda não feita fica registrada como pendente |
+| 5. Proteger o aprendizado | Traduz a descoberta em critério de aceitação e automatiza o que pode regredir | Um teste. Exemplo: "ao voltar da revisão para corrigir um dado, os outros valores continuam preenchidos" |
+
+**Onde procurar, por pergunta:**
+- **Uma sequência inteira, da entrada à confirmação:** a biblioteca de telas reais (Mobbin ou
+  Lazyweb).
+- **Revisar respostas e voltar para corrigir uma delas:** o padrão
+  [Check answers](https://design-system.service.gov.uk/patterns/check-answers/) do GOV.UK.
+- **Dificuldade em campos e erros de formulário:** o
+  [Baymard](https://baymard.com/learn/form-design), pesando o quanto o contexto de comércio
+  eletrônico se parece com o do produto.
+
+A pesquisa termina dizendo **qual decisão ela mudou**, na spec da tela. Pesquisa que não mudou
+nenhuma decisão não entra na spec.
+
+**Medir pelo ritmo da tarefa.** A medida de sucesso depende de quantas vezes a pessoa faz a tarefa:
+- **Todo dia, várias vezes** (balcão, atendimento): resolução correta e retrabalho;
+- **De vez em quando** (formulário de governo, cadastro): conclusão e acesso ao comprovante;
+- **Criação** (editor, ferramenta de conteúdo): se a pessoa chega à primeira peça que acha útil e
+  se volta para criar outra.
+
+Melhorar o caminho de quem chega não pode piorar o de quem já sabe: o teste de tarefa com
+orçamento de teclas continua valendo nas duas versões.
 
 ---
 
@@ -673,6 +722,28 @@ clicável, nada responde ao toque. Não falta enfeite, falta **acabamento**. A d
 critério: o enfeite (seção 1) põe o mesmo efeito em tudo; o acabamento dá a cada elemento a
 profundidade e a resposta que combinam com o papel dele.
 
+### Antes do acabamento: o elemento sob medida e a composição
+
+**Quando alguém disser "cadê o CSS?", pergunte qual elemento deste produto merece ser desenhado
+sob medida.** Quase sempre há um objeto do domínio que a pessoa reconhece do mundo real: a
+credencial num balcão de credenciamento, o ingresso numa bilheteria, o recibo num pagamento. Ele
+ganha o tratamento especial (o formato do objeto real, a identificação da categoria, a superfície
+elevada) e é o lugar ousado da direção (seção 2). O resto da tela fica para a leitura rápida que a
+tarefa pede.
+
+Depois, a composição. Cada sintoma tem um experimento visual e um jeito de julgar:
+
+| Sintoma | Experimento | Como julgar |
+|---|---|---|
+| Cada bloco parece um cartão independente | Tire as caixas de um trecho e reagrupe com alinhamento, proximidade e um divisor entre assuntos. A superfície elevada fica só para o elemento sob medida | A pessoa aponta quais informações pertencem à mesma decisão? |
+| Tudo parece título ou legenda | Dê o maior peso à decisão pendente; a explicação fica junto dela, e a referência (a página da norma, o artigo) vira detalhe que se consulta | Depois de uma olhada, o que a pessoa lembra é a decisão que precisa tomar? |
+| O formulário parece uma coluna sem fim | Campo do tamanho da resposta esperada; rótulo, controle e ajuda juntos; mais espaço entre os grupos | A mensagem de erro continua junto do campo? O nome completo quebra de um jeito legível no celular? |
+| Só a captura inicial parece pronta | Desenhe a passagem entre pendente, em revisão e resolvido (seção 15): o que mudou, em texto, e o foco visível | Quem usa teclado consegue explicar o que aconteceu e seguir para a próxima ação? |
+
+**Para propor, duas composições do mesmo trecho**, com os mesmos dados, no celular e no
+computador, incluindo o momento depois da ação principal (o prompt "Compor um trecho difícil", na
+seção 21).
+
 **Uma metáfora só: a luz vem de cima.**
 - O que se aperta **sobe**: realce no topo, sombra embaixo.
 - Onde se digita **afunda**: sombra interna no topo.
@@ -1037,6 +1108,18 @@ entrega.
 | Sem conexão ou lento (celular) | Mostra o que tem e avisa o que não salvou |
 | Sucesso | Confirma com o mesmo verbo da ação ("Consulta remarcada") |
 
+**A passagem entre estados também se desenha.** Não basta a captura inicial ficar pronta: desenhe
+o caminho de pendente para em revisão e para resolvido. A cada passagem, um texto curto diz o que
+mudou (num `role="status"`), o foco segue para a próxima ação e o movimento respeita a redução de
+movimento.
+
+**Com agente na tela, três estados que nunca se confundem:** a **sugestão do agente**, a **decisão
+de quem opera** e o **resultado final** (o documento emitido, o pagamento feito). Cada um tem
+rótulo e aparência próprios. A sugestão aparece como proposta ("Proposta do agente: aguarda sua
+confirmação") até alguém confirmar; a confirmação diz quem decidiu; o resultado tem o seu próprio
+estado de conclusão. Revisar a sugestão permite voltar para conferir um dado sem perder o que já
+foi preenchido.
+
 - **Na spec:** quais estados a tela tem (seção "Interface" do modelo de spec do playbook).
 - **No Storybook:** uma história por estado, com nomes fixos (`Carregando`, `Vazio`, `Erro`,
   `TextoLongo`).
@@ -1132,7 +1215,8 @@ Lint e testes garantem o piso. O resto se vê na tela. O ciclo é este:
 | Ícones | Cada ícone ajuda a reconhecer, tem texto junto e é do mesmo conjunto? |
 | Dicas | Onde a pessoa pode ficar em dúvida, a dica está lá? O que é essencial está visível, não só no tooltip? |
 | Acabamento | Botão sobe, campo afunda? Tudo que se toca tem os estados? A elevação e os raios seguem a escala? O campo tem contorno visível? |
-| Estados | Todos os da spec existem e parecem do mesmo produto? |
+| Composição | O que se percebe primeiro, o que se entende em seguida e o que se faz por último estão nessa ordem? Há um elemento sob medida, e só um tem superfície elevada? |
+| Estados | Todos os da spec existem e parecem do mesmo produto? A passagem entre eles está desenhada? Sugestão do agente, decisão humana e resultado são distinguíveis? |
 | Sinais de IA | Algum item da seção 1 apareceu sem motivo? |
 | Movimento | Só o que a spec pede; respeita a redução de movimento? |
 | Responsivo | Nada cortado, sobreposto ou rolando para o lado? No celular, o teclado e as barras do sistema deixam o campo e o botão à vista? |
@@ -1177,12 +1261,13 @@ aprova.
 | 1. Tokens | Cores, fontes, espaços, raios e sombras viram tokens; o tema perde a paleta padrão |
 | 2. Espaço e alinhamento | Padding por nível, `gap` no pai, largura de leitura (seção 8) |
 | 3. Controles | Select de poucas opções vira rádio, chave em formulário vira checkbox (seção 7) |
-| 4. Estados | Vazio, erro, carregando e texto longo nas telas mais usadas (seção 15) |
+| 4. Estados | Vazio, erro, carregando e texto longo nas telas mais usadas; a passagem entre os estados (seção 15) |
 | 5. Listas e rolagem | Busca, paginação, virtualização, rolagem acessível (seção 9) |
 | 6. Ícones | Um conjunto só, com texto, no lugar dos emojis (seção 10) |
-| 7. Acabamento | Elevação em escala, relevo nos botões, campo afundado, estados em tudo que se toca (seção 11) |
-| 8. Uso | Foco que segue o fluxo, atalhos, o teste de tarefa (seção 3) |
-| 9. Movimento e texto | Tirar o que sobra, pôr o retorno que falta; verbos nos botões (seções 12 e 17) |
+| 7. Composição | O elemento sob medida; grupos por decisão em vez de um cartão para cada bloco; a decisão pendente com o maior peso (seção 11) |
+| 8. Acabamento | Elevação em escala, relevo nos botões, campo afundado, estados em tudo que se toca (seção 11) |
+| 9. Uso | Foco que segue o fluxo, atalhos, o teste de tarefa (seção 3) |
+| 10. Movimento e texto | Tirar o que sobra, pôr o retorno que falta; verbos nos botões (seções 12 e 17) |
 
 Cada PR traz o inventário e a grade de antes e de depois, e o risco amarelo (Fase 8).
 
@@ -1307,6 +1392,40 @@ Entregue AUDITORIA-UI.md (não vai para o git), com:
   inconsistência visual → cara de IA.
 ```
 
+### Compor um trecho difícil
+
+```text
+Composição do trecho <tela e trecho>. Leia o DESIGN.md e a spec da tela.
+
+1. Monte o caso mais difícil com dados plausíveis (nome comprido, exceção, pendências de
+   gravidades diferentes) e escreva o que a pessoa precisa perceber primeiro, entender em seguida
+   e fazer por último.
+2. Escolha o elemento do domínio que recebe tratamento sob medida (seção 11) e diga por quê.
+3. Proponha duas composições para o trecho, só com os componentes e os tokens do projeto. As duas
+   com os mesmos dados, no celular e no computador, nos dois temas.
+4. Inclua o momento depois da ação principal: o que muda na tela, o texto que avisa e para onde
+   vai o foco. Explique o que muda para quem opera só com o teclado.
+5. Diga qual sintoma da tabela da seção 11 cada versão resolve e como julgar. Não escolha por
+   mim: espere a minha escolha antes de aplicar.
+```
+
+### Jornada de uma dúvida de uso
+
+```text
+Jornada da dúvida <o trecho em que ninguém sabe qual caminho funciona>, seguindo a seção 3 do
+ui-ux.md ("Quando a dúvida é de uso: a jornada"). Uma etapa por vez, parando para o meu OK.
+
+1. Formule a dúvida como uma pergunta que se responde vendo alguém agir.
+2. Pesquise por tarefa: percursos completos em produtos comparáveis e num domínio vizinho. Para
+   cada referência, a fonte, a sequência, o detalhe que guia a atenção e quando faria sentido
+   aqui. A busca não leva dados do projeto.
+3. Prototipe só o trecho duvidoso em duas versões clicáveis, com uma diferença só (por exemplo,
+   um parâmetro na URL), mantendo o teste de tarefa passando nas duas.
+4. Escreva o roteiro da sessão com pessoas do público: a tarefa, o que não ensinar, o que
+   registrar. A sessão é com a equipe; não invente resultado.
+5. Depois da sessão, transforme o que aprendemos em critério de aceitação na spec e num teste.
+```
+
 ### Polir uma tela
 
 ```text
@@ -1380,6 +1499,8 @@ Não comece a passada seguinte sem o meu OK.
 | Nada atrás do teclado nem das barras do sistema | Maestro: o último campo com o teclado aberto, a navegação de três botões, telefone pequeno e fonte no máximo | 5 e 6 |
 | CPF, CEP e códigos como texto com `inputmode="numeric"` | `no-restricted-syntax` | 2 |
 | A tarefa principal só com teclado, dentro do orçamento de passos | Teste de tarefa no Playwright | 5 |
+| Sugestão do agente, decisão humana e resultado com estados próprios; voltar da revisão não perde dados; depois da ação, texto que avisa e foco na próxima | Teste de fluxo no Playwright | 5 |
+| O que a jornada aprendeu vira critério de aceitação | Teste na suíte de aceitação, guardado pela Fase 1 | 1 e 5 |
 | O inventário não piora | `inventario.mjs --comparar` no CI | 2 e 8 |
 
 ---
@@ -1419,8 +1540,9 @@ Não comece a passada seguinte sem o meu OK.
 - Callstack: [Reassure](https://github.com/callstack/reassure); Benji Taylor: [Agentation](https://github.com/benjitaylor/agentation)
 - Anthropic: [Claude Design](https://www.anthropic.com/news/claude-design-anthropic-labs) (abr/2026)
 - [WCAG 2.2](https://www.w3.org/TR/WCAG22/) e a [Lei Brasileira de Inclusão](https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2015/lei/l13146.htm) (art. 63)
-- GOV.UK Design System: [select](https://design-system.service.gov.uk/components/select), [date input](https://design-system.service.gov.uk/components/date-input) e [por que trocaram o `type="number"`](https://technology.blog.gov.uk/2020/02/24/why-the-gov-uk-design-system-team-changed-the-input-type-for-numbers/) (2020)
+- GOV.UK Design System: [select](https://design-system.service.gov.uk/components/select), [date input](https://design-system.service.gov.uk/components/date-input), [check answers](https://design-system.service.gov.uk/patterns/check-answers/) e [por que trocaram o `type="number"`](https://technology.blog.gov.uk/2020/02/24/why-the-gov-uk-design-system-team-changed-the-input-type-for-numbers/) (2020)
 - Nielsen Norman Group: [chaves liga-desliga](https://www.nngroup.com/articles/toggle-switch-guidelines/), [usabilidade de ícones](https://www.nngroup.com/articles/icon-usability/) e [rolagem infinita](https://www.nngroup.com/articles/infinite-scrolling-tips/)
+- Baymard Institute: [form design](https://baymard.com/learn/form-design)
 - Jon Yablonski: [Laws of UX](https://lawsofux.com/) (Fitts, Hick, Jakob, Postel, pico e fim)
 - Max Stoiber: [Margin considered harmful](https://mxstbr.com/thoughts/margin) e [Gap is the new margin](https://frontendmasters.com/blog/gap-is-the-new-margin/) (Frontend Masters)
 - Expo: [Symbols](https://docs.expo.dev/versions/latest/sdk/symbols/) (SF Symbols e animações no iOS)
