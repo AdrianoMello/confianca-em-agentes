@@ -171,7 +171,8 @@ resto é tinta e cinza: cor na interface só para status.
 - **Tipos de credencial:** verde-petróleo (plena), azul-ardósia (convênio) e ocre (atividades).
   Aparecem só na prévia da credencial e no selo do tipo. A norma pede identidades visuais
   distintas para cada tipo (p. 42).
-- **Sem gradiente, sem vidro, sem sombra decorativa.**
+- **Sem gradiente de enfeite, sem vidro, sem sombra decorativa.** Os dois gradientes são luz: a do
+  botão (3 a 6%) e o brilho da faixa da credencial, que é um cartão de verdade.
 
 ## Typography
 
@@ -190,8 +191,18 @@ normal.
 
 ## Elevation & Depth
 
-Painéis brancos com borda fina sobre o fundo cinza, sem sombra. Só o aviso flutuante (toast) tem
-sombra.
+A luz vem de cima: o botão sobe, o campo afunda, o selecionado sobe um nível.
+
+| Nível | O quê |
+|---|---|
+| 0 | Fundo cinza levemente azulado |
+| 1 | Painéis, topo, item da navegação da etapa atual |
+| 2 | Barra de emitir (flutua sobre o conteúdo), opção de categoria marcada |
+| 3 | A credencial e o aviso flutuante (toast) |
+
+Sombras em duas camadas, tingidas com o tom da tinta. Botões com relevo nos quatro estados
+(repouso, passar o mouse, apertado e foco); o primário tem uma luz de 3 a 6% no topo. Campos
+afundados. No escuro, a altura vem da superfície mais clara e de um realce de 1 px no topo.
 
 ## Shapes
 

@@ -36,6 +36,8 @@ Abra o `index.html` no navegador. Não precisa de build.
 - **Ícones com função:** um conjunto de traço só, sempre com texto, na navegação, nos rótulos das
   pendências e na situação dos documentos. O check se desenha uma vez, quando a última pendência é
   resolvida.
+- **Acabamento:** a luz vem de cima. O botão sobe e afunda ao apertar, o campo afunda, o que está
+  selecionado sobe um nível, e a credencial parece um cartão de verdade.
 
 ## Como foi feito (o ciclo do `ui-ux.md`)
 
@@ -62,7 +64,7 @@ Abra o `index.html` no navegador. Não precisa de build.
    - No celular, as pendências ficavam no fim da página. Agora vêm logo depois do resumo.
    - A tabela de documentos escondia a coluna de situação.
    - O cartão tinha um vazio no meio. O QR maior resolveu.
-5. **O tapa de design (seção 18 do `ui-ux.md`):** o inventário mostrou que o próprio exemplo fugia
+5. **O tapa de design (seção 19 do `ui-ux.md`):** o inventário mostrou que o próprio exemplo fugia
    do seu DESIGN.md. Foi arrumado numa passada, sem mudar comportamento:
 
    | Medida | Antes | Depois |
@@ -76,6 +78,16 @@ Abra o `index.html` no navegador. Não precisa de build.
    Parte das sobras eram margens que o próprio navegador põe em checkbox e `legend`.
 6. **O teste de tarefa obrigou a melhorar o uso:** antes, chegar às pendências pelo teclado pedia
    dezenas de `Tab`. Agora o foco segue o atendimento.
+7. **O acabamento ("falta CSS", seção 11 do `ui-ux.md`):**
+   - os botões têm relevo nos quatro estados e afundam ao apertar;
+   - os campos afundam;
+   - a opção marcada e a etapa atual da navegação sobem;
+   - a barra de emitir flutua;
+   - a credencial tem sombra longa e o brilho de um cartão.
+
+   As sombras foram de 3 para 9 de propósito: são três níveis de elevação mais os estados. Num
+   projeto com o `inventario.mjs --comparar` no CI, esse PR atualiza a linha de base e diz o
+   porquê.
 
 ```bash
 # num terminal, nesta pasta

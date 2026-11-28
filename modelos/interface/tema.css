@@ -29,9 +29,6 @@
   --radius-m: 10px;
   --radius-g: 16px;
 
-  --shadow-baixa: 0 1px 2px oklch(0% 0 0 / 0.06), 0 1px 1px oklch(0% 0 0 / 0.04);
-  --shadow-alta: 0 8px 24px oklch(0% 0 0 / 0.1), 0 2px 6px oklch(0% 0 0 / 0.06);
-
   /* Movimento: curvas fortes; as durações ficam na tabela do DESIGN.md e no lint. */
   --ease-saida: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-movimento: cubic-bezier(0.77, 0, 0.175, 1);
@@ -49,6 +46,11 @@
   --color-sobre-destaque: var(--sobre-destaque);
   --color-perigo: var(--perigo);
   --color-sobre-perigo: var(--sobre-perigo);
+
+  /* Elevação em escala (ui-ux.md, seção 11): shadow-baixa, shadow-media, shadow-alta. */
+  --shadow-baixa: var(--sombra-1);
+  --shadow-media: var(--sombra-2);
+  --shadow-alta: var(--sombra-3);
 }
 
 :root {
@@ -62,6 +64,15 @@
   --sobre-destaque: #fff;
   --perigo: #b3261e;
   --sobre-perigo: #fff;
+
+  /* Acabamento: a luz vem de cima. Sombras em duas camadas, tingidas com o tom da tinta. */
+  --sombra-1: 0 1px 2px oklch(25% 0.02 200 / 0.06), 0 1px 3px oklch(25% 0.02 200 / 0.05);
+  --sombra-2: 0 2px 4px oklch(25% 0.02 200 / 0.06), 0 8px 20px -6px oklch(25% 0.02 200 / 0.16);
+  --sombra-3: 0 4px 8px oklch(25% 0.02 200 / 0.08), 0 18px 36px -10px oklch(25% 0.02 200 / 0.28);
+  --brilho-botao: linear-gradient(to bottom, oklch(100% 0 0 / 0.12), oklch(100% 0 0 / 0));
+  --relevo: inset 0 1px 0 oklch(100% 0 0 / 0.2), 0 1px 2px oklch(25% 0.02 200 / 0.3), 0 3px 8px -2px oklch(25% 0.02 200 / 0.28);
+  --apertado: inset 0 1px 3px oklch(0% 0 0 / 0.25);
+  --afundado: inset 0 1px 2px oklch(25% 0.02 200 / 0.07);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -74,5 +85,26 @@
     --sobre-destaque: #0d1f1a;
     --perigo: #f2b8b5;
     --sobre-perigo: #601410;
+    /* No escuro a sombra quase some: a altura vem da superfície mais clara e do realce no topo. */
+    --sombra-1: inset 0 1px 0 oklch(100% 0 0 / 0.05), 0 1px 2px oklch(0% 0 0 / 0.4);
+    --sombra-2: inset 0 1px 0 oklch(100% 0 0 / 0.06), 0 8px 20px -6px oklch(0% 0 0 / 0.6);
+    --sombra-3: inset 0 1px 0 oklch(100% 0 0 / 0.08), 0 18px 36px -10px oklch(0% 0 0 / 0.7);
+    --brilho-botao: linear-gradient(to bottom, oklch(100% 0 0 / 0.06), oklch(100% 0 0 / 0));
+    --relevo: inset 0 1px 0 oklch(100% 0 0 / 0.14), 0 1px 2px oklch(0% 0 0 / 0.5), 0 3px 8px -2px oklch(0% 0 0 / 0.5);
+    --apertado: inset 0 1px 3px oklch(0% 0 0 / 0.45);
+    --afundado: inset 0 1px 2px oklch(0% 0 0 / 0.35);
   }
+}
+
+/* Botão sobe: realce no topo, gradiente de luz de 3 a 6%, sombra embaixo; ao apertar, afunda.
+   É o único gradiente permitido, e só por esta classe: o lint barra gradiente avulso. */
+@utility relevo {
+  background-image: var(--brilho-botao);
+  box-shadow: var(--relevo);
+  &:active { background-image: none; box-shadow: var(--apertado); }
+}
+
+/* Campo afunda: sombra interna leve no topo. */
+@utility afundado {
+  box-shadow: var(--afundado);
 }

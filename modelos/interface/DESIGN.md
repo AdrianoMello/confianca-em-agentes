@@ -132,7 +132,7 @@ de 60 anos e usam o celular com a fonte grande.
 - **Superfícies:** `surface` é o fundo; `surface-raised` é o cartão. No escuro, quanto mais
   elevada a superfície, mais clara.
 - **Bordas:** a cor do texto a 16% (`color-mix`), nunca um cinza novo.
-- **Sem gradiente, sem brilho, sem vidro.**
+- **Sem gradiente de enfeite, sem brilho, sem vidro.** O único gradiente é a luz do botão (`relevo`).
 
 ## Typography
 
@@ -151,8 +151,12 @@ Títulos com `text-wrap: balance`, parágrafos com `text-wrap: pretty`.
 
 ## Elevation & Depth
 
-Dois níveis: o cartão (`shadow-baixa`) e o que flutua sobre a página, como menus e sheets
-(`shadow-alta`). No modo escuro a elevação vem da superfície mais clara, não da sombra.
+A luz vem de cima: o botão sobe, o campo afunda. Três níveis de elevação: o cartão
+(`shadow-baixa`), o que flutua sobre a página, como menus e a barra fixa (`shadow-media`), e o
+que fica por cima de tudo, como sheet e toast (`shadow-alta`). Sombras em duas camadas,
+tingidas com o tom da tinta. Botão principal com `relevo` (realce no topo, luz de 3 a 6%,
+afunda ao apertar); campo com `afundado`. No modo escuro a elevação vem da superfície mais clara
+e de um realce de 1 px no topo.
 
 ## Shapes
 

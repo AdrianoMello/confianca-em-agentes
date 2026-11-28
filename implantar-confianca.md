@@ -275,7 +275,7 @@ Os níveis são os da escada de autonomia (`guia-de-construcao.md`, seção 7): 
     fora da escala, rolagens sem teclado, listas longas), conte no código as classes da paleta
     padrão e veja se existe `DESIGN.md`. Em produto com usuários, rode a auditoria de interface de
     `ui-ux.md` (só lê; o `AUDITORIA-UI.md` não vai para o git) e traga os 5 achados de maior
-    impacto. Se houver muito a arrumar, proponha o tapa de design (seção 18 de `ui-ux.md`).
+    impacto. Se houver muito a arrumar, proponha o tapa de design (seção 19 de `ui-ux.md`).
 
 **Entregue** um relatório curto com:
 1. Tabela "comando → funciona? → tempo".
@@ -960,7 +960,7 @@ appId: com.seuapp
 - **Evidências:** `takeScreenshot` nos pontos-chave e, quando precisar, `startRecording` e
   `stopRecording` para vídeo. Anexe ao PR.
 - **Telas:** em mudança de interface, screenshots num telefone pequeno, num tablet e com a fonte
-  do sistema no tamanho máximo, nos temas claro e escuro (ver `ui-ux.md`, seção 13).
+  do sistema no tamanho máximo, nos temas claro e escuro (ver `ui-ux.md`, seção 14).
 - **Testes de aceitação** viram fluxos em `.maestro/aceitacao/`: acrescente esse caminho à guarda
   da Fase 1. Componentes e lógica ficam em testes rápidos, sem aparelho (ex.: Jest com React Native
   Testing Library).
@@ -1019,7 +1019,7 @@ Escale se não conseguir verificar algo importante.
 Quando possível, use um modelo diferente do que implementou: vieses diferentes pegam erros diferentes.
 
 **Em mudança de interface**, o avaliador recebe só a grade de telas, o `DESIGN.md` e a spec, sem o
-código, e julga pela rubrica da seção 17 de `ui-ux.md`. Sem ver o código, ele julga o que a pessoa
+código, e julga pela rubrica da seção 18 de `ui-ux.md`. Sem ver o código, ele julga o que a pessoa
 vai ver.
 
 ### 7.2 Calibração

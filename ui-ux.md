@@ -52,7 +52,7 @@ A mesma ordem de preferência do playbook: eliminar no design, depois tipo, lint
 
 1. **Projeto novo ou redesign:** comece pela [direção](#2-a-direção-o-que-só-você-decide) e
    escreva o `DESIGN.md` antes da primeira tela.
-2. **Projeto existente:** faça o [tapa de design](#18-projeto-existente-o-tapa-de-design). Primeiro
+2. **Projeto existente:** faça o [tapa de design](#19-projeto-existente-o-tapa-de-design). Primeiro
    o inventário e a auditoria, que só leem; depois uma passada por PR, com os números de antes e
    de depois.
 3. **Monte o sistema** com o [prompt de implantação](#implantar-o-sistema-de-interface): tokens,
@@ -73,7 +73,8 @@ assunto. Se a direção pedir um deles, use.
 |---|---|
 | Gradiente roxo ou azul, brilho (*glow*) como destaque | Uma cor de destaque por tela, escolhida pelo assunto do produto |
 | Vidro fosco (`backdrop-blur`) em tudo | Profundidade por tons de superfície; vidro só onde a plataforma usa (Liquid Glass, pelo componente nativo) |
-| A mesma sombra cinza e o mesmo raio em tudo | Dois ou três níveis de elevação; raio aninhado (o de dentro menor ou igual ao de fora) |
+| A mesma sombra cinza e o mesmo raio em tudo | Dois ou três níveis de elevação; raio aninhado (o de dentro menor ou igual ao de fora) ([seção 11](#11-acabamento-quando-falta-css)) |
+| O contrário: tudo chapado, nada parece clicável ("falta CSS") | Acabamento: botão sobe, campo afunda, estados em tudo que se toca ([seção 11](#11-acabamento-quando-falta-css)) |
 | Creme com serifa e terracota; quase preto com verde-ácido; layout de jornal com filetes | O mesmo critério: só se o assunto pedir |
 | Modo escuro com as cores invertidas | Superfícies próprias para o escuro (mais claras quanto mais elevadas) e contraste conferido de novo |
 
@@ -104,7 +105,7 @@ assunto. Se a direção pedir um deles, use.
 |---|---|
 | Cada seção entra com fade e deslize ao rolar; todo card cresce no hover | Um momento orquestrado só, e movimento que responde à ação da pessoa |
 | Animação em atalho de teclado e no que se usa o dia todo | Nada de animação no que se repete muito |
-| `transition: all`, `ease-in`, menu com 500 ms | A tabela da [seção 11](#11-movimento) |
+| `transition: all`, `ease-in`, menu com 500 ms | A tabela da [seção 12](#12-movimento) |
 
 **Texto**
 
@@ -116,7 +117,7 @@ assunto. Se a direção pedir um deles, use.
 
 **Estados, o sinal mais forte de todos.** A tela só existe no caminho feliz, com o nome curto, a
 lista com três itens e a internet rápida. Falta o carregando, o vazio, o erro, o texto longo e o
-sem conexão. A [seção 14](#14-estados) trata disso.
+sem conexão. A [seção 15](#15-estados) trata disso.
 
 **Controle errado para a escolha.** Um select para escolher entre "Sim" e "Não", um calendário
 para a data de nascimento, uma chave liga-desliga num formulário com botão "Salvar". A
@@ -183,7 +184,7 @@ um com o que fazer e como conferir.
 | **Alvo grande e perto** (Lei de Fitts) | A ação frequente é grande e fica perto da mão; no celular, na metade de baixo da tela | `interface.spec.ts`; teste no aparelho |
 | **Rápido para quem usa todo dia** | Atalho nas ações frequentes, foco que segue o fluxo, Enter envia, "/" busca; nada de animação no que se repete | Teste de tarefa só com teclado |
 | **Ajudar a sair do erro** | A mensagem diz o que houve e o que fazer, perto do campo, e o foco vai para o primeiro erro | Teste: enviar vazio e conferir o foco |
-| **Caprichar no fim** (regra do pico e do fim) | As pessoas lembram do momento mais intenso e do final. A confirmação de uma tarefa importante merece cuidado | Rubrica (seção 17) |
+| **Caprichar no fim** (regra do pico e do fim) | As pessoas lembram do momento mais intenso e do final. A confirmação de uma tarefa importante merece cuidado | Rubrica (seção 18) |
 
 **A regra que fica: o teste de tarefa.** Para cada tela-chave, a spec diz a tarefa principal e um
 orçamento de passos. Um teste do Playwright faz a tarefa só com o teclado e reprova se ela não sair
@@ -529,7 +530,111 @@ situação dos documentos. O check se desenha quando a última pendência é res
 
 ---
 
-## 11. Movimento
+## 11. Acabamento: quando "falta CSS"
+
+"Falta CSS" é o que muita gente diz de uma tela correta, mas crua: tudo chapado, nada parece
+clicável, nada responde ao toque. Não falta enfeite, falta **acabamento**. A diferença está no
+critério: o enfeite (seção 1) põe o mesmo efeito em tudo; o acabamento dá a cada elemento a
+profundidade e a resposta que combinam com o papel dele.
+
+**Uma metáfora só: a luz vem de cima.**
+- O que se aperta **sobe**: realce no topo, sombra embaixo.
+- Onde se digita **afunda**: sombra interna no topo.
+- O que está selecionado sobe um nível.
+- O que flutua projeta uma sombra mais longa.
+
+A pessoa entende sem ler.
+
+**A elevação em escala** (tokens no tema):
+
+| Nível | Para quê | Sombra no tema claro |
+|---|---|---|
+| 0 | Fundo da página | Nenhuma; o fundo é levemente tingido, não branco puro |
+| 1 | Painel, cartão, item selecionado | Borda translúcida de 1 px e uma sombra curta e suave |
+| 2 | Barra fixa, menu, popover, opção marcada | Duas camadas: uma curta e uma média, difusa |
+| 3 | Modal, toast, o objeto principal da tela | Duas camadas, a de baixo longa e difusa |
+
+Como fazer a sombra:
+- **Em camadas:** uma curta e mais escura (o contato com a mesa) e uma longa e clara (a luz do
+  ambiente). Uma camada só parece adesivo colado.
+- **Tingida** com o tom da tinta ou do fundo, nunca preto puro, que fica sujo.
+- **A luz vem de cima:** a sombra desce (eixo y), nunca vai para o lado.
+- **Borda e sombra juntas:** a borda translúcida de 1 px dá o contorno nítido; a sombra dá a
+  altura.
+- **No escuro, a sombra quase some.** A altura vem da superfície mais clara e de um realce de
+  1 px no topo (`inset 0 1px 0`, branco a 4–8%).
+
+**O botão com relevo, em quatro estados:**
+
+| Estado | Primário | Secundário |
+|---|---|---|
+| Repouso | Cor de ação, realce de 1 px no topo, um gradiente vertical de 3 a 6% e uma sombra curta embaixo | Fundo da superfície, borda, sombra mínima e a borda interna de baixo um pouco mais escura |
+| Passar o mouse | Um pouco mais claro | Fundo levemente tingido |
+| Apertado | Desce 1 px; a sombra de fora some e entra uma sombra interna: o botão afunda | O mesmo |
+| Foco do teclado | Um anel de 3 px com folga, visível nos dois temas | O mesmo |
+
+O botão terciário (fantasma) não tem borda nem sombra: só o estado de passar o mouse.
+
+```css
+.botao-primario {
+  background: var(--acao) var(--brilho-botao);           /* gradiente de luz, 3 a 6% */
+  box-shadow: inset 0 1px 0 oklch(100% 0 0 / .2),        /* realce no topo */
+              0 1px 2px var(--sombra-contato),           /* contato */
+              0 3px 8px -2px var(--sombra-ambiente);     /* ambiente */
+}
+.botao-primario:active { background-image: none; box-shadow: inset 0 1px 3px oklch(0% 0 0 / .25); }
+@media (prefers-reduced-motion: no-preference) { .botao-primario:active { transform: translateY(1px); } }
+```
+
+**O gradiente do botão não é o gradiente de IA.** O sinal de IA é o gradiente colorido de enfeite,
+como roxo para azul no fundo, no título ou no hero. O do botão é luz: a mesma cor, de 3 a 6% mais
+clara em cima, definida uma vez no tema. O lint continua barrando gradiente avulso nas telas; o
+relevo vem de uma classe do tema (`relevo`, no `modelos/interface/tema.css`).
+
+**O campo afundado:** fundo um tom diferente da superfície, borda e uma sombra interna leve no
+topo. No foco, a borda escurece e o anel aparece. O placeholder tem contraste suficiente.
+
+**Estados em tudo que se toca:** passar o mouse, apertado, foco visível, selecionado e
+desabilitado. Uma tela sem hover parece morta. Linha de tabela e de lista têm hover. O item
+selecionado sobe um nível (fundo da superfície e sombra 1) em vez de ganhar uma barra colorida do
+lado.
+
+**Detalhes que fecham o acabamento:**
+- `accent-color` nos checkboxes e rádios nativos: a cor do produto sem reconstruir o controle;
+- `::selection` na cor do produto;
+- barra de rolagem discreta nas áreas que rolam (`scrollbar-width: thin` e `scrollbar-color`; o
+  Tailwind 4.3 tem utilitários para isso);
+- títulos grandes com o espaço entre letras levemente negativo (−0,01em) e `text-wrap: balance`;
+- tecla com cara de tecla (`kbd` com a borda de baixo mais grossa);
+- esqueleto de carregamento com um brilho que corre, só com `motion-safe`;
+- números tabulares onde se compara;
+- raio aninhado: o de dentro menor que o de fora.
+
+**O que não é acabamento:**
+- a mesma sombra em tudo;
+- sombra preta e forte;
+- brilho (glow) em volta das coisas;
+- vidro em tudo;
+- gradiente colorido de fundo;
+- cartão que cresce no hover.
+
+**A regra que fica:**
+- as sombras são tokens do tema (com o reset, `shadow-lg` não existe) e o lint barra a sombra
+  avulsa (`shadow-[...]`);
+- o `inventario.mjs` conta as sombras: o número certo é o da escala mais os estados (algo entre 6
+  e 9), não 1 nem 30;
+- a rubrica ganha a linha "Acabamento".
+
+No exemplo de credenciamento, o acabamento fez as sombras irem de 3 para 9, de propósito:
+- os botões têm relevo e afundam ao apertar;
+- os campos afundam;
+- a opção marcada e o item da navegação da etapa atual sobem;
+- a barra de emitir flutua;
+- a credencial tem a sombra longa e o brilho de um cartão de verdade.
+
+---
+
+## 12. Movimento
 
 Movimento bom passa despercebido: a interface só parece rápida e clara. Movimento ruim é o que dá a
 cara de IA. As regras abaixo vêm de Emil Kowalski (autor do Sonner e do Vaul) e das Web Interface
@@ -601,7 +706,7 @@ seguem a configuração do sistema por padrão (`ReduceMotion.System`); não tro
 
 ---
 
-## 12. Fluidez
+## 13. Fluidez
 
 Fluidez é a interface responder antes de a pessoa duvidar. As metas abaixo são as do Google
 (Core Web Vitals, no percentil 75) e da Vercel:
@@ -633,7 +738,7 @@ na main, e acusa a piora no PR.
 
 ---
 
-## 13. Responsividade
+## 14. Responsividade
 
 - **Celular primeiro.** Comece pela tela de 320 a 390 px e só depois abra espaço.
 - **Quebre pelo conteúdo, não pelo aparelho.** Componente que vive em lugares de larguras
@@ -663,7 +768,7 @@ tiram screenshot num telefone pequeno, num tablet e com a fonte no máximo.
 
 ---
 
-## 14. Estados
+## 15. Estados
 
 Toda tela tem mais estados do que o caminho feliz, e é neles que a interface feita às pressas se
 entrega.
@@ -690,7 +795,7 @@ entrega.
 
 ---
 
-## 15. Acessibilidade
+## 16. Acessibilidade
 
 Acessibilidade é qualidade, não um extra, e no Brasil é lei: a Lei Brasileira de Inclusão
 (Lei 13.146/2015, art. 63) obriga a acessibilidade nos sites de empresas com sede ou representação
@@ -721,7 +826,7 @@ o teclado e cinco com o VoiceOver ou o TalkBack.
 
 ---
 
-## 16. Texto da interface
+## 17. Texto da interface
 
 Texto também é design, e copy genérica dá cara de modelo pronto tanto quanto um gradiente.
 
@@ -743,7 +848,7 @@ corrigir duas vezes.
 
 ---
 
-## 17. O ciclo visual: o agente olha o que fez
+## 18. O ciclo visual: o agente olha o que fez
 
 Lint e testes garantem o piso. O resto se vê na tela. O ciclo é este:
 
@@ -772,6 +877,7 @@ Lint e testes garantem o piso. O resto se vê na tela. O ciclo é este:
 | Ritmo | Menos espaço dentro do grupo que entre grupos? Os alinhamentos são deliberados? |
 | Listas | Lista longa tem busca, paginação ou rolagem com motivo? Dá para rolar com o teclado? |
 | Ícones | Cada ícone ajuda a reconhecer, tem texto junto e é do mesmo conjunto? |
+| Acabamento | Botão sobe, campo afunda? Tudo que se toca tem os estados? A elevação segue a escala? |
 | Estados | Todos os da spec existem e parecem do mesmo produto? |
 | Sinais de IA | Algum item da seção 1 apareceu sem motivo? |
 | Movimento | Só o que a spec pede; respeita a redução de movimento? |
@@ -789,7 +895,7 @@ ela mudou entre versões.
 
 ---
 
-## 18. Projeto existente: o tapa de design
+## 19. Projeto existente: o tapa de design
 
 Num projeto que já existe, o tapa de design segue a mesma lógica do resto do repo: primeiro medir,
 depois mudar aos poucos, com prova. E com uma restrição: **o tapa de design não muda
@@ -804,7 +910,7 @@ referências de screenshot mudam, e cada mudança diz o porquê.
   listas com mais de 50 itens no DOM.
 - **A grade de telas de antes** (`telas.mjs`).
 - **O `interface.spec.ts` rodando:** as falhas dele viram parte da lista de problemas.
-- **A [auditoria de interface](#auditoria-de-interface-só-lê)**, com a rubrica da seção 17.
+- **A [auditoria de interface](#auditoria-de-interface-só-lê)**, com a rubrica da seção 18.
 
 **2. O DESIGN.md a partir do que existe.** O agente propõe a consolidação a partir do inventário:
 as cores, fontes e espaços mais usados viram tokens, e os outros são mapeados para o token mais
@@ -818,11 +924,12 @@ aprova.
 | 1. Tokens | Cores, fontes, espaços, raios e sombras viram tokens; o tema perde a paleta padrão |
 | 2. Espaço e alinhamento | Padding por nível, `gap` no pai, largura de leitura (seção 8) |
 | 3. Controles | Select de poucas opções vira rádio, chave em formulário vira checkbox (seção 7) |
-| 4. Estados | Vazio, erro, carregando e texto longo nas telas mais usadas (seção 14) |
+| 4. Estados | Vazio, erro, carregando e texto longo nas telas mais usadas (seção 15) |
 | 5. Listas e rolagem | Busca, paginação, virtualização, rolagem acessível (seção 9) |
 | 6. Ícones | Um conjunto só, com texto, no lugar dos emojis (seção 10) |
-| 7. Uso | Foco que segue o fluxo, atalhos, o teste de tarefa (seção 3) |
-| 8. Movimento e texto | Tirar o que sobra, pôr o retorno que falta; verbos nos botões (seções 11 e 16) |
+| 7. Acabamento | Elevação em escala, relevo nos botões, campo afundado, estados em tudo que se toca (seção 11) |
+| 8. Uso | Foco que segue o fluxo, atalhos, o teste de tarefa (seção 3) |
+| 9. Movimento e texto | Tirar o que sobra, pôr o retorno que falta; verbos nos botões (seções 12 e 17) |
 
 Cada PR traz o inventário e a grade de antes e de depois, e o risco amarelo (Fase 8).
 
@@ -843,7 +950,7 @@ inventário achou o que o olho não viu:
 
 ---
 
-## 19. O stack em novembro de 2026
+## 20. O stack em novembro de 2026
 
 As versões mudam rápido. Antes de usar uma API, o agente confere a **versão instalada** no projeto
 e a documentação dessa versão (fundamento 11). O Next.js, por exemplo, já traz a documentação dentro
@@ -880,7 +987,7 @@ do pacote, em `node_modules/next/dist/docs`.
 
 ---
 
-## 20. Prompts
+## 21. Prompts
 
 ### Implantar o sistema de interface
 
@@ -925,7 +1032,7 @@ e tirar screenshots para uma pasta fora do git.
 1. Rode o app e tire screenshots das telas principais (feature map, se existir) em 390 e 1440 px,
    nos temas claro e escuro.
 2. Rode o inventário (modelos/interface/inventario.mjs) nessas telas e guarde o relatório.
-3. Avalie cada tela com a rubrica da seção 17 do ui-ux.md e a lista de sinais da seção 1.
+3. Avalie cada tela com a rubrica da seção 18 do ui-ux.md e a lista de sinais da seção 1.
 4. No código, conte: cores soltas (hex, rgb), valores arbitrários, classes da paleta padrão,
    transition-all, animação de propriedade de layout, div com onClick, imagem sem alt, botão só
    com ícone sem nome, emoji usado como ícone, bibliotecas de ícone diferentes.
@@ -941,7 +1048,7 @@ e tirar screenshots para uma pasta fora do git.
 Entregue AUDITORIA-UI.md (não vai para o git), com:
 - os números do inventário;
 - uma tabela: achado, tela, evidência (screenshot ou arquivo:linha), impacto para quem usa,
-  correção proposta e passada do tapa de design (seção 18);
+  correção proposta e passada do tapa de design (seção 19);
 - no fim, os 5 achados de maior impacto, nesta ordem de desempate: acessibilidade que bloqueia
   alguém → tarefa principal difícil → estado que falta num fluxo principal → quebra no celular →
   inconsistência visual → cara de IA.
@@ -953,7 +1060,7 @@ Entregue AUDITORIA-UI.md (não vai para o git), com:
 Polimento da tela <rota ou componente>. Leia o DESIGN.md e a spec da tela.
 
 1. Gere a grade (telas.mjs) desta tela: 390, 768 e 1440 px, claro e escuro, com todos os estados.
-2. Avalie com a rubrica da seção 17 do ui-ux.md e liste os 5 problemas de maior impacto, em ordem.
+2. Avalie com a rubrica da seção 18 do ui-ux.md e liste os 5 problemas de maior impacto, em ordem.
 3. Corrija um por vez, só com tokens e componentes existentes. Precisou de token novo? Pare e
    proponha a mudança no DESIGN.md.
 4. A cada correção, gere a grade de novo e mostre antes e depois.
@@ -967,7 +1074,7 @@ onde mais ele aparece.
 ### Tapa de design (projeto existente)
 
 ```text
-Vamos dar um tapa de design neste projeto, seguindo a seção 18 do ui-ux.md. Uma passada por vez,
+Vamos dar um tapa de design neste projeto, seguindo a seção 19 do ui-ux.md. Uma passada por vez,
 cada uma num PR, parando para o meu OK entre elas.
 
 Regra principal: o tapa não muda comportamento. Não altere testes de aceitação nem regras de
@@ -978,7 +1085,7 @@ proponha como spec separada.
    gere a grade de telas; rode o interface.spec.ts; traga o AUDITORIA-UI.md, se já existir.
 2. Proponha o DESIGN.md a partir do que existe: a paleta, as fontes e os espaços mais usados
    viram tokens; mostre o mapeamento dos outros valores para o token mais próximo. Espere meu OK.
-3. Para a passada <número e nome, da tabela da seção 18>:
+3. Para a passada <número e nome, da tabela da seção 19>:
    - liste o que vai mudar e em que arquivos;
    - aplique só com tokens e componentes existentes;
    - rode lint, testes e inventário; mostre o antes e o depois (números e grade);
@@ -990,7 +1097,7 @@ Não comece a passada seguinte sem o meu OK.
 
 ---
 
-## 21. As regras que ficam
+## 22. As regras que ficam
 
 | Regra | Ferramenta | Fase do playbook |
 |---|---|---|
@@ -1011,13 +1118,14 @@ Não comece a passada seguinte sem o meu OK.
 | Espaço só da escala; componente sem margem externa | `inventario.mjs`; `no-restricted-classes` em `components/ui/` | 2 |
 | Rolagem acessível pelo teclado; nada de `overflow-y-scroll` | axe; `inventario.mjs`; `no-restricted-classes` | 2 e 5 |
 | Uma biblioteca de ícones; nada de emoji como ícone | `no-restricted-imports`; `no-restricted-syntax` | 2 |
+| Sombra só dos tokens, numa escala de elevação; relevo pela classe do tema | Reset `--shadow-*` e `no-unknown-classes`; `inventario.mjs` | 2 |
 | CPF, CEP e códigos como texto com `inputmode="numeric"` | `no-restricted-syntax` | 2 |
 | A tarefa principal só com teclado, dentro do orçamento de passos | Teste de tarefa no Playwright | 5 |
 | O inventário não piora | `inventario.mjs --comparar` no CI | 2 e 8 |
 
 ---
 
-## 22. Por perfil
+## 23. Por perfil
 
 | Perfil | O que vale |
 |---|---|
@@ -1028,7 +1136,7 @@ Não comece a passada seguinte sem o meu OK.
 | Landing page, marketing | Direção forte, um momento de movimento orquestrado, LCP e CLS |
 | Painel interno, admin | Densidade, tabelas, `tabular-nums`, teclado; quase nenhuma animação |
 | Biblioteca de componentes | Storybook com uma história por estado, regressão visual, acessibilidade e tokens como API |
-| Projeto que já existe, com tela | O tapa de design (seção 18) antes de qualquer tela nova; o inventário no CI depois |
+| Projeto que já existe, com tela | O tapa de design (seção 19) antes de qualquer tela nova; o inventário no CI depois |
 
 ---
 
