@@ -73,7 +73,7 @@ lógica do resto do repo: norma e evidência vêm antes do gosto.
 | 3 | Convenção da plataforma | [Apple Human Interface Guidelines](https://developer.apple.com/design/human-interface-guidelines/) e [Material 3](https://m3.material.io/) | O que a pessoa já espera no iPhone e no Android |
 | 4 | O que a web suporta | [web.dev Baseline](https://web.dev/baseline) e o [MDN](https://developer.mozilla.org/); o [State of CSS](https://2026.stateofcss.com/) anual | O que dá para usar hoje sem quebrar |
 | 5 | Ofício: bonito e fluido | [Web Interface Guidelines](https://vercel.com/design/guidelines) da Vercel; [Emil Kowalski](https://emilkowal.ski/ui/great-animations), em animação; [Refactoring UI](https://www.refactoringui.com/), em design visual para quem programa | Como fazer o detalhe bem feito |
-| 6 | Repertório | [Mobbin](https://mobbin.com/) (mais de 600 mil telas de apps reais, segundo o próprio site) e Refero; os dois dizem ter acesso por MCP para agentes | Como os bons produtos resolvem a mesma tela |
+| 6 | Repertório | [Mobbin](https://mobbin.com/) (mais de 600 mil telas de apps reais, segundo o próprio site) e Refero. O Mobbin tem MCP oficial para o agente consultar (abaixo) | Como os bons produtos resolvem a mesma tela |
 | 7 | Inspiração | Awwwards, Apple Design Awards | O que é possível, não o que é usável |
 
 Se for para escolher uma por pergunta:
@@ -85,6 +85,31 @@ Se for para escolher uma por pergunta:
 **A rotina:** a cada trimestre, leia o que saiu nos papéis 1 a 4 (o State of UX da NN/g sai em
 janeiro; o State of CSS, no meio do ano) e pergunte: algo aqui muda o `DESIGN.md`, o lint ou o
 `interface.spec.ts`? Se mudar, vira PR. Tendência que não vira regra não entra.
+
+### O Mobbin no fluxo do agente
+
+O Mobbin tem um servidor MCP oficial (lançado em maio de 2026). O agente busca telas, fluxos
+(cadastro, checkout, onboarding) e seções de site (preços, rodapé) de apps reais. O acesso exige um
+plano pago (Pro, Team ou Enterprise) e um login seu no navegador:
+
+```bash
+claude mcp add --transport http --scope user mobbin https://api.mobbin.com/mcp
+# depois, no Claude Code: /mcp, e entre com a sua conta do Mobbin
+```
+
+Como usar sem virar cópia:
+- **Quando buscar:** tela ou fluxo novo, a direção de um produto e as passadas de controles,
+  estados e listas do tapa de design. Ajuste pequeno não precisa.
+- **De 3 a 5 apps, nunca 1.** O agente diz o **padrão em comum** e onde os apps divergem. Depois
+  adapta ao `DESIGN.md` do projeto. Copiar a cara de um app específico é o contrário do que este
+  arquivo pede.
+- **O repertório é o papel 6:** mostra como os outros fazem, não prova que funciona. Se o que os
+  apps fazem bater de frente com a WCAG, a NN/g ou o GOV.UK, ganham as fontes de cima.
+- **A busca é genérica.** "Formulário de cadastro com dependentes" pode; dado de cliente, nome de
+  projeto e trecho de spec interna não saem para fora.
+- **Imagem custa tokens:** algumas telas por decisão, não dezenas.
+- **A cobertura é iOS e web** (um guia de terceiros diz que o Android não entra). Para Android, o
+  Material 3.
 
 ---
 
@@ -177,6 +202,10 @@ Vamos definir a direção visual deste produto antes de qualquer tela. Não escr
 
 Contexto: <o que é o produto, para quem, a tarefa principal>. Referências que eu gosto:
 <3 links ou prints, e o que gosto em cada um>.
+
+0. Se o MCP do Mobbin estiver conectado, busque de 3 a 5 apps reais que resolvem a tarefa
+   principal. Diga o padrão em comum e onde eles divergem. Use como repertório, não como modelo:
+   nenhuma direção copia um app específico. A busca não leva dados do projeto.
 
 1. Proponha 3 direções diferentes. Para cada uma:
    - personalidade em 3 palavras e 3 anti-palavras;
