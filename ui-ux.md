@@ -73,7 +73,7 @@ lógica do resto do repo: norma e evidência vêm antes do gosto.
 | 3 | Convenção da plataforma | [Apple Human Interface Guidelines](https://developer.apple.com/design/human-interface-guidelines/) e [Material 3](https://m3.material.io/) | O que a pessoa já espera no iPhone e no Android |
 | 4 | O que a web suporta | [web.dev Baseline](https://web.dev/baseline) e o [MDN](https://developer.mozilla.org/); o [State of CSS](https://2026.stateofcss.com/) anual | O que dá para usar hoje sem quebrar |
 | 5 | Ofício: bonito e fluido | [Web Interface Guidelines](https://vercel.com/design/guidelines) da Vercel; [Emil Kowalski](https://emilkowal.ski/ui/great-animations), em animação; [Refactoring UI](https://www.refactoringui.com/), em design visual para quem programa | Como fazer o detalhe bem feito |
-| 6 | Repertório | [Mobbin](https://mobbin.com/) (pago; mais de 600 mil telas de apps reais, segundo o próprio site) ou [Lazyweb](https://www.lazyweb.com/) (gratuito; mais de 280 mil telas). Os dois têm MCP para o agente consultar (abaixo) | Como os bons produtos resolvem a mesma tela |
+| 6 | Repertório | Uma biblioteca de telas de apps reais ligada por MCP: [Mobbin](https://mobbin.com/) ou [Lazyweb](https://www.lazyweb.com/) (abaixo) | Como os bons produtos resolvem a mesma tela |
 | 7 | Inspiração | Awwwards, Apple Design Awards | O que é possível, não o que é usável |
 
 Se for para escolher uma por pergunta:
@@ -86,55 +86,32 @@ Se for para escolher uma por pergunta:
 janeiro; o State of CSS, no meio do ano) e pergunte: algo aqui muda o `DESIGN.md`, o lint ou o
 `interface.spec.ts`? Se mudar, vira PR. Tendência que não vira regra não entra.
 
-### O repertório no fluxo do agente: Mobbin ou Lazyweb
+### Repertório de telas reais
 
-O Mobbin tem um servidor MCP oficial (lançado em maio de 2026). O agente busca telas, fluxos
-(cadastro, checkout, onboarding) e seções de site (preços, rodapé) de apps reais. O acesso exige um
-plano pago (Pro, Team ou Enterprise) e um login seu no navegador:
+Uma biblioteca de telas de apps reais ligada por MCP deixa o agente ver como outros produtos
+resolvem a mesma tela ou o mesmo fluxo.
 
 ```bash
+# Mobbin (plano pago): depois, /mcp e entre com a sua conta
 claude mcp add --transport http --scope user mobbin https://api.mobbin.com/mcp
-# depois, no Claude Code: /mcp, e entre com a sua conta do Mobbin
+
+# Lazyweb (gratuito), sem conta
+claude mcp add --transport http --scope user lazyweb https://www.lazyweb.com/mcp/public
 ```
 
-**A alternativa gratuita é o Lazyweb:**
-- **O que é:** mais de 280 mil telas de apps reais, com MCP para Claude Code, Codex e Cursor e
-  algumas skills de pesquisa de design.
-- **O que é grátis:** o guia de instalação (novembro de 2026) diz que toda conta inclui o plano
-  Pro, sem cartão, com limite diário de uso.
-- **Dois jeitos de ligar:**
-  - **Sem conta:** o MCP público, que busca nas páginas públicas de fluxos
-    (`claude mcp add --transport http lazyweb-publico https://www.lazyweb.com/mcp/public`);
-  - **Com conta gratuita:** o MCP completo (`https://www.lazyweb.com/mcp`), que exige um token
-    ligado à conta.
-- **A instalação com conta:** o script oficial clona outro repositório e roda um segundo script
-  para pegar o token. Leia os dois antes de rodar (fundamento 11).
-- **Os dados:** as ferramentas pedem "objetivo, empresa, alternativas" junto da busca. Mande
-  `null`: a busca não leva dado do projeto. O fluxo de buscar telas parecidas manda uma
-  screenshot da sua tela; só com dados fictícios.
-- **O teste deste repo (28/11/2026), com o MCP público e sem conta:**
-  - até 8 resultados por busca, com no máximo 3 telas de cada fluxo; o resto pede cadastro;
-  - acertou nos padrões de app de consumo: carteirinha digital trouxe o cartão de fidelidade com
-    QR Code;
-  - errou nos de sistema interno: fila de revisão e inclusão de dependente trouxeram telas sem
-    relação;
-  - as imagens ficam num storage à parte, que também precisa estar liberado na rede.
-- **O limite:** o site principal do Lazyweb mudou de foco (agora é análise de visitas de agentes)
-  e a biblioteca de design foi para `design.lazyweb.com`. Use, mas não dependa dele.
-
-Como usar sem virar cópia:
+Como usar:
 - **Quando buscar:** tela ou fluxo novo, a direção de um produto e as passadas de controles,
   estados e listas do tapa de design. Ajuste pequeno não precisa.
-- **De 3 a 5 apps, nunca 1.** O agente diz o **padrão em comum** e onde os apps divergem. Depois
-  adapta ao `DESIGN.md` do projeto. Copiar a cara de um app específico é o contrário do que este
-  arquivo pede.
-- **O repertório é o papel 6:** mostra como os outros fazem, não prova que funciona. Se o que os
-  apps fazem bater de frente com a WCAG, a NN/g ou o GOV.UK, ganham as fontes de cima.
-- **A busca é genérica.** "Formulário de cadastro com dependentes" pode; dado de cliente, nome de
-  projeto e trecho de spec interna não saem para fora.
-- **Imagem custa tokens:** algumas telas por decisão, não dezenas.
-- **A cobertura é iOS e web** (um guia de terceiros diz que o Android não entra). Para Android, o
-  Material 3.
+- **De 3 a 5 apps, nunca 1.** O agente diz o **padrão em comum** e onde os apps divergem, e depois
+  adapta ao `DESIGN.md` do projeto. Não copia a cara de um app específico.
+- **Repertório não é evidência.** Mostra como os outros fazem, não prova que funciona. Se bater de
+  frente com a WCAG, a NN/g ou o GOV.UK, ganham as fontes de cima.
+- **Nenhum dado do projeto sai na busca.** "Formulário de cadastro com dependentes" pode; dado de
+  cliente, nome do projeto e trecho de spec interna, não. Campo de contexto que a ferramenta pedir
+  (objetivo, empresa) vai como `null`. Screenshot para buscar telas parecidas, só com dados
+  fictícios.
+- **Poucas telas por decisão:** cada imagem custa tokens.
+- **Instalador de fora se lê antes de rodar** (fundamento 11).
 
 ---
 
@@ -228,7 +205,7 @@ Vamos definir a direção visual deste produto antes de qualquer tela. Não escr
 Contexto: <o que é o produto, para quem, a tarefa principal>. Referências que eu gosto:
 <3 links ou prints, e o que gosto em cada um>.
 
-0. Se o MCP do Mobbin ou do Lazyweb estiver conectado, busque de 3 a 5 apps reais que resolvem a
+0. Se houver uma biblioteca de telas reais ligada por MCP, busque de 3 a 5 apps que resolvem a
    tarefa principal. Diga o padrão em comum e onde eles divergem. Use como repertório, não como
    modelo: nenhuma direção copia um app específico. A busca não leva dados do projeto.
 
