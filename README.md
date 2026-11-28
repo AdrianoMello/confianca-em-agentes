@@ -16,7 +16,11 @@ só onde dói se der errado.
 - [**fundamentos.md**](fundamentos.md): os 13 erros que o agente mais comete em app com usuário,
   banco e pagamento (concorrência, webhook duplicado, autorização…), com prompts de correção e uma
   auditoria que só lê.
+- [**ui-ux.md**](ui-ux.md): interface sem cara de IA, em React e React Native. Direção visual,
+  tokens, movimento, responsividade e acessibilidade, com regras que o lint e os testes cobram.
 - [**roteiro-de-aprendizado.md**](roteiro-de-aprendizado.md): seis semanas pra pegar o jeito.
+- [**modelos/interface/**](modelos/interface/): DESIGN.md, tema, lint e testes de tela prontos pra
+  copiar.
 - [**modelos/segredos/**](modelos/segredos/): senhas, tokens e chaves sem sofrimento no deploy.
 - [**apresentacao-confiar-em-agentes.html**](apresentacao-confiar-em-agentes.html): os slides, pra quem
   prefere ver a ler.
@@ -34,6 +38,9 @@ e por onde começar.
 
 App já no ar, com usuário de verdade? Rode também a auditoria do `fundamentos.md`. Ela também só
 lê, e te diz o que corrigir primeiro.
+
+Tem tela? O `ui-ux.md` também tem uma auditoria que só lê: ela tira screenshots e aponta o que mais
+pesa, da acessibilidade à cara de IA.
 
 ## Regras da casa
 

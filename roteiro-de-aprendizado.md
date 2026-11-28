@@ -72,6 +72,10 @@ o perfil, o diagnóstico e o que falta. A partir daí, siga as fases que o perfi
 Se o projeto tem usuários, banco ou pagamento, a Fase 0 também roda a auditoria de
 `fundamentos.md`. Corrija um fundamento por vez, sempre com o teste falhando antes da correção.
 
+Se tem tela, faça o exercício de direção de `ui-ux.md` (seção 2) no projeto de estudo: peça as três
+direções, veja qual o próprio agente chama de genérica e escreva o `DESIGN.md`. Depois ligue o tema
+sem a paleta padrão e veja o lint barrar o roxo.
+
 ---
 
 ## Para medir o slop: o SlopCodeBench
