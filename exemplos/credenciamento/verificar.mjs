@@ -1,4 +1,5 @@
-// Verificação do protótipo: larguras, alvos de toque, axe nos dois temas e os três casos de ponta a ponta.
+// Verificação do protótipo: larguras, alvos de toque, axe nos dois temas, os três casos de ponta a ponta
+// e as duas aberturas do caso da Ana.
 // Uso, com a pasta servida (ex.: python3 -m http.server 4180 nesta pasta):
 //   npm i -D playwright @axe-core/playwright
 //   node verificar.mjs http://127.0.0.1:4180/index.html
@@ -10,12 +11,12 @@ const navegador = await chromium.launch();
 const falhas = [];
 const erros = [];
 
-async function abrir(opcoes = {}) {
+async function abrir(opcoes = {}, sufixo = "") {
   const contexto = await navegador.newContext({ viewport: { width: 1440, height: 1000 }, ...opcoes });
   const pagina = await contexto.newPage();
   pagina.on("pageerror", (e) => erros.push(e.message));
   pagina.on("console", (m) => m.type() === "error" && erros.push(m.text()));
-  await pagina.goto(URL_PAGINA);
+  await pagina.goto(URL_PAGINA + sufixo);
   return pagina;
 }
 
@@ -75,32 +76,61 @@ for (const tema of ["light", "dark"]) {
   await p.context().close();
 }
 
-// 5. Ana: desempregada há 26 meses não é trabalhadora do comércio (p. 15); vira credencial atividades, 12 meses.
+// 5. Ana: desempregada há 26 meses não é trabalhadora do comércio (p. 15). O agente sugere público em
+// geral; o cartão mostra a proposta como proposta até o atendente confirmar.
 {
   const p = await abrir();
   await p.selectOption("#caso", "ana");
-  await p.getByRole("button", { name: "Credenciar como público em geral" }).click();
+  const estado = () => p.locator("#estado-cartao").innerText();
+  if (!/Proposta do agente/.test(await estado())) falhas.push("Ana: o cartão não se identifica como proposta antes da confirmação");
+  if (!/Credencial atividades/.test(await p.locator(".cartao .tipo-nome").innerText())) falhas.push("Ana: a proposta não mostra a credencial atividades");
+  await p.getByRole("button", { name: "Revisar categoria sugerida" }).click();
+  if ((await p.evaluate(() => document.activeElement.id)) !== "confirmar-lista") falhas.push("Ana: ao revisar, o foco não foi para Confirmar");
+  // Voltar para conferir não perde nada: a revisão continua aberta e os outros dados ficam.
+  await p.getByRole("button", { name: "Conferir os dados" }).click();
+  if ((await p.evaluate(() => document.activeElement.id)) !== "rescisao") falhas.push("Ana: Conferir os dados não levou à data da rescisão");
+  if ((await p.inputValue("#campo-email")) !== "ana.reis@exemplo.com") falhas.push("Ana: ao voltar para conferir, o e-mail se perdeu");
+  if (!(await p.locator("#confirmar-lista").isVisible())) falhas.push("Ana: ao voltar para conferir, a revisão fechou");
+  await p.locator("#confirmar-lista").click();
+  if (!/Categoria confirmada por você/.test(await estado())) falhas.push("Ana: depois de confirmar, o cartão não diz que a categoria foi confirmada");
+  if (!/Categoria confirmada: público em geral/.test(await p.locator("#toast").innerText())) falhas.push("Ana: nenhum texto informa a mudança de categoria");
+  const foco = await p.evaluate(() => document.activeElement.closest("#pendencias") && document.activeElement.tagName);
+  if (foco !== "BUTTON") falhas.push("Ana: depois de confirmar, o foco não seguiu para a próxima ação");
   if (!/credencial atividades.*outubro de 2027/i.test(await p.locator("#emissao").innerText())) falhas.push("Ana: a credencial atividades não ficou com 12 meses");
+  await p.fill("#campo-pcg", "Não");
+  await p.keyboard.press("Control+Enter"); // confirma o campo e emite
+  if (!/Emitida/.test(await estado())) falhas.push("Ana: a emissão não tem estado próprio no cartão");
   await p.context().close();
 }
 
 // 6. Tarefa só com teclado, com orçamento de teclas: abrir a Ana pelo CPF, resolver e emitir.
-{
-  const p = await abrir();
+// As duas aberturas: pela lista de pendências e pelo cadastro (?abertura=cadastro).
+for (const [abertura, sufixo] of [["pendência", ""], ["cadastro", "?abertura=cadastro"]]) {
+  const p = await abrir({}, sufixo);
   const teclas = [];
   const tecla = async (k) => { teclas.push(k); await p.keyboard.press(k); };
   await tecla("/");
   await p.keyboard.type("111.444.777-35");
-  await tecla("Enter");         // abre o atendimento; o foco vai para "Para você"
-  await tecla("Tab");           // "Credenciar como público em geral"
-  await tecla("Enter");         // o foco segue para a próxima pendência
-  await tecla("Tab");           // "Preencher" (autodeclaração do PCG)
-  await tecla("Enter");         // o foco vai para o campo
+  await tecla("Enter");         // abre o atendimento; o foco vai para a exceção
+  await tecla("Tab");           // "Revisar categoria sugerida"
+  await tecla("Enter");         // abre a revisão; o foco vai para "Confirmar público em geral"
+  await tecla("Enter");         // confirma; o foco segue para a próxima ação ("Preencher")
+  await tecla("Enter");         // o foco vai para o campo da autodeclaração
   await p.keyboard.type("Não");
   await tecla("Control+Enter"); // confirma o campo e emite
   const emitida = /Credenciais emitidas/.test(await p.locator("#emissao").innerText());
-  if (!emitida) falhas.push(`teclado: a Ana não foi emitida só com o teclado (teclas: ${teclas.join(", ")})`);
-  if (teclas.length > 8) falhas.push(`teclado: ${teclas.length} teclas; o orçamento é 8`);
+  if (!emitida) falhas.push(`teclado (${abertura}): a Ana não foi emitida só com o teclado (teclas: ${teclas.join(", ")})`);
+  if (teclas.length > 8) falhas.push(`teclado (${abertura}): ${teclas.length} teclas; o orçamento é 8`);
+  await p.context().close();
+}
+
+// 6b. Axe também na revisão aberta, nas duas aberturas.
+for (const sufixo of ["", "?abertura=cadastro"]) {
+  const p = await abrir({}, sufixo);
+  await p.selectOption("#caso", "ana");
+  await p.getByRole("button", { name: "Revisar categoria sugerida" }).first().click();
+  const { violations } = await new AxeBuilder({ page: p }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
+  for (const v of violations) falhas.push(`axe revisão${sufixo}: ${v.id} (${v.impact}) em ${v.nodes.length} elemento(s)`);
   await p.context().close();
 }
 

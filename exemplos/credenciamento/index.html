@@ -308,7 +308,18 @@ tr.grupo th { background: var(--superficie-funda); color: var(--texto); border-b
 .pend li:focus { outline: 2px solid var(--texto); outline-offset: 2px; }
 .pend .rotulo { font: var(--peso-forte) var(--t-micro)/1.2 var(--fonte); }
 .pend .rotulo.falta { color: var(--bloqueio); } .pend .rotulo.duvida { color: var(--atencao); } .pend .rotulo.aviso { color: var(--texto-suave); }
-.pend .acoes { display: flex; flex-wrap: wrap; gap: var(--e2); }
+.pend .acoes, .excecao .acoes, .revisao .acoes { display: flex; flex-wrap: wrap; gap: var(--e2); }
+.titulo-pend { font-weight: var(--peso-forte); }
+/* A revisão afunda: é o lugar onde se decide, não mais um cartão. */
+.revisao { display: grid; gap: var(--e2); padding: var(--e3); border-radius: var(--raio-m); background: var(--superficie-funda); box-shadow: var(--afundado); }
+.troca { display: grid; gap: var(--e2); margin: 0; }
+.troca div { display: grid; gap: var(--e1); }
+.troca dt { font-size: var(--t-micro); color: var(--texto-suave); }
+.troca dd { margin: 0; }
+.excecao { display: grid; gap: var(--e2); margin-bottom: var(--e4); padding: var(--e3) var(--e4); border-radius: var(--raio-m); background: var(--bloqueio-fundo); }
+.excecao > .titulo-pend { color: var(--bloqueio); }
+.estado-cartao { justify-content: center; width: 100%; margin-bottom: var(--e3); font-size: var(--t-pequeno); font-weight: var(--peso-forte); }
+.estado-cartao.proposta { color: var(--atencao); } .estado-cartao.confirmada, .estado-cartao.emitida { color: var(--ok); } .estado-cartao.previa { color: var(--texto-suave); }
 .tudo-certo { display: flex; align-items: center; gap: var(--e2); padding: var(--e3) var(--e4); border-radius: var(--raio-m); background: var(--ok-fundo); color: var(--ok); font-weight: var(--peso-forte); }
 .tudo-certo .icone { width: 20px; height: 20px; }
 
@@ -442,6 +453,9 @@ tr.grupo th { background: var(--superficie-funda); color: var(--texto); border-b
 
 /* ---------- As normas, como dados (páginas do PDF da Resolução Sesc nº 1.618/2025) ---------- */
 
+// Duas aberturas para comparar com atendentes: pela lista de pendências (padrão) ou pelo cadastro,
+// com a exceção destacada no lugar do dado (?abertura=cadastro).
+const ABERTURA = new URLSearchParams(location.search).get("abertura") === "cadastro" ? "cadastro" : "pendencia";
 const HOJE = new Date(2026, 10, 28);
 const MES_ATUAL = new Date(2026, 10, 1);
 
@@ -693,12 +707,12 @@ function pendencias() {
   const { c } = estado;
   const lista = [];
   const nome = primeiroNome(c.campos.nomeCivil.v);
-  const add = (nivel, secao, texto, acoes = []) => lista.push({ nivel, secao, texto, acoes });
+  const add = (nivel, secao, texto, acoes = [], extra = {}) => lista.push({ nivel, secao, texto, acoes, ...extra });
 
-  // Enquadramento
+  // Enquadramento. A troca de categoria é sugestão do agente: o atendente revisa e confirma.
   if (c.categoria === "trabalhador" && c.caracterizacao === "desempregado" && c.rescisao) {
     const meses = mesesEntre(data(c.rescisao), HOJE);
-    if (meses > 24) add("falta", "enquadramento", `${esc(nome)} está desempregada há ${meses} meses; o limite é 24 ${pag("15")}. Ela não se enquadra como trabalhadora do comércio. Quem não é trabalhador do comércio nem conveniado é público em geral ${pag("17")}.`, [["Credenciar como público em geral", { a: "categoria", v: "publico" }]]);
+    if (meses > 24) add("falta", "enquadramento", `O desligamento ocorreu há ${meses} meses. O prazo para esta categoria é de 24 meses ${pag("15")}.`, [["Revisar categoria sugerida", { a: "revisar" }]], { titulo: "Conferir categoria da credencial", sugestao: "publico" });
   }
   if (c.tipo === "renovacao" && c.vence) {
     const [m, a] = c.vence.split("/").map(Number);
@@ -841,10 +855,40 @@ function renderEnquadramento(pend) {
       ${passo(`FPAS ${esc(ad.fpas)}`, "aderente")}
     </ol>
     <p class="suave pequeno" style="margin-top: var(--e2)">Consulta à Receita Federal simulada neste protótipo.</p>` : "";
+  // Na abertura pelo cadastro, a exceção aparece aqui, no lugar do dado; na abertura pela pendência, só na lista.
+  const sug = pend.find((p) => p.sugestao);
+  const excecao = ABERTURA === "cadastro" && sug ? `
+    <div class="excecao" role="group" aria-labelledby="exc-titulo">
+      <p class="titulo-pend com-icone" id="exc-titulo">${icone("falta")}${esc(sug.titulo)}</p>
+      <p id="exc-texto">${sug.texto}</p>
+      ${estado.revisando ? htmlRevisao(sug, "cadastro") : `<div class="acoes"><button class="botao" type="button" aria-describedby="exc-texto" data-acao="${acao({ a: "revisar" })}">Revisar categoria sugerida</button></div>`}
+    </div>` : "";
   document.getElementById("enquadramento").innerHTML = `
-    <header><h2 id="h-enquadramento">Enquadramento</h2>${contagemSecao(pend, "enquadramento") || '<span class="contagem ok">confere</span>'}</header>
+    <header><h2 id="h-enquadramento" tabindex="-1">Enquadramento</h2>${contagemSecao(pend, "enquadramento") || '<span class="contagem ok">confere</span>'}</header>
+    ${excecao}
     <fieldset class="opcoes"><legend>Categoria de cliente ${pag("11–12")}</legend>${opcoes}</fieldset>
     ${carac}`;
+}
+
+// A revisão mostra a troca lado a lado: o que é hoje, o que o agente sugere e por quê.
+function htmlRevisao(p, onde) {
+  const { c } = estado;
+  const hoje = credencialDe(c);
+  const cat = CATEGORIAS[p.sugestao];
+  const v = validade({ ...c, categoria: p.sugestao, caracterizacao: null });
+  return `
+    <div class="revisao">
+      <p class="titulo-pend">Revisar categoria sugerida</p>
+      <dl class="troca">
+        <div><dt>Hoje</dt><dd>${esc(CATEGORIAS[c.categoria].curto)}: ${esc(CREDENCIAIS[hoje].nome.toLowerCase())}</dd></div>
+        <div><dt>Sugestão do agente</dt><dd><strong>${esc(cat.curto)}: ${esc(CREDENCIAIS[cat.credencial].nome.toLowerCase())}</strong>, válida até ${mesExtenso(v.fim)}</dd></div>
+      </dl>
+      <p class="suave pequeno" id="revisao-motivo-${onde}">Quem não é trabalhador do comércio nem conveniado é público em geral ${pag("17")}. A prévia da credencial mostra a proposta.</p>
+      <div class="acoes">
+        <button class="botao primario" type="button" id="confirmar-${onde}" aria-describedby="revisao-motivo-${onde}" data-acao="${acao({ a: "confirmar-categoria", v: p.sugestao })}">Confirmar ${esc(cat.curto.toLowerCase())}</button>
+        <button class="botao" type="button" data-acao="${acao({ a: "conferir-dados" })}">Conferir os dados</button>
+      </div>
+    </div>`;
 }
 
 const SITUACOES = { ok: ["Conferido", "ok"], falta: ["Falta", "falta"], vencido: ["Vencido", "vencido"], duvida: ["Dúvida", "duvida"] };
@@ -971,8 +1015,10 @@ function renderPendencias(pend) {
     <ul class="pend">${ordenadas.map((p, i) => `
       <li id="pend-${i}" tabindex="-1">
         <span class="rotulo ${p.nivel} com-icone">${icone(p.nivel)}${grupos.find(([n]) => n === p.nivel)[1]}</span>
-        <p>${p.texto}</p>
-        ${p.acoes.length ? `<div class="acoes">${p.acoes.map(([r, a]) => `<button class="botao" type="button" data-acao="${acao(a)}">${esc(r)}</button>`).join("")}</div>` : ""}
+        ${p.titulo ? `<p class="titulo-pend">${esc(p.titulo)}</p>` : ""}
+        <p id="pend-${i}-texto">${p.texto}</p>
+        ${p.sugestao && estado.revisando ? htmlRevisao(p, "lista")
+          : p.acoes.length ? `<div class="acoes">${p.acoes.map(([r, a]) => `<button class="botao" type="button" aria-describedby="pend-${i}-texto" data-acao="${acao(a)}">${esc(r)}</button>`).join("")}</div>` : ""}
       </li>`).join("")}</ul>`;
 }
 
@@ -1003,9 +1049,16 @@ function qrSvg(seed) {
 const FOTO = `<svg viewBox="0 0 64 80" aria-hidden="true"><rect width="64" height="80" fill="var(--cartao-foto)"/><circle cx="32" cy="30" r="13" fill="var(--cartao-traco)"/><path d="M8 80c2-17 12-26 24-26s22 9 24 26z" fill="var(--cartao-traco)"/></svg>`;
 
 function renderCredencial() {
-  const { c } = estado;
+  const { c: atual } = estado;
+  // Com uma sugestão de categoria aberta, o cartão mostra a proposta do agente, marcada como proposta.
+  const sug = estado.pend.find((p) => p.sugestao);
+  const c = sug ? { ...atual, categoria: sug.sugestao, caracterizacao: null } : atual;
   const tipo = credencialDe(c);
   const v = validade(c);
+  const [estadoCartao, textoEstado, iconeEstado] = estado.emitida ? ["emitida", "Emitida", "ok"]
+    : sug ? ["proposta", "Proposta do agente: aguarda sua confirmação", "duvida"]
+    : estado.confirmada ? ["confirmada", "Categoria confirmada por você", "ok"]
+    : ["previa", "Prévia", "agente"];
   const deps = c.dependentes.map((d, i) => [d, i]).filter(([d]) => avaliarDependente(d, c).pode);
   if (estado.cartao !== "titular" && !deps.some(([, i]) => i === estado.cartao)) estado.cartao = "titular";
   const p = estado.cartao === "titular" ? null : c.dependentes[estado.cartao];
@@ -1019,7 +1072,8 @@ function renderCredencial() {
     ${deps.length ? `<div class="quem" role="group" aria-label="Ver a credencial de">
       <button type="button" aria-pressed="${estado.cartao === "titular"}" data-acao="${acao({ a: "cartao", v: "titular" })}">${esc(primeiroNome(c.campos.nomeCivil.v))}</button>
       ${deps.map(([d, i]) => `<button type="button" aria-pressed="${estado.cartao === i}" data-acao="${acao({ a: "cartao", v: i })}">${esc(primeiroNome(d.nome))}</button>`).join("")}</div>` : ""}
-    <div class="cartao ${tipo}" role="img" aria-label="${esc(`${CREDENCIAIS[tipo].nome} de ${nome}, válida até ${mesAno(v.fim)}`)}">
+    <p class="estado-cartao ${estadoCartao} com-icone" id="estado-cartao">${icone(iconeEstado)}${textoEstado}</p>
+    <div class="cartao ${tipo}" role="img" aria-describedby="estado-cartao" aria-label="${esc(`${CREDENCIAIS[tipo].nome} de ${nome}, válida até ${mesAno(v.fim)}`)}">
       <div class="faixa">
         <div class="logo"><span>logomarca</span><span>Departamento Regional SP</span></div>
         <div class="tipo-nome">${CREDENCIAIS[tipo].nome}</div>
@@ -1035,7 +1089,7 @@ function renderCredencial() {
       </div>
       <div class="rodape">${CREDENCIAIS[tipo].abrangencia}</div>
     </div>
-    <p class="previa">${estado.emitida ? "Credencial digital emitida (dados fictícios)." : "Prévia: muda conforme o atendimento."} Conteúdo e formato vertical ${pag("41–42")}.</p>`;
+    <p class="previa">${estado.emitida ? "Credencial digital emitida (dados fictícios)." : "Muda conforme o atendimento."} Conteúdo e formato vertical ${pag("41–42")}.</p>`;
 }
 
 function renderNormas() {
@@ -1070,11 +1124,11 @@ function aviso(texto, sucesso = false) {
   tempoToast = setTimeout(() => t.classList.remove("visivel"), 3200);
 }
 
-// Depois de resolver uma pendência, o foco vai para a próxima; sem pendência, para o botão de emitir.
+// Depois de resolver uma pendência, o foco vai para a ação da próxima (o botão lê o texto dela pelo
+// aria-describedby); sem pendência com ação, para o botão de emitir.
 function focarProxima() {
-  const alvo = document.getElementById("pend-0");
-  const temAcao = alvo && alvo.querySelector("button");
-  (temAcao ? alvo : document.getElementById("emitir") || document.getElementById("h-pendencias"))?.focus();
+  const alvo = document.querySelector("#pendencias .pend button");
+  (alvo || document.getElementById("emitir") || document.getElementById("h-pendencias"))?.focus();
 }
 
 function executar(a, origem) {
@@ -1089,7 +1143,27 @@ function executar(a, origem) {
     case "campo": c.campos[a.campo] = { v: a.v, o: a.o }; break;
     case "campo-ok": delete c.campos[a.campo].duvida; break;
     case "focar": { const el = document.getElementById(a.alvo); if (el) { el.scrollIntoView({ block: "center" }); el.focus({ preventScroll: true }); } return; }
-    case "categoria": c.categoria = a.v; if (a.v !== "trabalhador") c.caracterizacao = null; aviso(`Enquadramento alterado para ${CATEGORIAS[a.v].curto.toLowerCase()}.`); break;
+    case "categoria": c.categoria = a.v; if (a.v !== "trabalhador") c.caracterizacao = null; estado.revisando = false; estado.confirmada = true; aviso(`Enquadramento alterado para ${CATEGORIAS[a.v].curto.toLowerCase()}.`); break;
+    case "revisar": {
+      estado.revisando = true;
+      render();
+      const onde = origem && origem.closest("#enquadramento") ? "cadastro" : "lista";
+      document.getElementById(`confirmar-${onde}`)?.focus();
+      return;
+    }
+    // Voltar para conferir não perde nada: a revisão continua aberta e os outros dados ficam como estão.
+    case "conferir-dados": { const el = document.getElementById("rescisao"); if (el) { el.scrollIntoView({ block: "center" }); el.focus({ preventScroll: true }); } return; }
+    case "confirmar-categoria": {
+      const curto = (t) => CREDENCIAIS[t].nome.replace(/^Credencial /, "");
+      const antes = curto(credencialDe(c));
+      c.categoria = a.v; c.caracterizacao = null;
+      estado.revisando = false; estado.confirmada = true;
+      const v = validade(c);
+      aviso(`Categoria confirmada: ${CATEGORIAS[a.v].curto.toLowerCase()}. A credencial muda de ${antes} para ${curto(credencialDe(c))}, válida até ${mesAno(v.fim)}.`);
+      render();
+      focarProxima();
+      return;
+    }
     case "dep-remover": { const [d] = c.dependentes.splice(a.i, 1); estado.cartao = "titular"; aviso(`${d.nome} saiu deste atendimento.`); break; }
     case "dep-incluir": {
       const nd = estado.novoDep;
@@ -1153,8 +1227,8 @@ document.getElementById("form-busca").addEventListener("submit", (e) => {
   if (achado) {
     carregar(achado[0]);
     aviso(`Atendimento de ${primeiroNome(achado[1].campos.nomeCivil.v)} aberto.`);
-    // O próximo passo do atendente é a lista de exceções: o foco vai para ela.
-    document.getElementById("h-pendencias").focus();
+    // O próximo passo do atendente é a exceção: na lista (padrão) ou no próprio cadastro (?abertura=cadastro).
+    document.getElementById(ABERTURA === "cadastro" ? "h-enquadramento" : "h-pendencias").focus();
   } else aviso("Nenhum cliente com esse CPF neste protótipo. Use um dos CPFs de teste.");
 });
 document.addEventListener("keydown", (e) => {
@@ -1166,12 +1240,14 @@ document.addEventListener("keydown", (e) => {
   }
 });
 
-// Em uma coluna, as pendências vão para logo depois do resumo; em três, voltam para a lateral.
+// Em uma coluna, as pendências e a prévia da credencial vão para logo depois do resumo, na ordem da
+// conversa com o cliente: o que falta, o que vai ser emitido, os detalhes. Em três, voltam para a lateral.
 const umaColuna = matchMedia("(max-width: 959px)");
 function posicionarPendencias() {
   const pend = document.getElementById("pendencias");
-  if (umaColuna.matches) document.getElementById("resumo").after(pend);
-  else document.querySelector(".lateral").prepend(pend);
+  const cred = document.getElementById("credencial");
+  if (umaColuna.matches) { document.getElementById("resumo").after(pend); pend.after(cred); }
+  else { const lateral = document.querySelector(".lateral"); lateral.prepend(cred); lateral.prepend(pend); }
 }
 umaColuna.addEventListener("change", posicionarPendencias);
 posicionarPendencias();
