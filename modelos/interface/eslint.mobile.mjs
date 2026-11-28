@@ -4,6 +4,12 @@ import reactNative from "eslint-plugin-react-native";
 import { defineConfig } from "eslint/config";
 import tseslint from "typescript-eslint";
 
+// As bibliotecas que o projeto já usa para cada papel. As de baixo são só a sugestão: troque
+// pelas do projeto antes de ligar o lint.
+const ANIMACAO = "Reanimated";
+const AREA_SEGURA = "react-native-safe-area-context";
+const TECLADO = "react-native-keyboard-controller";
+
 export default defineConfig([
   {
     files: ["src/**/*.{ts,tsx}", "app/**/*.{ts,tsx}"],
@@ -36,17 +42,17 @@ export default defineConfig([
           {
             name: "react-native",
             importNames: ["Animated", "TouchableOpacity", "TouchableHighlight"],
-            message: "Animação com Reanimated (roda na thread de UI); toque com Pressable e o feedback do tema.",
+            message: `Animação com ${ANIMACAO} (na thread de UI); toque com Pressable e o feedback do tema.`,
           },
           {
             name: "react-native",
             importNames: ["SafeAreaView"],
-            message: "Use react-native-safe-area-context (SafeAreaView ou useSafeAreaInsets): o do React Native não protege do Android e está depreciado.",
+            message: `Área segura pela ${AREA_SEGURA}: o SafeAreaView do React Native não protege no Android e está depreciado.`,
           },
           {
             name: "react-native",
             importNames: ["KeyboardAvoidingView"],
-            message: "Use react-native-keyboard-controller: KeyboardAwareScrollView em formulário, KeyboardStickyView no botão fixo embaixo.",
+            message: `Teclado pela ${TECLADO}: rolagem que acompanha o teclado no formulário e botão fixo que sobe com ele.`,
           },
         ],
       }],

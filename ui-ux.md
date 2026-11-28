@@ -32,7 +32,7 @@ A mesma ordem de preferência do playbook: eliminar no design, depois tipo, lint
 |---|---|---|
 | 1. Direção | O que esta interface é e o que não é | Você escolhe: referências, três palavras, o lugar ousado |
 | 2. Tokens | Nenhum valor solto de cor, tipo, espaço, raio, sombra e movimento | `DESIGN.md` e um tema **sem a paleta padrão** |
-| 3. Componentes | O mesmo botão em todo lugar, acessível de fábrica | shadcn/ui sobre Base UI ou Radix; no celular, os componentes nativos |
+| 3. Componentes | O mesmo botão em todo lugar, acessível de fábrica | A biblioteca do projeto; se não houver, shadcn/ui sobre Base UI ou Radix. No celular, os componentes nativos |
 | 4. Lint | O agente não consegue usar o que está fora do sistema | `bg-indigo-500`, `text-[#333]`, `transition-all` e `h-screen` quebram o build |
 | 5. Testes de tela | Larguras, alvos de toque, acessibilidade, estados, regressão, a tarefa principal | Playwright com axe, Storybook, Maestro |
 | 6. Inventário | Quantas cores, fontes e espaços a interface usa de fato, e que o número não suba | `inventario.mjs` no CI |
@@ -49,6 +49,27 @@ A mesma ordem de preferência do playbook: eliminar no design, depois tipo, lint
    lint, testes de tela e a grade de evidências, uma etapa por vez.
 4. **Em toda tela nova:** a spec diz os estados, as larguras e a tarefa principal; o agente entrega
    a grade de telas; você revisa a grade, não o JSX.
+
+## Bibliotecas: primeiro a do projeto
+
+As bibliotecas citadas neste arquivo (componentes, ícones, animação, listas, teclado, área segura)
+são **sugestões** para quando o projeto ainda não tem uma. Antes de instalar qualquer uma, o agente
+procura no `package.json` e no lockfile uma que já faça o mesmo papel, e diz o que achou:
+
+- **Já existe uma:** use essa e ajuste os modelos a ela (a constante `ICONES` do `eslint.web.mjs`,
+  as do `eslint.mobile.mjs`, o componente de dica do teste). Não entra uma segunda para o mesmo
+  papel.
+- **Existem duas para o mesmo papel:** fica a mais usada. Migrar a outra é uma passada do
+  [tapa de design](#19-projeto-existente-o-tapa-de-design), num PR separado.
+- **A que existe não cumpre a regra** (o teclado ainda cobre o campo, a dica não abre no foco):
+  mostre o que falta e proponha a troca na spec. Não instale a outra por conta própria.
+- **Não existe nenhuma:** use a sugestão, conferida como no
+  [fundamento 11](fundamentos.md#11-dependências-inventadas): o pacote existe, é o que a
+  documentação oficial recomenda e a versão combina com a do projeto. Dependência nova deixa o PR
+  amarelo.
+
+O que a plataforma depreciou ou o lint barra (o `SafeAreaView` do React Native, o atributo `title`
+como dica) não conta como "a que já existe".
 
 ## Onde olhar: as referências
 
@@ -359,10 +380,10 @@ numéricos, estilo inline, o `Animated` antigo e o `TouchableOpacity`. Modelo em
 
 ## 6. Componentes: o sistema pronto
 
-- **Na web, shadcn/ui.** Os componentes são copiados para dentro do repositório (`components/ui/`),
-  então o código é seu e o agente pode ler. Desde julho de 2026 os projetos novos usam **Base UI**
-  por baixo; o Radix continua suportado. O comportamento de teclado, foco e leitor de tela vem
-  pronto: o agente nunca reconstrói isso à mão.
+- **Na web, a biblioteca de componentes do projeto.** Se não houver, a sugestão é o shadcn/ui: os
+  componentes são copiados para dentro do repositório (`components/ui/`), então o código é seu e o
+  agente pode ler. Por baixo, **Base UI** em projeto novo; o Radix continua suportado. O
+  comportamento de teclado, foco e leitor de tela vem pronto: o agente nunca reconstrói isso à mão.
 - **Um sistema de primitivos por tela.** Não misture Radix, Base UI e React Aria na mesma
   interação.
 - **Componente do projeto primeiro.** Antes de criar, o agente procura em `components/ui/`.
@@ -449,9 +470,9 @@ visíveis. Tooltip é rótulo curto, não manual.
   fade curto.
 
 **Como fazer:**
-- **Web:** o `Tooltip` e o `Popover` da biblioteca de componentes (Base UI ou Radix, pelo
-  shadcn/ui). Eles já cuidam do foco, do `Esc`, do atraso, da posição e do `role="tooltip"`. O
-  botão leva `aria-label`.
+- **Web:** o `Tooltip` e o `Popover` da biblioteca de componentes do projeto (sugestão: Base UI ou
+  Radix, pelo shadcn/ui). Os bons já cuidam do foco, do `Esc`, do atraso, da posição e do
+  `role="tooltip"`; se o do projeto não cuidar, o teste acusa. O botão leva `aria-label`.
 - **Nunca o atributo `title` como dica:** não abre no teclado nem no toque, e cada leitor de tela
   lê de um jeito. O lint barra.
 - **No celular (e no React Native) não existe tooltip.** Só com ícone, apenas as ações universais
@@ -530,7 +551,7 @@ rolagem dentro de outra.
 | Situação | Use |
 |---|---|
 | Até uns 50 itens | Lista simples |
-| Mais que isso | Virtualizar: TanStack Virtual na web; FlashList v2 ou Legend List no React Native |
+| Mais que isso | Virtualizar, com a biblioteca que o projeto já tiver. Sugestões: TanStack Virtual na web; FlashList v2 ou Legend List no React Native |
 | A pessoa procura um item específico ou precisa voltar a ele | Paginação, com busca e filtro acima da lista |
 | A pessoa só navega (feed, catálogo) | "Carregar mais" ou rolagem infinita; nunca rolagem infinita com rodapé |
 | Mais de uns 15 itens | Busca ou filtro acima da lista |
@@ -581,8 +602,9 @@ universal, então o texto fica visível junto, não só no hover.
 **Onde atrapalham:** um ícone num quadrado colorido em cima de todo card ou título, um ícone que
 repete o texto ao lado sem acrescentar nada e um ícone que ninguém entende sem o rótulo.
 
-**Um conjunto só:** mesma biblioteca, mesmo traço, mesmo estilo (contorno ou preenchido). O lint
-barra a segunda biblioteca e o emoji no lugar de ícone.
+**Um conjunto só:** mesma biblioteca, mesmo traço, mesmo estilo (contorno ou preenchido). Se o
+projeto já usa uma, é essa; a tabela é para quando não há nenhuma. O lint barra a segunda
+biblioteca e o emoji no lugar de ícone.
 
 | Onde | Opções |
 |---|---|
@@ -802,7 +824,8 @@ todo.
 cobra) e, no Motion, um `<MotionConfig reducedMotion="user">` na raiz. No Reanimated, as animações
 seguem a configuração do sistema por padrão (`ReduceMotion.System`); não troque isso.
 
-**A ferramenta, nesta ordem:**
+**A ferramenta, nesta ordem** (se o projeto já tem uma biblioteca de animação, ela ocupa o lugar
+do Motion ou do Reanimated):
 
 1. **CSS:** transições, `@starting-style` para animar a entrada sem JS, e as View Transitions do
    navegador (na mesma página, todos os navegadores principais desde outubro de 2025; entre páginas,
@@ -835,8 +858,8 @@ O que o agente costuma esquecer:
 - **Esqueleto com o formato do conteúdo final.** Spinner no meio da tela parece mais lento, e
   esqueleto com outro formato faz a tela pular quando o conteúdo chega.
 - **Interface otimista** com "Desfazer" quando a ação falha.
-- **Lista longa virtualizada** a partir de uns 50 itens: TanStack Virtual na web; FlashList v2 ou
-  Legend List no React Native.
+- **Lista longa virtualizada** a partir de uns 50 itens, com a biblioteca que o projeto já tiver
+  (sugestões: TanStack Virtual na web; FlashList v2 ou Legend List no React Native).
 - **Imagem com largura e altura declaradas**; fonte com `preload` e `font-display: swap`.
 - **React Compiler.** Ele memoiza sozinho: o agente não espalha `useMemo` e `useCallback`. As regras
   do compilador vêm no `eslint-plugin-react-hooks`.
@@ -886,9 +909,10 @@ embaixo. Sem cuidado, o botão "Continuar" fica atrás dos botões do Android e 
 está digitando some atrás do teclado. A regra é prevenir, não corrigir depois.
 
 **Barras do sistema: a área segura**
-- **Uma biblioteca só:** `react-native-safe-area-context`, com o `SafeAreaProvider` na raiz (o
-  Expo Router já põe). Use o `useSafeAreaInsets()` ou o `SafeAreaView` dela, com `edges` explícito.
-  O `SafeAreaView` do React Native está depreciado e não protege no Android; o lint barra.
+- **Uma biblioteca só:** a de área segura que o projeto já usa. Se não houver, a sugestão é a
+  `react-native-safe-area-context`, com o `SafeAreaProvider` na raiz (o Expo Router já põe), e o
+  `useSafeAreaInsets()` ou o `SafeAreaView` dela, com `edges` explícito. O `SafeAreaView` do
+  próprio React Native está depreciado e não protege no Android; o lint barra.
 - **Fundo pode passar por baixo das barras; texto e alvo de toque, nunca.** O fundo da tela e a
   imagem de capa vão até a borda; o conteúdo entra com o inset.
 - **Elemento fixo embaixo** (botão principal, barra de ação, aba feita à mão):
@@ -905,17 +929,21 @@ está digitando some atrás do teclado. A regra é prevenir, não corrigir depoi
 - **Ícones da barra de status legíveis nos dois temas:** `expo-status-bar` com `style="auto"`.
 
 **Teclado: o campo em foco sempre à vista**
-- **Uma biblioteca só:** `react-native-keyboard-controller` (a que o Expo recomenda; usa o
-  Reanimated), com o `KeyboardProvider` na raiz. O `KeyboardAvoidingView` do React Native se
-  comporta diferente em cada plataforma; o lint barra.
-- **Formulário:** `KeyboardAwareScrollView` no lugar do `ScrollView`, com `bottomOffset` (um token
-  de espaço, como `espaco.lg`). Ele rola até o campo em foco e mantém um respiro entre o campo e o
-  teclado, também quando o foco passa de um campo para o outro.
-- **Botão fixo embaixo** (Continuar, Enviar, a caixa de mensagem de um chat): `KeyboardStickyView`,
-  que sobe junto com o teclado. Fechado, o botão respeita o inset de baixo; aberto, fica colado no
+- **Uma biblioteca só:** a de teclado que o projeto já usa, desde que cumpra as regras abaixo. Se
+  não houver, a sugestão é a `react-native-keyboard-controller` (a que o Expo recomenda; usa o
+  Reanimated), com o `KeyboardProvider` na raiz. Os nomes abaixo são os dela. O
+  `KeyboardAvoidingView` do próprio React Native se comporta diferente em cada plataforma; o lint
+  barra.
+- **Formulário:** uma rolagem que acompanha o teclado (`KeyboardAwareScrollView`) no lugar do
+  `ScrollView`, com um respiro entre o campo e o teclado (`bottomOffset`, com um token de espaço,
+  como `espaco.lg`). Ela rola até o campo em foco, também quando o foco passa de um campo para o
+  outro.
+- **Botão fixo embaixo** (Continuar, Enviar, a caixa de mensagem de um chat): sobe junto com o
+  teclado (`KeyboardStickyView`). Fechado, o botão respeita o inset de baixo; aberto, fica colado no
   teclado, sem o vão do inset (ajuste com o `offset` e confira no aparelho).
-- **Formulário longo:** `KeyboardToolbar`, com anterior, próximo e "Concluído" acima do teclado. O
-  teclado numérico do iPhone não tem Enter, e sem a barra a pessoa fica presa no campo.
+- **Formulário longo:** uma barra com anterior, próximo e "Concluído" acima do teclado
+  (`KeyboardToolbar`). O teclado numérico do iPhone não tem Enter, e sem a barra a pessoa fica presa
+  no campo.
 - **Enter leva adiante:** `returnKeyType="next"` e `onSubmitEditing` focando o próximo campo, com
   `submitBehavior="submit"` para o teclado não fechar e abrir entre um e outro. No último campo,
   `returnKeyType="done"` (ou `"send"`), e o Enter envia.
@@ -926,8 +954,7 @@ está digitando some atrás do teclado. A regra é prevenir, não corrigir depoi
   toda rolagem que tem campo. `keyboardDismissMode="interactive"` (iOS) ou `"on-drag"` fecha o
   teclado ao rolar.
 - **Erro depois de enviar:** o foco vai para o primeiro campo com erro, e a rolagem leva até ele
-  (`assureFocusedInputVisible()` do `KeyboardAwareScrollView`, quando o erro aparece sem o foco
-  mudar).
+  (na sugestão, `assureFocusedInputVisible()`, quando o erro aparece sem o foco mudar).
 - **Campo dentro de modal e de sheet:** o mesmo cuidado. O sheet sobe com o teclado.
 
 **Na web, no celular**
@@ -1146,6 +1173,9 @@ algum número subir.
 
 ## 20. O stack em novembro de 2026
 
+As peças abaixo são sugestões para quando o projeto ainda não tem uma para o mesmo papel. Se já
+tiver, fica a do projeto ([Bibliotecas: primeiro a do projeto](#bibliotecas-primeiro-a-do-projeto)).
+
 As versões mudam rápido. Antes de usar uma API, o agente confere a **versão instalada** no projeto
 e a documentação dessa versão (fundamento 11). O Next.js, por exemplo, já traz a documentação dentro
 do pacote, em `node_modules/next/dist/docs`.
@@ -1173,7 +1203,7 @@ do pacote, em `node_modules/next/dist/docs`.
 | Controles nativos | `@expo/ui` (SwiftUI e Jetpack Compose) | Confira o que já é estável na sua versão |
 | Animação | Reanimated 4 (transições e animações no estilo) com Gesture Handler | Exige a Nova Arquitetura |
 | Listas | FlashList v2 ou Legend List | Sem estimar o tamanho dos itens |
-| Teclado e área segura | `react-native-keyboard-controller` e `react-native-safe-area-context` | O `KeyboardAvoidingView` e o `SafeAreaView` do React Native, não (o lint barra) |
+| Teclado e área segura | `react-native-keyboard-controller` e `react-native-safe-area-context` | O `KeyboardAvoidingView` e o `SafeAreaView` do próprio React Native, não (o lint barra) |
 | Estilo | `StyleSheet` com o tema tipado; Unistyles 3; NativeWind (a v5 ainda em prévia); Tamagui para web e celular juntos | |
 | Plataforma | Liquid Glass do iOS (revisto no iOS 27) e Material 3 Expressive no Android | Use o componente nativo em vez de imitar |
 | Vidro | `expo-glass-effect` | Não anime a opacidade do próprio `GlassView` (o efeito some); anime um contêiner em volta |
@@ -1191,9 +1221,12 @@ Leia ui-ux.md e os modelos em modelos/interface/. Vamos montar o sistema de inte
 projeto, uma etapa por vez, parando para eu aprovar cada uma. Siga as regras de conduta do
 playbook: nenhuma barreira enfraquecida, regra nova com muitas violações entra como aviso.
 
-1. Inventário (só leitura): stack de interface, biblioteca de componentes, como os estilos são
-   escritos, quantas cores em hex, valores arbitrários, classes da paleta padrão e fontes
-   existem hoje (com contagem e os 5 arquivos que mais têm). Diga se existe DESIGN.md.
+1. Inventário (só leitura): stack de interface, como os estilos são escritos, quantas cores em
+   hex, valores arbitrários, classes da paleta padrão e fontes existem hoje (com contagem e os 5
+   arquivos que mais têm). Diga se existe DESIGN.md. Liste as bibliotecas que o projeto já tem
+   para cada papel (componentes, ícones, animação, listas, datas, formulário; no celular, teclado
+   e área segura) e aponte papel com duas. Os modelos se ajustam a elas: nada de instalar a
+   sugestão do ui-ux.md por cima de uma que já existe.
 2. DESIGN.md: se não existir, rode o prompt de direção antes (seção 2 do ui-ux.md). Se existir,
    rode o lint dele com o checar-design.mjs e corrija só os erros.
 3. Tema: o tema com os tokens do DESIGN.md, com o reset das escalas padrão. Se o projeto já usa
@@ -1231,9 +1264,10 @@ e tirar screenshots para uma pasta fora do git.
 3. Avalie cada tela com a rubrica da seção 18 do ui-ux.md e a lista de sinais da seção 1.
 4. No código, conte: cores soltas (hex, rgb), valores arbitrários, classes da paleta padrão,
    transition-all, animação de propriedade de layout, div com onClick, imagem sem alt, botão só
-   com ícone sem nome ou sem dica, title usado como dica, emoji usado como ícone, bibliotecas de
-   ícone diferentes. No React Native: SafeAreaView ou KeyboardAvoidingView do react-native,
-   padding de área segura com número fixo, formulário sem KeyboardAwareScrollView.
+   com ícone sem nome ou sem dica, title usado como dica, emoji usado como ícone, duas
+   bibliotecas para o mesmo papel (ícones, componentes, animação). No React Native: SafeAreaView
+   ou KeyboardAvoidingView do react-native, padding de área segura com número fixo, formulário
+   cuja rolagem não acompanha o teclado.
 5. Controles (seção 7): select com até 5 opções, chave em formulário com "Salvar", calendário em
    data de nascimento, type="number" em CPF, CEP ou cartão, placeholder no lugar de rótulo.
 6. Listas e rolagem (seção 9): listas longas sem busca, paginação ou virtualização; áreas com
@@ -1299,6 +1333,7 @@ Não comece a passada seguinte sem o meu OK.
 
 | Regra | Ferramenta | Fase do playbook |
 |---|---|---|
+| Biblioteca nova só quando nenhuma do projeto faz o mesmo papel | Dependência nova deixa o PR amarelo; `no-restricted-imports` na segunda do mesmo papel | 2 e 8 |
 | Sem a paleta e as escalas padrão; só tokens | Reset no `@theme` e `no-unknown-classes` | 2 |
 | Sem valor arbitrário, `transition-all`, `h-screen`, `ease-in`, gradiente; z-index na escala | `no-restricted-classes` | 2 |
 | Movimento só com `motion-safe:` | `no-restricted-classes`, com autofix | 2 |

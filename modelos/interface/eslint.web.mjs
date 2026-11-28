@@ -8,7 +8,8 @@ import tseslint from "typescript-eslint";
 // Prefixo de variantes (hover:, md:, dark:, data-[...]: ...) antes da classe.
 const v = "^([a-zA-Z0-9:/_\\-\\[\\]&>*@.()]*:)?";
 
-// A biblioteca de ícones do DESIGN.md. Troque aqui e na lista de proibidas abaixo.
+// A biblioteca de ícones do DESIGN.md: a que o projeto já usa; lucide-react é só a sugestão.
+// Troque aqui e tire a escolhida da lista de proibidas abaixo.
 const ICONES = "lucide-react";
 const OUTROS_ICONES = ["react-icons", "react-icons/*", "@heroicons/*", "@tabler/icons-react", "@phosphor-icons/*", "@fortawesome/*", "@mui/icons-material", "@mui/icons-material/*", "@radix-ui/react-icons"];
 

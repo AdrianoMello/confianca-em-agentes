@@ -642,7 +642,9 @@ Meta: o agente acha a informação certa sem que ela more na sua cabeça ou no c
    - `investigar-bug`: reproduzir antes de mudar; ler o código antes de afirmar uma causa, citando
      arquivo e linha; separar o confirmado da hipótese; usar subagentes para buscas amplas.
    - `entregar-mudanca`: definição de pronto (spec atendida, evidências, PR pequeno com uma
-     intenção só, relato de confiança e do que não foi verificado).
+     intenção só, relato de confiança e do que não foi verificado). Pacote novo só se nenhuma
+     dependência do projeto faz o mesmo papel, com o link da documentação oficial que o recomenda
+     (fundamento 11).
    - Com o Codex no projeto, mantenha versões equivalentes dessas skills no diretório de skills
      que a sua versão do Codex lê (o Spec Kit, por exemplo, instala as dele em `.agents/skills`).
 4. **Regra de frescor:** PR que muda comportamento atualiza o doc correspondente. O avaliador

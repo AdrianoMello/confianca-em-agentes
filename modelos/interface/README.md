@@ -56,8 +56,11 @@ node scripts/inventario.mjs http://127.0.0.1:3000 / /agenda --comparar docs/desi
 - **Regressão visual:** a primeira execução do `toHaveScreenshot` cria a referência e falha. Gere
   as referências no mesmo sistema operacional do CI, porque as fontes são renderizadas de modo
   diferente em cada um.
-- **Ícones:** o `eslint.web.mjs` supõe `lucide-react`. Se o DESIGN.md escolher outra biblioteca,
-  troque a constante `ICONES` e tire a escolhida da lista `OUTROS_ICONES`.
+- **Bibliotecas:** as que os modelos citam são sugestões. Se o projeto já tem uma para o mesmo
+  papel, fica a do projeto (`ui-ux.md`, "Bibliotecas: primeiro a do projeto"). No
+  `eslint.web.mjs`, troque a constante `ICONES` e tire a escolhida da lista `OUTROS_ICONES`; no
+  `eslint.mobile.mjs`, troque `ANIMACAO`, `AREA_SEGURA` e `TECLADO`. O `npx expo install` acima
+  é só para o que o projeto ainda não tem.
 - **Inventário:** ele lê os estilos que o navegador calculou, nas larguras 390 e 1440. `margin:
   auto` fica de fora (é centralização, não espaço). Os números servem para comparar o projeto com
   ele mesmo ao longo do tempo, não com outros projetos.

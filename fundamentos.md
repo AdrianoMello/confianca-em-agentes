@@ -651,7 +651,8 @@ de gasto nos painéis, que não depende de código nenhum.
 registrou justamente o nome que os modelos costumam inventar. Isso tem nome: *slopsquatting*.
 
 **Onde quebra:** `npm install` ou `pip install` sugerido pelo agente sem ninguém conferir; pacote
-novo para algo que três linhas resolviam; projeto sem lockfile.
+novo para algo que três linhas resolviam; pacote novo para um papel que outra dependência do projeto
+já cumpre (duas bibliotecas de data, de ícones, de formulário); projeto sem lockfile.
 
 **Sinal de que você tem:** dependência que ninguém lembra de ter pedido; pacote com poucos
 downloads, criado há poucos dias ou com nome parecido com o de um famoso; lockfile fora do git.
@@ -663,7 +664,9 @@ nas 10 repetições do mesmo pedido, o que é previsível o bastante para um ata
 modelos testados são de 2023 e 2024; os novos erram menos, mas basta um acerto do atacante. Falha
 na cadeia de suprimentos entrou como A03 no OWASP Top 10:2025.
 
-**Como resolve:** o agente pede permissão para instalar (Fase 1.1); dependência nova deixa o PR
+**Como resolve:** antes de tudo, o agente procura no `package.json` (ou equivalente) e no lockfile
+uma dependência que já faça o mesmo papel; se houver, usa essa. Pacote citado num guia é sugestão,
+não ordem. Depois: o agente pede permissão para instalar (Fase 1.1); dependência nova deixa o PR
 amarelo (Fase 8); lockfile versionado, com o CI instalando por ele; e uma conferência antes de
 instalar: o pacote existe, tem histórico e é o que a documentação oficial manda usar.
 
@@ -684,14 +687,15 @@ meu app é inventada, abandonada ou desnecessária.
    trivial.
 
 Regras: não instale, não atualize e não remova nada sem o meu OK, um pacote por vez. Antes de
-sugerir qualquer pacote novo, mostre que ele existe e que é o recomendado pela documentação oficial
-do framework ou da biblioteca que você está usando.
+sugerir qualquer pacote novo, mostre que nenhuma dependência atual faz o mesmo papel, que ele existe
+e que é o recomendado pela documentação oficial do framework ou da biblioteca que você está usando.
+Aponte os papéis cumpridos por duas dependências.
 ```
 
 **A regra que fica:** dependência nova sobe o PR para amarelo (Fase 8.2, já existe); CI instalando
 pelo lockfile; atualizações por Dependabot ou Renovate, em PRs pequenos que passam pela mesma
 política de risco; e, na skill `entregar-mudanca`, "pacote novo vem com o link da documentação
-oficial que o recomenda".
+oficial que o recomenda e diz por que nenhuma dependência atual servia".
 
 ---
 
