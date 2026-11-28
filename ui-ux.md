@@ -288,6 +288,8 @@ sem parar para pensar? Cada princípio vem com o que fazer e como conferir.
 | **Ajudar a sair do erro** | A mensagem diz o que houve e o que fazer, perto do campo, e o foco vai para o primeiro erro | Teste: enviar vazio e conferir o foco |
 | **Caprichar no fim** (regra do pico e do fim) | As pessoas lembram do momento mais intenso e do final. A confirmação de uma tarefa importante merece cuidado | Rubrica (seção 18) |
 
+Se a dúvida for qual percurso faz mais sentido, use o [roteiro de jornadas](jornadas-de-interface.md) para comparar duas alternativas antes de fixar o orçamento de passos.
+
 **A regra que fica: o teste de tarefa.** Para cada tela-chave, a spec diz a tarefa principal e um
 orçamento de passos. Um teste do Playwright faz a tarefa só com o teclado e reprova se ela não sair
 ou se passar do orçamento. Assim a usabilidade não piora sem ninguém ver. No balcão de
@@ -471,6 +473,8 @@ numéricos, estilo inline, o `Animated` antigo e o `TouchableOpacity`. Modelo em
 
 ## 7. Escolher o controle certo
 
+Para combinar controles e dados em uma tela, consulte o [guia de dados e componentes](dados-e-componentes.md).
+
 O agente tende a usar o controle que viu mais vezes, não o que a escolha pede. A tabela diz qual
 usar.
 
@@ -560,6 +564,8 @@ visíveis. Tooltip é rótulo curto, não manual.
 ---
 
 ## 8. Espaço e alinhamento
+
+Para escolher a estrutura da tela pela tarefa, consulte o [guia de composição de telas](composicao-de-telas.md).
 
 Espaço é o que agrupa, separa e dá ritmo. Sem regra, cada tela ganha um `p-[13px]` diferente.
 

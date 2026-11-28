@@ -19,6 +19,8 @@ só onde dói se der errado.
 - [**ui-ux.md**](ui-ux.md): interface sem cara de IA e fácil de usar, em React e React Native.
   Direção visual, tokens, controles, espaço, listas, ícones, movimento e acessibilidade, com regras
   que o lint e os testes cobram, e o tapa de design para projetos que já existem.
+- [**dados-e-componentes.md**](dados-e-componentes.md): formatos de dados, componentes e exemplos de carteira, cardápio, fila e agenda.
+- [**composicao-de-telas.md**](composicao-de-telas.md): como escolher e revisar layouts de painéis, catálogos, editores e outras telas.
 - [**roteiro-de-aprendizado.md**](roteiro-de-aprendizado.md): seis semanas pra pegar o jeito.
 - [**modelos/interface/**](modelos/interface/): DESIGN.md, tema, lint e testes de tela prontos pra
   copiar.
@@ -75,6 +77,8 @@ testes de tela, inventário e o tapa de design), uma etapa por vez, parando para
 bibliotecas que o projeto já tem. Também dá para pedir só uma parte: `/confianca:design design-md`,
 `/confianca:design auditar` ou `/confianca:design tapa`. Para atualizar:
 `/plugin marketplace update confianca-em-agentes`.
+
+Para comparar dois percursos antes de implementar, use `/confianca:design jornada`. O [roteiro de jornadas](jornadas-de-interface.md) traz seis situações com exemplos e formas de conferir o resultado.
 
 ## Regras da casa
 

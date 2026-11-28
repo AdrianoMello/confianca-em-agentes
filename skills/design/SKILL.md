@@ -14,12 +14,16 @@ Ela decide o gosto. Você faz o resto e para nos pontos de aprovação.
 - Os modelos: `${CLAUDE_PLUGIN_ROOT}/modelos/interface/`. O `README.md` de lá diz para onde vai
   cada arquivo e o que ajustar.
 - Um exemplo completo: `${CLAUDE_PLUGIN_ROOT}/exemplos/credenciamento/`.
+- Guias de apoio: `${CLAUDE_PLUGIN_ROOT}/jornadas-de-interface.md` (comparar percursos),
+  `${CLAUDE_PLUGIN_ROOT}/composicao-de-telas.md` (composição pela tarefa) e
+  `${CLAUDE_PLUGIN_ROOT}/dados-e-componentes.md` (como exibir dados e qual componente usar).
 
 **Argumento:** `$ARGUMENTS`
 - vazio: o fluxo inteiro, da etapa 0 à 6;
 - `design-md`: só as etapas 0 e 1;
 - `auditar`: só a auditoria da seção 21 do `ui-ux.md` ("Auditoria de interface (só lê)");
-- `jornada`: a jornada de uma dúvida de uso (abaixo), sem mexer no resto;
+- `jornada`: a jornada de uma dúvida de uso (abaixo), sem mexer no resto. Termina na proposta
+  para a spec;
 - `tapa`: a etapa 6. Se o projeto não tiver DESIGN.md, faça antes as etapas 0 e 1.
 
 ## Conduta, em todas as etapas
@@ -69,6 +73,9 @@ Entregue um resumo curto e proponha o caminho, com a resposta sugerida:
 
 O formato é o de `${CLAUDE_PLUGIN_ROOT}/modelos/interface/DESIGN.md`: tokens em YAML no topo,
 intenção em texto embaixo, títulos das seções em inglês. Troque tudo do modelo.
+
+Quando a direção envolver a composição de uma tela, siga `${CLAUDE_PLUGIN_ROOT}/composicao-de-telas.md`
+e mostre como a tarefa principal se organiza na largura ampla e na estreita.
 
 **Caminho A (direção nova)**, seção 2:
 1. Faça as cinco perguntas da direção (assunto, público e tarefa; referências; três palavras e
@@ -149,7 +156,8 @@ Pare para o OK. Com o argumento `design-md`, o trabalho termina aqui.
 ## Jornada de uma dúvida de uso (argumento `jornada`)
 
 Para o trecho em que ninguém sabe qual caminho funciona melhor. Siga a seção 3 do `ui-ux.md`
-("Quando a dúvida é de uso: a jornada"):
+("Quando a dúvida é de uso: a jornada") e o roteiro `${CLAUDE_PLUGIN_ROOT}/jornadas-de-interface.md`,
+que traz seis situações comuns com o que experimentar e como conferir:
 1. **Formular a dúvida:** quem usa, em que situação, qual decisão é difícil, e a pergunta que se
    responde vendo alguém agir.
 2. **Pesquisar por tarefa:** percursos completos em produtos comparáveis e num domínio vizinho.
@@ -163,6 +171,9 @@ Para o trecho em que ninguém sabe qual caminho funciona melhor. Siga a seção 
    equipe. Nunca invente resultado: sem sessão feita, registre como pendente.
 5. **Proteger o aprendizado:** com o resultado em mãos, escreva o critério de aceitação na spec e
    o teste que impede a regressão. A spec diz qual decisão a pesquisa mudou.
+
+Na entrega, separe o que foi observado com pessoas do que segue como hipótese. Sem sessão, a
+proposta para a spec traz a pergunta aberta, as duas opções e a hipótese que sustenta a escolha.
 
 ## Etapa 6. Aplicar as regras nas telas
 
