@@ -73,7 +73,7 @@ lógica do resto do repo: norma e evidência vêm antes do gosto.
 | 3 | Convenção da plataforma | [Apple Human Interface Guidelines](https://developer.apple.com/design/human-interface-guidelines/) e [Material 3](https://m3.material.io/) | O que a pessoa já espera no iPhone e no Android |
 | 4 | O que a web suporta | [web.dev Baseline](https://web.dev/baseline) e o [MDN](https://developer.mozilla.org/); o [State of CSS](https://2026.stateofcss.com/) anual | O que dá para usar hoje sem quebrar |
 | 5 | Ofício: bonito e fluido | [Web Interface Guidelines](https://vercel.com/design/guidelines) da Vercel; [Emil Kowalski](https://emilkowal.ski/ui/great-animations), em animação; [Refactoring UI](https://www.refactoringui.com/), em design visual para quem programa | Como fazer o detalhe bem feito |
-| 6 | Repertório | [Mobbin](https://mobbin.com/) (mais de 600 mil telas de apps reais, segundo o próprio site) e Refero. O Mobbin tem MCP oficial para o agente consultar (abaixo) | Como os bons produtos resolvem a mesma tela |
+| 6 | Repertório | [Mobbin](https://mobbin.com/) (pago; mais de 600 mil telas de apps reais, segundo o próprio site) ou [Lazyweb](https://www.lazyweb.com/) (gratuito; mais de 280 mil telas). Os dois têm MCP para o agente consultar (abaixo) | Como os bons produtos resolvem a mesma tela |
 | 7 | Inspiração | Awwwards, Apple Design Awards | O que é possível, não o que é usável |
 
 Se for para escolher uma por pergunta:
@@ -86,7 +86,7 @@ Se for para escolher uma por pergunta:
 janeiro; o State of CSS, no meio do ano) e pergunte: algo aqui muda o `DESIGN.md`, o lint ou o
 `interface.spec.ts`? Se mudar, vira PR. Tendência que não vira regra não entra.
 
-### O Mobbin no fluxo do agente
+### O repertório no fluxo do agente: Mobbin ou Lazyweb
 
 O Mobbin tem um servidor MCP oficial (lançado em maio de 2026). O agente busca telas, fluxos
 (cadastro, checkout, onboarding) e seções de site (preços, rodapé) de apps reais. O acesso exige um
@@ -96,6 +96,18 @@ plano pago (Pro, Team ou Enterprise) e um login seu no navegador:
 claude mcp add --transport http --scope user mobbin https://api.mobbin.com/mcp
 # depois, no Claude Code: /mcp, e entre com a sua conta do Mobbin
 ```
+
+**A alternativa gratuita é o Lazyweb:**
+- **O que é:** mais de 280 mil telas de apps reais, com MCP para Claude Code, Codex e Cursor e
+  algumas skills de pesquisa de design.
+- **O que é grátis:** o próprio site diz que é grátis. Ao mesmo tempo, menciona relatórios
+  parciais fora do plano Pro e acesso "dependente do plano" a parte dos dados. Teste se o grátis
+  basta antes de contar com ele.
+- **A instalação:** é por um script do próprio Lazyweb (o guia está em `lazyweb.com/claude.md`).
+  Leia o script antes de rodar, como qualquer código de fora (fundamento 11).
+- **Os dados:** um dos fluxos dele manda uma screenshot da sua tela para buscar telas parecidas.
+  Só faça isso com dados fictícios: a tela não pode mostrar cliente nem informação interna.
+- **O limite:** a gratuidade é da primeira versão do produto e pode mudar.
 
 Como usar sem virar cópia:
 - **Quando buscar:** tela ou fluxo novo, a direção de um produto e as passadas de controles,
@@ -203,9 +215,9 @@ Vamos definir a direção visual deste produto antes de qualquer tela. Não escr
 Contexto: <o que é o produto, para quem, a tarefa principal>. Referências que eu gosto:
 <3 links ou prints, e o que gosto em cada um>.
 
-0. Se o MCP do Mobbin estiver conectado, busque de 3 a 5 apps reais que resolvem a tarefa
-   principal. Diga o padrão em comum e onde eles divergem. Use como repertório, não como modelo:
-   nenhuma direção copia um app específico. A busca não leva dados do projeto.
+0. Se o MCP do Mobbin ou do Lazyweb estiver conectado, busque de 3 a 5 apps reais que resolvem a
+   tarefa principal. Diga o padrão em comum e onde eles divergem. Use como repertório, não como
+   modelo: nenhuma direção copia um app específico. A busca não leva dados do projeto.
 
 1. Proponha 3 direções diferentes. Para cada uma:
    - personalidade em 3 palavras e 3 anti-palavras;
