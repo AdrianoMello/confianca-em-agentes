@@ -124,6 +124,22 @@ Como usar:
 - **Poucas telas por decisão:** cada imagem custa tokens.
 - **Instalador de fora se lê antes de rodar** (fundamento 11).
 
+**Sem MCP, para você navegar.** Os sites abaixo não têm MCP nem API. Você olha, escolhe e guarda
+os prints em `docs/design/referencias/` (seção 2), e o agente trabalha a partir deles. O agente
+não raspa site de referência: vários proíbem robôs.
+
+| Preciso de | Onde |
+|---|---|
+| Fluxos de app mobile | Banani, organizado por fluxo, sem conta |
+| Componentes de produto (tooltip, menu, barra lateral) em apps B2B, SaaS e desktop | Interface Index (parte grátis) |
+| Micro-interações e animações | Design Spells |
+| Paywall de app | A biblioteca de paywalls da Adapty |
+| Onboarding de SaaS na web | Marbleflows |
+| Landing page | Godly e Minimal Gallery; Landing.love para as animadas, com vídeo da página inteira |
+| Apps da Ásia | Chamjo |
+
+Na rotina trimestral, o que saiu do ar sai da tabela.
+
 ---
 
 ## 1. Os sinais de "feito por IA"
