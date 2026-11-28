@@ -84,6 +84,26 @@ for (const tema of ["light", "dark"]) {
   await p.context().close();
 }
 
+// 6. Tarefa só com teclado, com orçamento de teclas: abrir a Ana pelo CPF, resolver e emitir.
+{
+  const p = await abrir();
+  const teclas = [];
+  const tecla = async (k) => { teclas.push(k); await p.keyboard.press(k); };
+  await tecla("/");
+  await p.keyboard.type("111.444.777-35");
+  await tecla("Enter");         // abre o atendimento; o foco vai para "Para você"
+  await tecla("Tab");           // "Credenciar como público em geral"
+  await tecla("Enter");         // o foco segue para a próxima pendência
+  await tecla("Tab");           // "Preencher" (autodeclaração do PCG)
+  await tecla("Enter");         // o foco vai para o campo
+  await p.keyboard.type("Não");
+  await tecla("Control+Enter"); // confirma o campo e emite
+  const emitida = /Credenciais emitidas/.test(await p.locator("#emissao").innerText());
+  if (!emitida) falhas.push(`teclado: a Ana não foi emitida só com o teclado (teclas: ${teclas.join(", ")})`);
+  if (teclas.length > 8) falhas.push(`teclado: ${teclas.length} teclas; o orçamento é 8`);
+  await p.context().close();
+}
+
 await navegador.close();
 if (erros.length) falhas.push(...erros.map((e) => `erro de JavaScript: ${e}`));
 console.log(falhas.length ? `FALHOU:\n- ${falhas.join("\n- ")}` : "Tudo certo: larguras, alvos, axe e os três casos.");

@@ -1,9 +1,12 @@
 # Modelos de interface
 
 Os arquivos que o `ui-ux.md` usa. Todos foram testados num projeto de exemplo (Tailwind 4.3,
-ESLint 9, Playwright 1.63, `@google/design.md` 0.4.0): o lint barra os vícios da seção 1 que dá
-para ver no código, o teste de telas reprova a página ruim e aprova a boa, e o tipo do React Native
-recusa espaço fora da escala.
+ESLint 9, Playwright 1.63, `@google/design.md` 0.4.0):
+- o lint barra os vícios da seção 1 que dá para ver no código: segunda biblioteca de ícones, emoji
+  como ícone, `type="number"` em código, margem em componente;
+- o teste de telas reprova a página ruim e aprova a boa;
+- o tipo do React Native recusa espaço fora da escala;
+- o inventário mede uma página bagunçada e acusa o que deve.
 
 | Arquivo | Para quê | Vai para |
 |---|---|---|
@@ -14,6 +17,7 @@ recusa espaço fora da escala.
 | `stylelint.interface.json` | Lint dos arquivos `.css` | Junte ao `.stylelintrc` do projeto |
 | `interface.spec.ts` | Larguras, alvos de toque, axe e regressão visual das telas-chave | `tests/` do Playwright |
 | `telas.mjs` | Gera a grade de telas (largura × tema) para o PR | `scripts/` |
+| `inventario.mjs` | Mede quantas cores, fontes, espaços, raios, sombras e ícones a interface usa de fato; com `--comparar`, reprova se algum número subir | `scripts/` |
 | `tema.ts` | Os tokens em código para React Native, com tipos | `src/` |
 | `eslint.mobile.mjs` | Lint de interface para React Native | Junte ao `eslint.config` do projeto |
 
@@ -32,6 +36,10 @@ npx -p @google/design.md@0.4.0 designmd lint --format json DESIGN.md | node scri
 
 # Grade de telas, com o app rodando
 node scripts/telas.mjs http://127.0.0.1:3000
+
+# Inventário: linha de base, e depois a trava no CI
+node scripts/inventario.mjs http://127.0.0.1:3000 / /agenda --salvar docs/design/inventario.json
+node scripts/inventario.mjs http://127.0.0.1:3000 / /agenda --comparar docs/design/inventario.json
 ```
 
 ## Ao adaptar
@@ -47,5 +55,10 @@ node scripts/telas.mjs http://127.0.0.1:3000
 - **Regressão visual:** a primeira execução do `toHaveScreenshot` cria a referência e falha. Gere
   as referências no mesmo sistema operacional do CI, porque as fontes são renderizadas de modo
   diferente em cada um.
+- **Ícones:** o `eslint.web.mjs` supõe `lucide-react`. Se o DESIGN.md escolher outra biblioteca,
+  troque a constante `ICONES` e tire a escolhida da lista `OUTROS_ICONES`.
+- **Inventário:** ele lê os estilos que o navegador calculou, nas larguras 390 e 1440. `margin:
+  auto` fica de fora (é centralização, não espaço). Os números servem para comparar o projeto com
+  ele mesmo ao longo do tempo, não com outros projetos.
 - **Fontes:** o exemplo usa a Atkinson Hyperlegible Next. Carregue a fonte do seu DESIGN.md (no
   React Native, pelo `expo-font`) e use no `tema.ts` o nome com que ela foi carregada.

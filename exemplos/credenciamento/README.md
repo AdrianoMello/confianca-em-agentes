@@ -27,14 +27,27 @@ Abra o `index.html` no navegador. Não precisa de build.
     atividades.
 - **O lugar ousado:** a prévia da credencial, com a cor de cada tipo (a norma pede identidades
   visuais distintas, p. 42) e o QR Code grande, porque é ele que se lê na entrada.
+- **Feito para quem opera o dia todo:**
+  - "/" vai para a busca;
+  - ao abrir um cliente, o foco vai para as pendências;
+  - ao resolver uma, vai para a próxima;
+  - `Ctrl+Enter` emite;
+  - um link no topo pula direto para as pendências.
+- **Ícones com função:** um conjunto de traço só, sempre com texto, na navegação, nos rótulos das
+  pendências e na situação dos documentos. O check se desenha uma vez, quando a última pendência é
+  resolvida.
 
 ## Como foi feito (o ciclo do `ui-ux.md`)
 
 1. **Direção e `DESIGN.md`:** ferramenta de uso intenso. Cor só para status e para o tipo de
    credencial; botão em tinta; quase nenhum movimento. O lint do DESIGN.md passa sem avisos e sem
    contraste abaixo do AA nos dois temas.
-2. **Testes de tela:** o `verificar.mjs` confere larguras de 320 a 1440 px, alvos de toque, o axe
-   nos três casos em claro e escuro, os fluxos de ponta a ponta e as regras de dependente.
+2. **Testes de tela:** o `verificar.mjs` confere:
+   - larguras de 320 a 1440 px e alvos de toque;
+   - o axe nos três casos, em claro e escuro;
+   - os fluxos de ponta a ponta e as regras de dependente;
+   - um **teste de tarefa**: abrir a Ana pelo CPF, resolver e emitir só com o teclado, em até 8
+     teclas.
 3. **O que os testes acharam e foi corrigido:**
    - A página rolava 258 px para o lado no celular. Havia duas causas: a coluna do grid crescia
      até a largura da tabela, e um texto só para leitor de tela escapava do contêiner de rolagem.
@@ -49,9 +62,27 @@ Abra o `index.html` no navegador. Não precisa de build.
    - No celular, as pendências ficavam no fim da página. Agora vêm logo depois do resumo.
    - A tabela de documentos escondia a coluna de situação.
    - O cartão tinha um vazio no meio. O QR maior resolveu.
+5. **O tapa de design (seção 18 do `ui-ux.md`):** o inventário mostrou que o próprio exemplo fugia
+   do seu DESIGN.md. Foi arrumado numa passada, sem mudar comportamento:
+
+   | Medida | Antes | Depois |
+   |---|---|---|
+   | Tamanhos de fonte | 9 | 5 |
+   | Pesos de fonte | 4 | 2 |
+   | Valores de espaço | 16 | 7 |
+   | Espaços fora da escala de 4 px | 8 | 0 |
+   | Tamanhos de ícone | 0 | 2 |
+
+   Parte das sobras eram margens que o próprio navegador põe em checkbox e `legend`.
+6. **O teste de tarefa obrigou a melhorar o uso:** antes, chegar às pendências pelo teclado pedia
+   dezenas de `Tab`. Agora o foco segue o atendimento.
 
 ```bash
-python3 -m http.server 4180   # nesta pasta
+# num terminal, nesta pasta
+python3 -m http.server 4180
+
+# noutro, na raiz do repositório (os dois scripts acham o playwright de lá)
 npm i -D playwright @axe-core/playwright
-node verificar.mjs http://127.0.0.1:4180/index.html
+node exemplos/credenciamento/verificar.mjs http://127.0.0.1:4180/index.html
+node modelos/interface/inventario.mjs http://127.0.0.1:4180 /index.html
 ```

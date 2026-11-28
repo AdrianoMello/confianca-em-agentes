@@ -46,20 +46,31 @@ typography:
     fontSize: 16px
     fontWeight: 400
     lineHeight: 1.5
+  small:
+    fontFamily: IBM Plex Sans
+    fontSize: 14px
+    fontWeight: 400
+    lineHeight: 1.4
   label:
     fontFamily: IBM Plex Sans
-    fontSize: 13px
+    fontSize: 14px
     fontWeight: 600
     lineHeight: 1.3
+  micro:
+    fontFamily: IBM Plex Sans
+    fontSize: 12px
+    fontWeight: 600
+    lineHeight: 1.2
   numeric:
     fontFamily: IBM Plex Sans
     fontSize: 16px
-    fontWeight: 500
+    fontWeight: 600
     lineHeight: 1.3
     fontFeature: '"tnum" 1'
 spacing:
   xs: 4px
   sm: 8px
+  ms: 12px
   md: 16px
   lg: 24px
   xl: 32px
@@ -165,7 +176,9 @@ resto é tinta e cinza: cor na interface só para status.
 ## Typography
 
 IBM Plex Sans em dois pesos (400 e 600), com algarismos tabulares em CPF, CNPJ, datas e validade.
-Corpo de 16 px: a tela é lida o dia todo. Rótulos de 13 px em peso 600, em caixa normal.
+Cinco tamanhos e nenhum outro: 22 (destaque), 18 (título), 16 (corpo: a tela é lida o dia todo),
+14 (rótulos, apoio, botões) e 12 (selos e legendas do cartão). Rótulos em peso 600, em caixa
+normal.
 
 ## Layout
 
@@ -191,9 +204,11 @@ Ferramenta de uso intenso: quase nada se move.
 | Token | Duração | Curva | Uso |
 |---|---|---|---|
 | `state-change` | 150 ms | `ease` | Hover e foco |
-| `surface-enter` | 220 ms | `cubic-bezier(0.23, 1, 0.32, 1)` | Toast entrando |
+| `surface-enter` | 200 ms | `cubic-bezier(0.23, 1, 0.32, 1)` | Toast entrando |
+| `check-draw` | 300 ms | `cubic-bezier(0.23, 1, 0.32, 1)` | O check se desenha quando a última pendência é resolvida e no aviso de emitida |
 
-Pendência resolvida some sem animação: o número no topo muda e é anunciado ao leitor de tela.
+Pendência resolvida some sem animação: o número no topo muda e é anunciado ao leitor de tela. O
+único momento de movimento é o fim (regra do pico e do fim): nada mais impede a emissão.
 
 ## Voice & Content Strategy
 
@@ -209,6 +224,17 @@ Pendência resolvida some sem animação: o número no topo muda e é anunciado 
   resolvido, credencial emitida e atendimento concluído.
 - Campo preenchido pelo agente mostra a origem ("do RG", "da CTPS digital"). Campo com dúvida
   mostra o motivo e duas ações: "Confere" e "Corrigir".
+- Controles: rádio para a categoria (três opções, todas à vista); select para escolaridade e
+  parentesco (mais de seis); campo de texto com `inputmode="numeric"` para CPF e datas.
+- Teclado: "/" vai para a busca; abrir um cliente leva o foco às pendências; resolver uma leva à
+  próxima; `Ctrl+Enter` emite. Orçamento: o caso da Ana sai em até 8 teclas.
+
+## Iconography
+
+Um conjunto de traço próprio, no estilo do Lucide: grade de 24 px, traço 2, cantos arredondados,
+cor herdada do texto. 20 px na navegação, 16 px junto de texto. Sempre com texto ao lado: na
+navegação, nos rótulos das pendências (falta, dúvida, aviso), na situação dos documentos e nos
+botões de ação. Ícone de status repete a palavra e a cor; nunca está sozinho.
 
 ## Do's and Don'ts
 

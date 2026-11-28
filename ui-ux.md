@@ -24,7 +24,7 @@ tela. O gosto fica com você: escolher a direção e fazer o último passe. Paul
 Impeccable, defende o mesmo: o agente serve para você **conduzir** o design ("mais ousado", "mais
 quieto", "mais denso"), não para acertar de primeira.
 
-Os modelos prontos (DESIGN.md, tema, lint, testes) estão em [`modelos/interface/`](modelos/interface/).
+Os modelos prontos (DESIGN.md, tema, lint, testes, inventário) estão em [`modelos/interface/`](modelos/interface/).
 Todos foram testados: o lint barra os vícios da seção 1 que dá para ver no código, e o teste de
 telas reprova a página ruim e aprova a boa.
 
@@ -44,19 +44,21 @@ A mesma ordem de preferência do playbook: eliminar no design, depois tipo, lint
 | 2. Tokens | Nenhum valor solto de cor, tipo, espaço, raio, sombra e movimento | `DESIGN.md` e um tema **sem a paleta padrão** |
 | 3. Componentes | O mesmo botão em todo lugar, acessível de fábrica | shadcn/ui sobre Base UI ou Radix; no celular, os componentes nativos |
 | 4. Lint | O agente não consegue usar o que está fora do sistema | `bg-indigo-500`, `text-[#333]`, `transition-all` e `h-screen` quebram o build |
-| 5. Testes de tela | Larguras, alvos de toque, acessibilidade, estados, regressão | Playwright com axe, Storybook, Maestro |
-| 6. Olho | Hierarquia, ritmo e gosto, que máquina nenhuma julga | Grade de screenshots revisada pelo avaliador e por você |
+| 5. Testes de tela | Larguras, alvos de toque, acessibilidade, estados, regressão, a tarefa principal | Playwright com axe, Storybook, Maestro |
+| 6. Inventário | Quantas cores, fontes e espaços a interface usa de fato, e que o número não suba | `inventario.mjs` no CI |
+| 7. Olho | Hierarquia, ritmo e gosto, que máquina nenhuma julga | Grade de screenshots revisada pelo avaliador e por você |
 
 ## Como usar
 
 1. **Projeto novo ou redesign:** comece pela [direção](#2-a-direção-o-que-só-você-decide) e
    escreva o `DESIGN.md` antes da primeira tela.
-2. **Projeto existente:** rode a [auditoria de interface](#auditoria-de-interface-só-lê). Ela só
-   lê, tira screenshots e devolve os 5 problemas que mais pesam.
+2. **Projeto existente:** faça o [tapa de design](#18-projeto-existente-o-tapa-de-design). Primeiro
+   o inventário e a auditoria, que só leem; depois uma passada por PR, com os números de antes e
+   de depois.
 3. **Monte o sistema** com o [prompt de implantação](#implantar-o-sistema-de-interface): tokens,
    lint, testes de tela e a grade de evidências, uma etapa por vez.
-4. **Em toda tela nova:** a spec diz os estados e as larguras, o agente entrega a grade de telas, e
-   você revisa a grade, não o JSX.
+4. **Em toda tela nova:** a spec diz os estados, as larguras e a tarefa principal; o agente entrega
+   a grade de telas; você revisa a grade, não o JSX.
 
 ---
 
@@ -92,7 +94,9 @@ assunto. Se a direção pedir um deles, use.
 | Hero centralizado, três cards de features, depoimentos, CTA | Abrir com o que é mais característico do produto: a tela real, um número, uma demonstração |
 | Tudo dentro de card, e todos os cards iguais | Card só para item independente ou clicável; o resto é texto, lista ou tabela |
 | O mesmo espaçamento em tudo (`gap-4` em toda parte) | Escala de espaço com ritmo: perto o que é relacionado, longe o que não é |
-| Emoji como ícone; ícones de bibliotecas misturadas | Uma biblioteca, um traço, um tamanho por contexto |
+| Emoji como ícone; ícones de bibliotecas misturadas | Uma biblioteca, um traço, um tamanho por contexto ([seção 10](#10-ícones-vida-com-função)) |
+| Um ícone num quadrado colorido em cima de todo card ou título | Ícone onde ajuda a reconhecer (navegação, ação, status), sempre com texto junto |
+| Lista sem fim na página, ou caixa com barra de rolagem vazia | Rolagem com motivo, busca acima da lista longa, paginação ou "Carregar mais" ([seção 9](#9-listas-e-rolagem)) |
 
 **Movimento**
 
@@ -100,7 +104,7 @@ assunto. Se a direção pedir um deles, use.
 |---|---|
 | Cada seção entra com fade e deslize ao rolar; todo card cresce no hover | Um momento orquestrado só, e movimento que responde à ação da pessoa |
 | Animação em atalho de teclado e no que se usa o dia todo | Nada de animação no que se repete muito |
-| `transition: all`, `ease-in`, menu com 500 ms | A tabela da [seção 6](#6-movimento) |
+| `transition: all`, `ease-in`, menu com 500 ms | A tabela da [seção 11](#11-movimento) |
 
 **Texto**
 
@@ -112,7 +116,11 @@ assunto. Se a direção pedir um deles, use.
 
 **Estados, o sinal mais forte de todos.** A tela só existe no caminho feliz, com o nome curto, a
 lista com três itens e a internet rápida. Falta o carregando, o vazio, o erro, o texto longo e o
-sem conexão. A [seção 9](#9-estados) trata disso.
+sem conexão. A [seção 14](#14-estados) trata disso.
+
+**Controle errado para a escolha.** Um select para escolher entre "Sim" e "Não", um calendário
+para a data de nascimento, uma chave liga-desliga num formulário com botão "Salvar". A
+[seção 7](#7-escolher-o-controle-certo) mostra qual usar em cada caso.
 
 ---
 
@@ -158,7 +166,50 @@ Contexto: <o que é o produto, para quem, a tarefa principal>. Referências que 
 
 ---
 
-## 3. DESIGN.md: a direção num arquivo que o agente lê
+## 3. Fácil de usar: quem opera quer operar
+
+Bonito sem usável é enfeite. A pergunta de cada tela é: quem está operando faz a tarefa principal
+sem parar para pensar? Os princípios abaixo vêm das heurísticas de Nielsen e das Leis de UX, cada
+um com o que fazer e como conferir.
+
+| Princípio | Na prática | Como conferir |
+|---|---|---|
+| **A tarefa principal à mão** | Uma ação principal por tela, num botão só, onde o olhar termina | Teste dos 5 segundos; teste de tarefa com orçamento (abaixo) |
+| **Mostrar o que está acontecendo** | Toda ação responde em até 100 ms; esqueleto ao carregar; confirmação com o mesmo verbo ("Publicado") | INP; teste que clica e espera a resposta |
+| **Reconhecer em vez de lembrar** | Opções à vista, rótulo sempre visível (placeholder não é rótulo), ícone com texto | axe (`label`); auditoria |
+| **Convenção antes de invenção** (Lei de Jakob) | Faça como os sites e apps que a pessoa já usa: busca no topo, logo leva ao início, o voltar do sistema funciona, componente nativo no celular | Revisão: algum controle inventado? |
+| **Prevenir o erro e deixar desfazer** | O controle certo (seção 7) evita erro; aceite formatos variados, como CPF com ou sem pontos (Lei de Postel); ação destrutiva com confirmação ou "Desfazer" | Testes de formulário com entradas variadas |
+| **Menos escolhas de uma vez** (Lei de Hick) | Agrupe; mostre o avançado só quando pedirem; lista longa com busca | Contar ações visíveis por tela |
+| **Alvo grande e perto** (Lei de Fitts) | A ação frequente é grande e fica perto da mão; no celular, na metade de baixo da tela | `interface.spec.ts`; teste no aparelho |
+| **Rápido para quem usa todo dia** | Atalho nas ações frequentes, foco que segue o fluxo, Enter envia, "/" busca; nada de animação no que se repete | Teste de tarefa só com teclado |
+| **Ajudar a sair do erro** | A mensagem diz o que houve e o que fazer, perto do campo, e o foco vai para o primeiro erro | Teste: enviar vazio e conferir o foco |
+| **Caprichar no fim** (regra do pico e do fim) | As pessoas lembram do momento mais intenso e do final. A confirmação de uma tarefa importante merece cuidado | Rubrica (seção 17) |
+
+**A regra que fica: o teste de tarefa.** Para cada tela-chave, a spec diz a tarefa principal e um
+orçamento de passos. Um teste do Playwright faz a tarefa só com o teclado e reprova se ela não sair
+ou se passar do orçamento. Assim a usabilidade não piora sem ninguém ver. O exemplo de
+credenciamento faz isto:
+
+```js
+const teclas = [];
+const tecla = async (k) => { teclas.push(k); await page.keyboard.press(k); };
+await tecla("/");                       // vai para a busca
+await page.keyboard.type("111.444.777-35");
+await tecla("Enter");                   // abre o atendimento; o foco vai para as pendências
+await tecla("Tab"); await tecla("Enter"); // resolve a primeira; o foco segue para a próxima
+await tecla("Tab"); await tecla("Enter"); // "Preencher": o foco vai para o campo
+await page.keyboard.type("Não");
+await tecla("Control+Enter");           // confirma e emite
+expect(teclas.length).toBeLessThanOrEqual(8);
+```
+
+Escrever esse teste obriga a pensar no fluxo de quem opera. No exemplo, ele obrigou três
+melhorias: ao abrir o cliente, o foco vai para as pendências; ao resolver uma, vai para a próxima;
+e `Ctrl+Enter` emite.
+
+---
+
+## 4. DESIGN.md: a direção num arquivo que o agente lê
 
 O `DESIGN.md` é o contrato visual, na raiz do projeto. Ele usa o formato aberto que o Google criou
 para o Stitch: **tokens em YAML** no topo (os valores exatos) e **texto** embaixo (a intenção, o que
@@ -186,7 +237,7 @@ O modelo preenchido, para um app de agendamento de fisioterapia, está em
 
 ---
 
-## 4. Tokens: nenhum valor solto
+## 5. Tokens: nenhum valor solto
 
 Token é o nome de uma decisão: `destaque` em vez de `#2F6F5E`, `md` em vez de `16`. O agente erra
 menos quando só existe o nome, porque não tem número para inventar.
@@ -262,7 +313,7 @@ numéricos, estilo inline, o `Animated` antigo e o `TouchableOpacity`. Modelo em
 
 ---
 
-## 5. Componentes: o sistema pronto
+## 6. Componentes: o sistema pronto
 
 - **Na web, shadcn/ui.** Os componentes são copiados para dentro do repositório (`components/ui/`),
   então o código é seu e o agente pode ler. Desde julho de 2026 os projetos novos usam **Base UI**
@@ -283,7 +334,202 @@ numéricos, estilo inline, o `Animated` antigo e o `TouchableOpacity`. Modelo em
 
 ---
 
-## 6. Movimento
+## 7. Escolher o controle certo
+
+Escolher mal o controle é um erro que o agente comete muito: ele usa o que viu mais vezes. A tabela
+junta o que o GOV.UK Design System, a Nielsen Norman Group e os guias da Apple e do Material
+recomendam.
+
+| Situação | Use | Evite |
+|---|---|---|
+| Uma opção entre 2 e 5, todas importantes | **Rádio**, com as opções à vista (ou cartões de rádio, se cada opção precisa de uma frase) | Select, que esconde as opções |
+| Uma opção entre 6 e 15 | Rádio, se couber; senão **select nativo** (no celular, a lista nativa ou um sheet) | Select customizado que quebra teclado e leitor de tela |
+| Uma entre muitas (país, cidade, CNAE) | **Campo com busca** (combobox, autocompletar) | Select com 200 itens |
+| Várias entre poucas | **Checkboxes** | Select múltiplo (ninguém sabe usar) |
+| Filtros rápidos numa lista | **Chips** que ligam e desligam | Um formulário de filtros com botão "Aplicar" para um filtro só |
+| Ver o mesmo conteúdo de outro jeito (lista ou mapa, dia ou semana) | **Controle segmentado** de 2 a 5 opções, com efeito na hora | Abas para coisas que não são páginas |
+| Ligar e desligar com efeito na hora (configuração) | **Chave** (switch) | Chave num formulário com "Salvar": aí é checkbox |
+| Aceitar ou marcar algo que vale quando enviar | **Checkbox** | Chave |
+| Sim ou não com consequência | **Dois rádios** ("Sim", "Não") | Um checkbox, que não diz se a pessoa respondeu "não" ou só pulou |
+| Valor aproximado num intervalo (volume, faixa de preço) | **Slider**, com o valor sempre à vista e, se a precisão importar, um campo de número junto | Slider para valor exato, como idade ou quantidade |
+| Quantidade pequena (1 a 10) | **Stepper** (− 2 +) | Slider ou select |
+| Data que a pessoa sabe (nascimento) | **Três campos** (dia, mês, ano) ou um campo com máscara | Calendário: navegar até 1985 é tortura |
+| Data para agendar, perto de hoje | **Calendário** com os dias livres marcados | Três campos |
+| CPF, CEP, cartão, códigos | **Campo de texto** com `inputmode="numeric"` | `type="number"`, que apaga o que não é número e muda com a roda do mouse |
+| Ação que faz algo | **Botão** (`<button>`) | Link com cara de botão |
+| Ir para outra página | **Link** (`<a>`) | Botão que navega, `div` com clique |
+
+E três regras que valem para todo campo:
+- **Rótulo sempre visível**, em cima do campo. Placeholder é só exemplo ("dd/mm/aaaa").
+- **A largura do campo acompanha a resposta:** CEP curto, endereço comprido. O tamanho também
+  orienta.
+- **Pergunte de um jeito que precise de menos opções.** O GOV.UK sugere isso antes de qualquer
+  select.
+
+**A regra que fica:** o lint barra `type="number"` e `div` com clique; o axe acusa campo sem
+rótulo; a auditoria procura select de poucas opções, chave em formulário com "Salvar" e calendário
+em data de nascimento.
+
+---
+
+## 8. Espaço e alinhamento
+
+Espaço é o que agrupa, separa e dá ritmo. Sem regra, cada tela ganha um `p-[13px]` diferente.
+
+- **Uma escala só,** em múltiplos de 4: 4, 8, 12, 16, 24, 32, 48 e 64 px.
+- **Perto o que é junto, longe o que é separado.** O espaço entre grupos é pelo menos o dobro do
+  espaço dentro do grupo. Por exemplo: rótulo e campo, 4 a 8 px; um campo e outro, 16 px; uma seção
+  e outra, 32 px ou mais.
+- **O mesmo padding em cada nível:**
+
+| Nível | Padding |
+|---|---|
+| Página | 16 px no celular; 24 a 32 px no computador |
+| Painel, cartão, modal | 16 a 24 px |
+| Item de lista | 12 px na vertical, 16 px na horizontal |
+| Botão e campo | 8 a 12 px na vertical, 12 a 16 px na horizontal |
+
+- **Quem decide a distância é o pai.** Componente não tem margem externa: o pai usa `gap` no flex ou
+  no grid. Margem no componente quebra quando ele muda de lugar, e esse é o argumento do texto
+  "Margin considered harmful", de Max Stoiber. O lint barra margem em `components/ui/`.
+- **Largura de leitura:** texto corrido com no máximo uns 70 caracteres por linha (`max-width:
+  65ch`). Formulário numa coluna só.
+- **Alinhamento:** uma borda esquerda por coluna; números alinhados à direita nas tabelas, com
+  algarismos tabulares; rótulo em cima do campo.
+- **Densidade:** escolha uma (confortável ou compacta) e mantenha. Ferramenta interna pode ser
+  densa, mas o alvo de toque continua com 24 px no mínimo.
+- **Duas armadilhas que o exemplo de credenciamento achou:**
+  - filho de grid ou flex com conteúdo largo precisa de `min-width: 0` (ou coluna em
+    `minmax(0, 1fr)`); senão a coluna cresce e a página rola para o lado;
+  - o navegador põe margem própria em checkbox, rádio, `legend` e listas; zere essas margens, ou
+    elas viram espaços fora da escala.
+
+**A regra que fica:** o lint barra valor arbitrário e margem em componente; o `inventario.mjs` conta
+quantos valores de espaço a interface usa de fato e quantos estão fora da escala, e no CI não deixa
+o número subir.
+
+---
+
+## 9. Listas e rolagem
+
+**A página é que rola.** Rolagem dentro de uma área só quando o contexto precisa ficar à vista:
+painel lateral, conversa, tabela com cabeçalho fixo, corpo de modal. No celular, nunca uma
+rolagem dentro de outra.
+
+**Uma área com rolagem própria precisa de:**
+- **altura definida:** `max-height`, ou `flex: 1` com `min-height: 0`; sem o `min-height: 0`, a
+  lista cresce em vez de rolar;
+- **`overflow-y: auto`**, nunca `scroll` (que mostra a barra vazia; o lint barra);
+- **`overscroll-behavior: contain`**, para a rolagem não vazar para a página;
+- **`scrollbar-gutter: stable`**, para o conteúdo não pular quando a barra aparece;
+- **acesso pelo teclado:** se não houver nada focável dentro, `tabindex="0"` com um `aria-label`
+  (o axe acusa);
+- **um sinal de que tem mais:** o último item cortado no meio ou uma sombra na borda;
+- **espaço no fim** (`padding-bottom`), para o último item não ficar embaixo de uma barra fixa;
+- **`position: relative`**, para elementos absolutos de dentro não escaparem da rolagem e
+  esticarem a página. O exemplo de credenciamento achou essa.
+
+**Lista longa:**
+
+| Situação | Use |
+|---|---|
+| Até uns 50 itens | Lista simples |
+| Mais que isso | Virtualizar: TanStack Virtual na web; FlashList v2 ou Legend List no React Native |
+| A pessoa procura um item específico ou precisa voltar a ele | Paginação, com busca e filtro acima da lista |
+| A pessoa só navega (feed, catálogo) | "Carregar mais" ou rolagem infinita; nunca rolagem infinita com rodapé |
+| Mais de uns 15 itens | Busca ou filtro acima da lista |
+
+Ao voltar para a lista, a pessoa volta para o mesmo lugar.
+
+**Item de lista:**
+- altura e padding iguais em todos os itens;
+- a linha inteira clicável, que é o alvo grande;
+- estados de passar o mouse, de selecionado e de foco;
+- divisor ou espaço, não os dois;
+- ação secundária no fim da linha ou num menu "…".
+
+Cabeçalho fixo (`position: sticky`) em tabela e lista longa. Estados da lista: carregando (3 a 5
+linhas de esqueleto), vazia, erro e "você viu tudo".
+
+**Rolagem para o lado** (chips, carrossel, tabela no celular): mostre um pedaço do próximo item e
+use `scroll-snap`. Não esconda a barra sem deixar outra pista. Tabela larga no celular: rolagem com
+a primeira coluna fixa, ou cada linha vira um cartão.
+
+**No React Native:**
+- `FlatList` ou FlashList; nunca `ScrollView` com `.map` numa lista longa;
+- o padding vai em `contentContainerStyle` (no `style`, ele corta o conteúdo);
+- `keyboardShouldPersistTaps="handled"`;
+- puxar para atualizar onde os dados mudam;
+- área segura embaixo.
+
+**A regra que fica:** o axe acusa área com rolagem sem acesso pelo teclado; o `inventario.mjs` lista
+as áreas com rolagem própria e as listas com mais de 50 itens no DOM; o lint barra
+`overflow-y-scroll`.
+
+---
+
+## 10. Ícones: vida com função
+
+Ícone dá vida e faz a pessoa reconhecer mais rápido, desde que tenha função. A Nielsen Norman Group
+é clara: quase nenhum ícone é universal, então o texto fica visível junto, não só no hover.
+
+**Onde ajudam:**
+- na navegação, com o texto ao lado;
+- nas ações frequentes, com texto; só ícone, apenas nos universais (fechar, buscar, menu, voltar),
+  e mesmo assim com nome acessível e dica;
+- no status, junto da palavra e da cor (três sinais: um sozinho falha para alguém);
+- no tipo de arquivo ou categoria;
+- no estado vazio, como ilustração simples.
+
+**Onde atrapalham:** um ícone num quadrado colorido em cima de todo card ou título, um ícone que
+repete o texto ao lado sem acrescentar nada e um ícone que ninguém entende sem o rótulo.
+
+**Um conjunto só:** mesma biblioteca, mesmo traço, mesmo estilo (contorno ou preenchido). O lint
+barra a segunda biblioteca e o emoji no lugar de ícone.
+
+| Onde | Opções |
+|---|---|
+| Web | Lucide (a do shadcn/ui); Phosphor, com seis pesos, inclusive duotone, para mais personalidade; Tabler; Material Symbols, fonte variável com preenchimento e peso ajustáveis |
+| iOS | SF Symbols, pelo `expo-symbols` |
+| Android | Material Symbols |
+
+**Tamanho, traço e cor:**
+- 16 px junto de texto de 14 a 16 px;
+- 20 px na navegação;
+- 24 px na barra de abas do celular;
+- traço proporcional ao peso da fonte;
+- cor herdada do texto (`currentColor`); cor própria só quando o ícone carrega status;
+- alinhamento ótico: o centro do ícone na altura do meio das letras minúsculas.
+
+**Estado:** contorno quando inativo, preenchido quando selecionado (a aba ativa). É a convenção do
+iOS e do Material, e dá vida com função.
+
+**Ícone animado, com motivo:**
+- o menu vira X;
+- a seta gira ao abrir;
+- o check se desenha ao concluir;
+- o sino balança uma vez quando chega notificação.
+
+Curto (200 a 400 ms), uma vez só, nunca em repetição infinita, e respeitando a redução de
+movimento. Na web: CSS (`stroke-dashoffset` para desenhar o traço) ou Motion; Lottie ou Rive para
+ilustrações maiores. No iOS, o `expo-symbols` tem os efeitos dos SF Symbols (`bounce`, `pulse`,
+`scale`).
+
+**Acessibilidade:** ícone decorativo leva `aria-hidden`; botão só com ícone leva `aria-label`; ícone
+de status vem com texto.
+
+**A regra que fica:**
+- o lint de uma biblioteca só;
+- o lint de emoji;
+- o axe (botão sem nome);
+- o `inventario.mjs`, que conta os tamanhos de ícone em uso (o ideal é 2 ou 3).
+
+No exemplo de credenciamento, os ícones estão na navegação, nos rótulos das pendências e na
+situação dos documentos. O check se desenha quando a última pendência é resolvida.
+
+---
+
+## 11. Movimento
 
 Movimento bom passa despercebido: a interface só parece rápida e clara. Movimento ruim é o que dá a
 cara de IA. As regras abaixo vêm de Emil Kowalski (autor do Sonner e do Vaul) e das Web Interface
@@ -300,6 +546,11 @@ Guidelines da Vercel.
 
 O motivo para animar é mostrar o que mudou: de onde a coisa veio, para onde foi, o que a ação
 causou. "Fica bonito", num elemento que se vê o dia todo, não é motivo.
+
+**Quer a interface mais viva?** Ponha a vida nas respostas à ação e nos momentos raros: o ícone que
+preenche ao ser selecionado, o check que se desenha ao concluir, o cartão que aparece ao emitir. É
+desses momentos que a pessoa se lembra (regra do pico e do fim), e eles não cansam quem usa o dia
+todo.
 
 **Duração e curva**
 
@@ -350,7 +601,7 @@ seguem a configuração do sistema por padrão (`ReduceMotion.System`); não tro
 
 ---
 
-## 7. Fluidez
+## 12. Fluidez
 
 Fluidez é a interface responder antes de a pessoa duvidar. As metas abaixo são as do Google
 (Core Web Vitals, no percentil 75) e da Vercel:
@@ -382,7 +633,7 @@ na main, e acusa a piora no PR.
 
 ---
 
-## 8. Responsividade
+## 13. Responsividade
 
 - **Celular primeiro.** Comece pela tela de 320 a 390 px e só depois abra espaço.
 - **Quebre pelo conteúdo, não pelo aparelho.** Componente que vive em lugares de larguras
@@ -412,7 +663,7 @@ tiram screenshot num telefone pequeno, num tablet e com a fonte no máximo.
 
 ---
 
-## 9. Estados
+## 14. Estados
 
 Toda tela tem mais estados do que o caminho feliz, e é neles que a interface feita às pressas se
 entrega.
@@ -439,7 +690,7 @@ entrega.
 
 ---
 
-## 10. Acessibilidade
+## 15. Acessibilidade
 
 Acessibilidade é qualidade, não um extra, e no Brasil é lei: a Lei Brasileira de Inclusão
 (Lei 13.146/2015, art. 63) obriga a acessibilidade nos sites de empresas com sede ou representação
@@ -470,7 +721,7 @@ o teclado e cinco com o VoiceOver ou o TalkBack.
 
 ---
 
-## 11. Texto da interface
+## 16. Texto da interface
 
 Texto também é design, e copy genérica dá cara de modelo pronto tanto quanto um gradiente.
 
@@ -492,7 +743,7 @@ corrigir duas vezes.
 
 ---
 
-## 12. O ciclo visual: o agente olha o que fez
+## 17. O ciclo visual: o agente olha o que fez
 
 Lint e testes garantem o piso. O resto se vê na tela. O ciclo é este:
 
@@ -515,8 +766,12 @@ Lint e testes garantem o piso. O resto se vê na tela. O ciclo é este:
 | Critério | Pergunta |
 |---|---|
 | Hierarquia | Em 5 segundos, sei o que é a tela e qual a ação principal? |
+| Uso | A tarefa principal sai sem pensar? O foco segue o fluxo? Há atalho no que se repete? |
+| Controles | Cada escolha usa o controle certo (seção 7)? |
 | Fidelidade | Só tokens; tipografia e cores do DESIGN.md; o lugar ousado existe e é um só? |
-| Ritmo | O espaço agrupa o que é relacionado? Os alinhamentos são deliberados? |
+| Ritmo | Menos espaço dentro do grupo que entre grupos? Os alinhamentos são deliberados? |
+| Listas | Lista longa tem busca, paginação ou rolagem com motivo? Dá para rolar com o teclado? |
+| Ícones | Cada ícone ajuda a reconhecer, tem texto junto e é do mesmo conjunto? |
 | Estados | Todos os da spec existem e parecem do mesmo produto? |
 | Sinais de IA | Algum item da seção 1 apareceu sem motivo? |
 | Movimento | Só o que a spec pede; respeita a redução de movimento? |
@@ -534,7 +789,61 @@ ela mudou entre versões.
 
 ---
 
-## 13. O stack em novembro de 2026
+## 18. Projeto existente: o tapa de design
+
+Num projeto que já existe, o tapa de design segue a mesma lógica do resto do repo: primeiro medir,
+depois mudar aos poucos, com prova. E com uma restrição: **o tapa de design não muda
+comportamento.** Os testes de aceitação ficam intocados (a guarda da Fase 1 cuida disso). Só as
+referências de screenshot mudam, e cada mudança diz o porquê.
+
+**1. A linha de base (só lê).**
+- **Inventário:** `node scripts/inventario.mjs <url> <telas-chave> --salvar docs/design/inventario-antes.json`.
+  Ele mede, nos estilos que o navegador calculou de fato, quantas cores, tamanhos de fonte, pesos,
+  espaços, raios, sombras, durações e tamanhos de ícone a interface usa. Também lista os espaços
+  fora da escala de 4 px, as áreas com rolagem própria (e se o teclado alcança cada uma) e as
+  listas com mais de 50 itens no DOM.
+- **A grade de telas de antes** (`telas.mjs`).
+- **O `interface.spec.ts` rodando:** as falhas dele viram parte da lista de problemas.
+- **A [auditoria de interface](#auditoria-de-interface-só-lê)**, com a rubrica da seção 17.
+
+**2. O DESIGN.md a partir do que existe.** O agente propõe a consolidação a partir do inventário:
+as cores, fontes e espaços mais usados viram tokens, e os outros são mapeados para o token mais
+próximo (por exemplo, 23 cinzas viram 5). A ideia não é reinventar a marca, é arrumar. Você
+aprova.
+
+**3. Uma passada por PR**, na ordem que dá mais ganho com menos risco:
+
+| Passada | O que muda |
+|---|---|
+| 1. Tokens | Cores, fontes, espaços, raios e sombras viram tokens; o tema perde a paleta padrão |
+| 2. Espaço e alinhamento | Padding por nível, `gap` no pai, largura de leitura (seção 8) |
+| 3. Controles | Select de poucas opções vira rádio, chave em formulário vira checkbox (seção 7) |
+| 4. Estados | Vazio, erro, carregando e texto longo nas telas mais usadas (seção 14) |
+| 5. Listas e rolagem | Busca, paginação, virtualização, rolagem acessível (seção 9) |
+| 6. Ícones | Um conjunto só, com texto, no lugar dos emojis (seção 10) |
+| 7. Uso | Foco que segue o fluxo, atalhos, o teste de tarefa (seção 3) |
+| 8. Movimento e texto | Tirar o que sobra, pôr o retorno que falta; verbos nos botões (seções 11 e 16) |
+
+Cada PR traz o inventário e a grade de antes e de depois, e o risco amarelo (Fase 8).
+
+**4. Travar o ganho.** As regras de lint que entraram como aviso viram erro quando a contagem chega
+a zero, e o `inventario.mjs --comparar docs/design/inventario.json` no CI reprova o PR que fizer
+algum número subir.
+
+**No próprio exemplo de credenciamento**, que já tinha sido feito seguindo este arquivo, o
+inventário achou o que o olho não viu:
+
+| Medida | Antes | Depois do tapa |
+|---|---|---|
+| Tamanhos de fonte | 9 | 5 |
+| Pesos de fonte | 4 | 2 |
+| Valores de espaço | 16 | 7 |
+| Espaços fora da escala de 4 px | 8 | 0 |
+| Tamanhos de ícone | 0 (sem ícones) | 2 |
+
+---
+
+## 19. O stack em novembro de 2026
 
 As versões mudam rápido. Antes de usar uma API, o agente confere a **versão instalada** no projeto
 e a documentação dessa versão (fundamento 11). O Next.js, por exemplo, já traz a documentação dentro
@@ -550,6 +859,7 @@ do pacote, em `node_modules/next/dist/docs`.
 | Componentes | shadcn/ui sobre Base UI (padrão) ou Radix; React Aria para widgets complexos | O código fica no seu repositório |
 | Animação | CSS primeiro; Motion (`motion/react`) quando precisar | |
 | Plataforma | View Transitions na mesma página, `@starting-style`, Popover API, posicionamento por âncora, `text-wrap: balance` e cores em OKLCH | Confira o suporte das animações ligadas à rolagem e das View Transitions entre páginas |
+| Ícones | Lucide (`lucide-react`, a do shadcn/ui), Phosphor, Tabler ou Material Symbols: um só | |
 | Testes | Playwright com `@axe-core/playwright`; Storybook 10 com os addons de Vitest e de acessibilidade; Lighthouse CI | Regressão visual pelo Playwright, ou por Chromatic ou Argos |
 | Tokens | DESIGN.md (alpha) e o formato do W3C (DTCG 2025.10, o primeiro estável) | O `design.md export --format dtcg` converte |
 
@@ -565,11 +875,12 @@ do pacote, em `node_modules/next/dist/docs`.
 | Estilo | `StyleSheet` com o tema tipado; Unistyles 3; NativeWind (a v5 ainda em prévia); Tamagui para web e celular juntos | |
 | Plataforma | Liquid Glass do iOS (revisto no iOS 27) e Material 3 Expressive no Android | Use o componente nativo em vez de imitar |
 | Vidro | `expo-glass-effect` | Não anime a opacidade do próprio `GlassView` (o efeito some); anime um contêiner em volta |
+| Ícones | SF Symbols pelo `expo-symbols` no iOS (com os efeitos `bounce`, `pulse` e `scale`); Material Symbols no Android | |
 | Testes | Jest com React Native Testing Library, Maestro e Reassure | |
 
 ---
 
-## 14. Prompts
+## 20. Prompts
 
 ### Implantar o sistema de interface
 
@@ -592,8 +903,12 @@ playbook: nenhuma barreira enfraquecida, regra nova com muitas violações entra
 5. Testes de tela: interface.spec.ts com as telas-chave do feature map; no celular, fluxos do
    Maestro com screenshot em telefone pequeno, tablet e fonte no máximo. Mostre um teste
    reprovando de propósito antes de aprovar.
-6. Evidência: telas.mjs gerando a grade e a seção "Telas" no template de PR.
-7. Uma linha no AGENTS.md/CLAUDE.md: "Toda mudança de interface segue o DESIGN.md e usa só os
+6. Teste de tarefa: para as 3 telas mais usadas, a tarefa principal só com teclado, com orçamento
+   de passos (seção 3). Se o teste mostrar foco perdido, proponha a correção, mas não aplique.
+7. Inventário: inventario.mjs nas telas-chave, salvo em docs/design/inventario.json, e o
+   --comparar no CI.
+8. Evidência: telas.mjs gerando a grade e a seção "Telas" no template de PR.
+9. Uma linha no AGENTS.md/CLAUDE.md: "Toda mudança de interface segue o DESIGN.md e usa só os
    tokens do tema; entregue a grade de telas."
 
 Não mude a aparência de nenhuma tela nesta tarefa, exceto o que o reset obrigar, e isso só
@@ -609,17 +924,27 @@ e tirar screenshots para uma pasta fora do git.
 
 1. Rode o app e tire screenshots das telas principais (feature map, se existir) em 390 e 1440 px,
    nos temas claro e escuro.
-2. Avalie cada tela com a rubrica da seção 12 do ui-ux.md e a lista de sinais da seção 1.
-3. No código, conte: cores soltas (hex, rgb), valores arbitrários, classes da paleta padrão,
-   fontes diferentes, raios e sombras diferentes, transition-all, animação de propriedade de
-   layout, div com onClick, imagem sem alt, botão só com ícone sem nome.
-4. Confira os estados das 3 telas mais usadas: carregando, vazio, erro, texto longo.
-5. Confira 320 px (rolagem lateral) e os alvos de toque menores que 24 px.
+2. Rode o inventário (modelos/interface/inventario.mjs) nessas telas e guarde o relatório.
+3. Avalie cada tela com a rubrica da seção 17 do ui-ux.md e a lista de sinais da seção 1.
+4. No código, conte: cores soltas (hex, rgb), valores arbitrários, classes da paleta padrão,
+   transition-all, animação de propriedade de layout, div com onClick, imagem sem alt, botão só
+   com ícone sem nome, emoji usado como ícone, bibliotecas de ícone diferentes.
+5. Controles (seção 7): select com até 5 opções, chave em formulário com "Salvar", calendário em
+   data de nascimento, type="number" em CPF, CEP ou cartão, placeholder no lugar de rótulo.
+6. Listas e rolagem (seção 9): listas longas sem busca, paginação ou virtualização; áreas com
+   rolagem sem acesso pelo teclado; rolagem dentro de rolagem no celular.
+7. Uso (seção 3): faça a tarefa principal das 3 telas mais usadas só com o teclado e conte os
+   passos. Anote onde o foco se perde.
+8. Confira os estados das 3 telas mais usadas (carregando, vazio, erro, texto longo), 320 px
+   (rolagem lateral) e os alvos de toque menores que 24 px.
 
-Entregue AUDITORIA-UI.md (não vai para o git), com uma tabela: achado, tela, evidência
-(screenshot ou arquivo:linha), impacto para quem usa, correção proposta. No fim, os 5 achados de
-maior impacto, nesta ordem de desempate: acessibilidade que bloqueia alguém → estado que falta
-num fluxo principal → quebra no celular → inconsistência visual → cara de IA.
+Entregue AUDITORIA-UI.md (não vai para o git), com:
+- os números do inventário;
+- uma tabela: achado, tela, evidência (screenshot ou arquivo:linha), impacto para quem usa,
+  correção proposta e passada do tapa de design (seção 18);
+- no fim, os 5 achados de maior impacto, nesta ordem de desempate: acessibilidade que bloqueia
+  alguém → tarefa principal difícil → estado que falta num fluxo principal → quebra no celular →
+  inconsistência visual → cara de IA.
 ```
 
 ### Polir uma tela
@@ -628,7 +953,7 @@ num fluxo principal → quebra no celular → inconsistência visual → cara de
 Polimento da tela <rota ou componente>. Leia o DESIGN.md e a spec da tela.
 
 1. Gere a grade (telas.mjs) desta tela: 390, 768 e 1440 px, claro e escuro, com todos os estados.
-2. Avalie com a rubrica da seção 12 do ui-ux.md e liste os 5 problemas de maior impacto, em ordem.
+2. Avalie com a rubrica da seção 17 do ui-ux.md e liste os 5 problemas de maior impacto, em ordem.
 3. Corrija um por vez, só com tokens e componentes existentes. Precisou de token novo? Pare e
    proponha a mudança no DESIGN.md.
 4. A cada correção, gere a grade de novo e mostre antes e depois.
@@ -639,9 +964,33 @@ Não mexa em outra tela. Se uma correção mudar um componente compartilhado, pa
 onde mais ele aparece.
 ```
 
+### Tapa de design (projeto existente)
+
+```text
+Vamos dar um tapa de design neste projeto, seguindo a seção 18 do ui-ux.md. Uma passada por vez,
+cada uma num PR, parando para o meu OK entre elas.
+
+Regra principal: o tapa não muda comportamento. Não altere testes de aceitação nem regras de
+negócio. Se uma melhoria de design pedir mudança de comportamento (ex.: trocar um fluxo), pare e
+proponha como spec separada.
+
+1. Linha de base: rode o inventário nas telas-chave e salve em docs/design/inventario-antes.json;
+   gere a grade de telas; rode o interface.spec.ts; traga o AUDITORIA-UI.md, se já existir.
+2. Proponha o DESIGN.md a partir do que existe: a paleta, as fontes e os espaços mais usados
+   viram tokens; mostre o mapeamento dos outros valores para o token mais próximo. Espere meu OK.
+3. Para a passada <número e nome, da tabela da seção 18>:
+   - liste o que vai mudar e em que arquivos;
+   - aplique só com tokens e componentes existentes;
+   - rode lint, testes e inventário; mostre o antes e o depois (números e grade);
+   - atualize as referências de screenshot só das telas que mudaram, dizendo o porquê.
+4. No fim de cada passada, diga qual regra de lint pode passar de aviso para erro.
+
+Não comece a passada seguinte sem o meu OK.
+```
+
 ---
 
-## 15. As regras que ficam
+## 21. As regras que ficam
 
 | Regra | Ferramenta | Fase do playbook |
 |---|---|---|
@@ -659,10 +1008,16 @@ onde mais ele aparece.
 | Grade de telas no PR | `telas.mjs` e a seção "Telas" do template de PR | 6 |
 | Mudança no DESIGN.md ou no tema | Amarelo no classificador: muda todas as telas | 8 |
 | Texto sem as expressões proibidas | Script no CI | 2 |
+| Espaço só da escala; componente sem margem externa | `inventario.mjs`; `no-restricted-classes` em `components/ui/` | 2 |
+| Rolagem acessível pelo teclado; nada de `overflow-y-scroll` | axe; `inventario.mjs`; `no-restricted-classes` | 2 e 5 |
+| Uma biblioteca de ícones; nada de emoji como ícone | `no-restricted-imports`; `no-restricted-syntax` | 2 |
+| CPF, CEP e códigos como texto com `inputmode="numeric"` | `no-restricted-syntax` | 2 |
+| A tarefa principal só com teclado, dentro do orçamento de passos | Teste de tarefa no Playwright | 5 |
+| O inventário não piora | `inventario.mjs --comparar` no CI | 2 e 8 |
 
 ---
 
-## 16. Por perfil
+## 22. Por perfil
 
 | Perfil | O que vale |
 |---|---|
@@ -673,6 +1028,7 @@ onde mais ele aparece.
 | Landing page, marketing | Direção forte, um momento de movimento orquestrado, LCP e CLS |
 | Painel interno, admin | Densidade, tabelas, `tabular-nums`, teclado; quase nenhuma animação |
 | Biblioteca de componentes | Storybook com uma história por estado, regressão visual, acessibilidade e tokens como API |
+| Projeto que já existe, com tela | O tapa de design (seção 18) antes de qualquer tela nova; o inventário no CI depois |
 
 ---
 
@@ -697,3 +1053,8 @@ onde mais ele aparece.
 - Callstack: [Reassure](https://github.com/callstack/reassure); Benji Taylor: [Agentation](https://github.com/benjitaylor/agentation)
 - Anthropic: [Claude Design](https://www.anthropic.com/news/claude-design-anthropic-labs) (abr/2026)
 - [WCAG 2.2](https://www.w3.org/TR/WCAG22/) e a [Lei Brasileira de Inclusão](https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2015/lei/l13146.htm) (art. 63)
+- GOV.UK Design System: [select](https://design-system.service.gov.uk/components/select), [date input](https://design-system.service.gov.uk/components/date-input) e [por que trocaram o `type="number"`](https://technology.blog.gov.uk/2020/02/24/why-the-gov-uk-design-system-team-changed-the-input-type-for-numbers/) (2020)
+- Nielsen Norman Group: [chaves liga-desliga](https://www.nngroup.com/articles/toggle-switch-guidelines/), [usabilidade de ícones](https://www.nngroup.com/articles/icon-usability/) e [rolagem infinita](https://www.nngroup.com/articles/infinite-scrolling-tips/)
+- Jon Yablonski: [Laws of UX](https://lawsofux.com/) (Fitts, Hick, Jakob, Postel, pico e fim)
+- Max Stoiber: [Margin considered harmful](https://mxstbr.com/thoughts/margin) e [Gap is the new margin](https://frontendmasters.com/blog/gap-is-the-new-margin/) (Frontend Masters)
+- Expo: [Symbols](https://docs.expo.dev/versions/latest/sdk/symbols/) (SF Symbols e animações no iOS)

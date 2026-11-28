@@ -21,9 +21,11 @@ description: Implanta no projeto atual um sistema para confiar em agentes de có
 > - **Fundamentos do app:** `fundamentos.md` reúne os erros que o agente mais comete em apps com
 >   usuários, banco e pagamento (concorrência, idempotência, autorização…), com prompts de correção
 >   e uma auditoria que só lê. A Fase 0 roda a auditoria quando o perfil pede.
-> - **Interface:** `ui-ux.md` cuida da tela que funciona mas tem "cara de IA": direção visual,
->   tokens, lint, testes de tela, movimento e a grade de screenshots que você revisa no lugar do
->   JSX. Os modelos testados ficam em `modelos/interface/`.
+> - **Interface:** `ui-ux.md` cuida da tela que funciona mas tem "cara de IA" ou é difícil de usar:
+>   direção visual, tokens, controles, espaço, listas, ícones, movimento, a tarefa principal testada
+>   no teclado e a grade de screenshots que você revisa no lugar do JSX. Em projeto existente, o
+>   tapa de design mede antes e depois com o inventário. Os modelos testados ficam em
+>   `modelos/interface/`.
 >
 > **Aonde isto leva.** Você não para de revisar: você muda **o que** revisa.
 >
@@ -268,10 +270,12 @@ Os níveis são os da escada de autonomia (`guia-de-construcao.md`, seção 7): 
     `fundamentos.md`), rode o prompt de auditoria de lá. Ele só lê e entrega o `AUDITORIA.md`, que
     não vai para o git. Traga para este relatório os 5 achados de maior risco. Segredos aparecem só
     com o nome e o arquivo:linha, nunca com o valor.
-15. **Interface:** se o app tem tela, conte cores soltas (hex, rgb), valores arbitrários, classes
-    da paleta padrão do framework de estilo, fontes, raios e sombras diferentes, e veja se existe
-    `DESIGN.md`. Em produto com usuários, rode a auditoria de interface de `ui-ux.md` (só lê;
-    o `AUDITORIA-UI.md` não vai para o git) e traga os 5 achados de maior impacto.
+15. **Interface:** se o app tem tela, rode o `modelos/interface/inventario.mjs` nas telas
+    principais (quantas cores, fontes, espaços, raios e sombras a interface usa de fato, espaços
+    fora da escala, rolagens sem teclado, listas longas), conte no código as classes da paleta
+    padrão e veja se existe `DESIGN.md`. Em produto com usuários, rode a auditoria de interface de
+    `ui-ux.md` (só lê; o `AUDITORIA-UI.md` não vai para o git) e traga os 5 achados de maior
+    impacto. Se houver muito a arrumar, proponha o tapa de design (seção 18 de `ui-ux.md`).
 
 **Entregue** um relatório curto com:
 1. Tabela "comando → funciona? → tempo".
@@ -511,10 +515,11 @@ certa**, não só proibir, porque o hook vai entregá-la ao agente no momento ex
   fronteira nova nesta checagem.
 - Regras duras candidatas vindas dos fundamentos: `catch` vazio, `fetch` direto fora do cliente
   com timeout, cliente com `service_role` importado em código de front.
-- **Interface:** o tema sem a paleta padrão e as regras de tokens de `ui-ux.md` (seção 4): classe
+- **Interface:** o tema sem a paleta padrão e as regras de tokens de `ui-ux.md` (seção 5): classe
   fora do tema, valor arbitrário, cor em hex, `transition-all`, `h-screen`, gradiente, elemento
-  com clique sem semântica. No React Native, o tipo `Espaco` faz o compilador recusar espaço fora
-  da escala. Modelos em `modelos/interface/`.
+  com clique sem semântica, segunda biblioteca de ícones, emoji como ícone, `type="number"` em
+  código, margem em componente de `components/ui/`. No React Native, o tipo `Espaco` faz o
+  compilador recusar espaço fora da escala. Modelos em `modelos/interface/`.
 
 ### 2.3 Princípios de ouro
 
@@ -680,7 +685,9 @@ Crie `docs/specs/_modelo.md`:
 - Muda o banco? Dá para voltar atrás?
 
 ## Interface (se tiver tela; ver ui-ux.md)
+- Tarefa principal de cada tela e o orçamento de passos (ex.: emitir em até 8 teclas)
 - Telas e estados: carregando, vazio, erro, texto longo, sem conexão...
+- Controles: que escolhas a pessoa faz e com que controle (rádio, select, chave...)
 - Larguras e temas em que precisa funcionar
 - Movimento: o que anima e o que não anima
 - Texto: o verbo de cada ação e as mensagens de erro e de vazio
@@ -813,7 +820,9 @@ banco_depois:
    (`modelos/interface/interface.spec.ts`). Uma história do Storybook por estado. Regressão visual
    (`toHaveScreenshot`) só nas telas-chave: atualizar a referência é mudar teste. Nos testes de
    componente, busque pelo papel e pelo nome (`getByRole('button', { name: ... })`), para o
-   teste quebrar quando o botão perder o nome acessível.
+   teste quebrar quando o botão perder o nome acessível. E um **teste de tarefa** por tela-chave:
+   a tarefa principal só com o teclado, dentro do orçamento de passos da spec (seção 3 de
+   `ui-ux.md`).
 
 **Prova:** (a) a edição de um teste de aceitação existente é bloqueada; (b) um relatório de
 mutação de um arquivo; (c) um cenário holdout rodando no CI ou localmente pelo usuário.
@@ -951,7 +960,7 @@ appId: com.seuapp
 - **Evidências:** `takeScreenshot` nos pontos-chave e, quando precisar, `startRecording` e
   `stopRecording` para vídeo. Anexe ao PR.
 - **Telas:** em mudança de interface, screenshots num telefone pequeno, num tablet e com a fonte
-  do sistema no tamanho máximo, nos temas claro e escuro (ver `ui-ux.md`, seção 8).
+  do sistema no tamanho máximo, nos temas claro e escuro (ver `ui-ux.md`, seção 13).
 - **Testes de aceitação** viram fluxos em `.maestro/aceitacao/`: acrescente esse caminho à guarda
   da Fase 1. Componentes e lógica ficam em testes rápidos, sem aparelho (ex.: Jest com React Native
   Testing Library).
@@ -1010,7 +1019,7 @@ Escale se não conseguir verificar algo importante.
 Quando possível, use um modelo diferente do que implementou: vieses diferentes pegam erros diferentes.
 
 **Em mudança de interface**, o avaliador recebe só a grade de telas, o `DESIGN.md` e a spec, sem o
-código, e julga pela rubrica da seção 12 de `ui-ux.md`. Sem ver o código, ele julga o que a pessoa
+código, e julga pela rubrica da seção 17 de `ui-ux.md`. Sem ver o código, ele julga o que a pessoa
 vai ver.
 
 ### 7.2 Calibração

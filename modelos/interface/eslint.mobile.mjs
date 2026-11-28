@@ -26,6 +26,10 @@ export default defineConfig([
           selector: "Property[key.name=/^(margin|padding|gap|rowGap|columnGap)/] > Literal[value>0]",
           message: "Espaço solto. Use espaco.xs a espaco.xl de src/tema.ts.",
         },
+        {
+          selector: "JSXText[value=/\\p{Extended_Pictographic}/u]",
+          message: "Emoji como ícone: use o ícone da plataforma (SF Symbols no iOS, Material Symbols no Android), com texto junto.",
+        },
       ],
       "no-restricted-imports": ["error", {
         paths: [{

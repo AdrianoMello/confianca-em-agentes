@@ -265,6 +265,11 @@ ler "elegante" de um jeito.
   estado por história e regressão visual só nas telas-chave.
 - **Evidência:** a grade de telas (largura × tema × estado) no PR. Você revisa a grade, não o JSX;
   o avaliador também, sem ver o código.
+- **Uso:** o controle certo para cada escolha, espaço que agrupa, listas com busca ou paginação,
+  ícones com texto e um teste da tarefa principal só com o teclado, com orçamento de passos.
+- **Projeto existente:** o tapa de design. O `inventario.mjs` mede quantas cores, fontes e espaços
+  a interface usa de fato. Depois vem uma passada por PR, sem mudar comportamento, com os números
+  de antes e de depois. No CI, o inventário não pode piorar.
 
 ---
 

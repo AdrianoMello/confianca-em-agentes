@@ -7,9 +7,9 @@
 <meta name="description" content="Protótipo de design de uma ferramenta de credenciamento em que o agente preenche o cadastro e o atendente confere as exceções.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet">
 <style>
-/* Tokens: os mesmos valores do DESIGN.md desta pasta. Cor só aqui. */
+/* Tokens: os mesmos valores do DESIGN.md desta pasta. Cor, tamanho e espaço só aqui. */
 :root {
   color-scheme: light dark;
   --superficie: #f3f4f6;
@@ -27,14 +27,25 @@
   --atencao-fundo: #fff4e0;
   --bloqueio: #b42318;
   --bloqueio-fundo: #fdecea;
+  /* A credencial é um objeto: fica clara nos dois temas. */
   --plena: #0e5f59;
   --convenio: #2b4c7e;
   --atividades: #7a4f00;
   --sobre-credencial: #fff;
+  --cartao-fundo: #fff;
+  --cartao-texto: #161b22;
+  --cartao-suave: #4a5361;
+  --cartao-foto: #e6e8eb;
+  --cartao-traco: #b9bec6;
 
   --fonte: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* Escala de tipos: 5 tamanhos, 2 pesos. */
+  --t-micro: 12px; --t-pequeno: 14px; --t-corpo: 16px; --t-titulo: 18px; --t-destaque: 22px;
+  --peso-normal: 400; --peso-forte: 600;
+  /* Escala de espaço: múltiplos de 4. */
   --e1: 4px; --e2: 8px; --e3: 12px; --e4: 16px; --e5: 24px; --e6: 32px;
   --raio-p: 4px; --raio-m: 6px; --raio-g: 10px;
+  --icone: 16px; --icone-nav: 20px;
   --sombra-alta: 0 12px 32px oklch(0% 0 0 / 0.14), 0 2px 6px oklch(0% 0 0 / 0.08);
   --ease-saida: cubic-bezier(0.23, 1, 0.32, 1);
   --topo: 56px;
@@ -61,21 +72,35 @@
 html { -webkit-text-size-adjust: 100%; }
 body {
   margin: 0;
-  font: 400 16px/1.5 var(--fonte);
+  font: var(--peso-normal) var(--t-corpo)/1.5 var(--fonte);
   font-variant-numeric: tabular-nums;
   background: var(--superficie);
   color: var(--texto);
 }
-h1, h2, h3 { margin: 0; line-height: 1.25; text-wrap: balance; }
+h1, h2, h3 { margin: 0; line-height: 1.25; text-wrap: balance; font-weight: var(--peso-forte); }
 p { margin: 0; text-wrap: pretty; }
+b, strong, th { font-weight: var(--peso-forte); }
 button, input, select { font: inherit; color: inherit; }
+/* Zera os espaços padrão do navegador: quem define espaço é a escala. */
+input[type="checkbox"], input[type="radio"] { margin: 0; }
+legend { padding: 0; }
 :focus-visible { outline: 2px solid var(--texto); outline-offset: 2px; border-radius: var(--raio-p); }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .pular { position: absolute; left: var(--e4); top: -100px; background: var(--acao); color: var(--sobre-acao); padding: var(--e2) var(--e4); border-radius: var(--raio-m); z-index: 50; }
 .pular:focus { top: var(--e2); }
 .suave { color: var(--texto-suave); }
+.pequeno { font-size: var(--t-pequeno); }
 .pag { color: var(--texto-suave); white-space: nowrap; }
-kbd { font: 600 12px/1 var(--fonte); border: 1px solid var(--borda-forte); border-bottom-width: 2px; border-radius: var(--raio-p); padding: 2px 6px; color: var(--texto-suave); }
+kbd { font: var(--peso-forte) var(--t-micro)/1 var(--fonte); border: 1px solid var(--borda-forte); border-bottom-width: 2px; border-radius: var(--raio-p); padding: var(--e1) var(--e2); color: var(--texto-suave); }
+
+/* Ícones: um conjunto de traço (24 px, traço 2), sempre com texto ao lado. */
+.icone { width: var(--icone); height: var(--icone); flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vertical-align: -3px; }
+.icone.nav { width: var(--icone-nav); height: var(--icone-nav); }
+.com-icone { display: inline-flex; align-items: center; gap: var(--e2); }
+@media (prefers-reduced-motion: no-preference) {
+  .desenhar .traco { stroke-dasharray: 24; stroke-dashoffset: 24; animation: desenhar 300ms var(--ease-saida) 120ms forwards; }
+  @keyframes desenhar { to { stroke-dashoffset: 0; } }
+}
 
 /* Topo */
 .topo {
@@ -84,14 +109,15 @@ kbd { font: 600 12px/1 var(--fonte); border: 1px solid var(--borda-forte); borde
   min-height: var(--topo); padding: var(--e2) var(--e5);
   background: var(--superficie-elevada); border-bottom: 1px solid var(--borda);
 }
-.marca { font-weight: 600; font-size: 18px; white-space: nowrap; }
-.selo { display: inline-block; font: 600 12px/1 var(--fonte); padding: 4px 6px; border-radius: var(--raio-p); background: var(--superficie-funda); color: var(--texto-suave); vertical-align: 2px; margin-left: var(--e1); }
-.busca { display: flex; align-items: center; gap: var(--e2); flex: 1; max-width: 420px; }
-.busca input { flex: 1; min-width: 0; height: 36px; padding: 0 var(--e3); border: 1px solid var(--borda-forte); border-radius: var(--raio-m); background: var(--superficie); }
-.topo-caso { display: flex; align-items: center; gap: var(--e2); font-size: 13px; min-width: 0; max-width: 100%; }
-.topo-caso select { min-width: 0; flex: 1; height: 36px; border: 1px solid var(--borda-forte); border-radius: var(--raio-m); background: var(--superficie-elevada); padding: 0 var(--e2); font-size: 14px; }
-.atendente { margin-left: auto; font-size: 13px; color: var(--texto-suave); white-space: nowrap; }
-.aviso-prototipo { max-width: 1600px; margin: var(--e4) auto 0; padding: 0 var(--e5); font-size: 13px; color: var(--texto-suave); }
+.marca { font-weight: var(--peso-forte); font-size: var(--t-titulo); white-space: nowrap; }
+.selo { display: inline-block; font: var(--peso-forte) var(--t-micro)/1 var(--fonte); padding: var(--e1) var(--e2); border-radius: var(--raio-p); background: var(--superficie-funda); color: var(--texto-suave); vertical-align: 2px; margin-left: var(--e1); }
+.busca { display: flex; align-items: center; gap: var(--e2); flex: 1; max-width: 420px; position: relative; }
+.busca .icone { position: absolute; left: var(--e3); color: var(--texto-suave); pointer-events: none; }
+.busca input { flex: 1; min-width: 0; height: 36px; padding: 0 var(--e3) 0 36px; border: 1px solid var(--borda-forte); border-radius: var(--raio-m); background: var(--superficie); }
+.topo-caso { display: flex; align-items: center; gap: var(--e2); font-size: var(--t-pequeno); min-width: 0; max-width: 100%; }
+.topo-caso select { min-width: 0; flex: 1; height: 36px; border: 1px solid var(--borda-forte); border-radius: var(--raio-m); background: var(--superficie-elevada); padding: 0 var(--e2); font-size: var(--t-pequeno); }
+.atendente { margin-left: auto; font-size: var(--t-pequeno); color: var(--texto-suave); white-space: nowrap; }
+.aviso-prototipo { max-width: 1600px; margin: var(--e4) auto 0; padding: 0 var(--e5); font-size: var(--t-pequeno); color: var(--texto-suave); }
 
 /* Estrutura */
 .layout {
@@ -102,72 +128,75 @@ kbd { font: 600 12px/1 var(--fonte); border: 1px solid var(--borda-forte); borde
 }
 .etapas { grid-area: etapas; position: sticky; top: calc(var(--topo) + var(--e4)); }
 main { grid-area: principal; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--e4); min-width: 0; }
-.lateral { grid-area: lateral; position: sticky; top: calc(var(--topo) + var(--e4)); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--e4); min-width: 0; max-height: calc(100dvh - var(--topo) - var(--e5)); overflow: auto; overscroll-behavior: contain; padding-bottom: var(--e2); }
+.lateral { grid-area: lateral; position: sticky; top: calc(var(--topo) + var(--e4)); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--e4); min-width: 0; max-height: calc(100dvh - var(--topo) - var(--e5)); overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; padding-bottom: var(--e2); }
 
-.etapas ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
-.etapas a { display: flex; justify-content: space-between; align-items: center; gap: var(--e2); min-height: 36px; padding: var(--e2) var(--e3); border-radius: var(--raio-m); color: inherit; text-decoration: none; font-size: 15px; }
+.etapas ol { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--e1); }
+.etapas a { display: flex; align-items: center; gap: var(--e2); min-height: 40px; padding: var(--e2) var(--e3); border-radius: var(--raio-m); color: inherit; text-decoration: none; }
+.etapas a .icone { color: var(--texto-suave); }
+.etapas a .contagem { margin-left: auto; }
 .etapas a:hover { background: var(--superficie-funda); }
-.contagem { font: 600 12px/1 var(--fonte); padding: 4px 7px; border-radius: 999px; }
+.contagem { font: var(--peso-forte) var(--t-micro)/1 var(--fonte); padding: var(--e1) var(--e2); border-radius: 999px; white-space: nowrap; }
 .contagem.falta { background: var(--bloqueio-fundo); color: var(--bloqueio); }
 .contagem.duvida { background: var(--atencao-fundo); color: var(--atencao); }
 .contagem.ok { background: var(--ok-fundo); color: var(--ok); }
 
 .painel { min-width: 0; background: var(--superficie-elevada); border: 1px solid var(--borda); border-radius: var(--raio-g); padding: var(--e5); scroll-margin-top: calc(var(--topo) + var(--e4)); }
-.painel > header { display: flex; justify-content: space-between; align-items: baseline; gap: var(--e3); margin-bottom: var(--e4); flex-wrap: wrap; }
-.painel h2 { font-size: 18px; }
-.painel h3 { font-size: 14px; font-weight: 600; color: var(--texto-suave); margin: var(--e5) 0 var(--e3); }
+.painel > header { display: flex; justify-content: space-between; align-items: center; gap: var(--e3); margin-bottom: var(--e4); flex-wrap: wrap; }
+.painel h2 { font-size: var(--t-titulo); }
+.painel h3 { font-size: var(--t-pequeno); color: var(--texto-suave); margin: var(--e5) 0 var(--e3); }
 .painel > header + h3 { margin-top: 0; }
 
 /* Resumo */
-.resumo h1 { font-size: 22px; }
-.resumo .linha { display: flex; flex-wrap: wrap; gap: var(--e2) var(--e4); margin-top: var(--e1); color: var(--texto-suave); font-size: 15px; }
-.tipo { display: inline-block; font: 600 12px/1 var(--fonte); padding: 5px 8px; border-radius: var(--raio-p); color: var(--sobre-credencial); }
+.resumo h1 { font-size: var(--t-destaque); }
+.resumo .linha { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e2) var(--e4); margin-top: var(--e1); color: var(--texto-suave); }
+.tipo { display: inline-block; font: var(--peso-forte) var(--t-micro)/1 var(--fonte); padding: var(--e1) var(--e2); border-radius: var(--raio-p); color: var(--sobre-credencial); }
 .tipo.plena { background: var(--plena); } .tipo.convenio { background: var(--convenio); } .tipo.atividades { background: var(--atividades); }
 .agente { margin-top: var(--e5); padding-top: var(--e4); border-top: 1px solid var(--borda); display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--e4) var(--e6); align-items: start; }
-.agente ul { margin: var(--e2) 0 0; padding-left: 1.1em; columns: 2 240px; column-gap: var(--e6); font-size: 15px; color: var(--texto-suave); }
-.placar { display: grid; grid-template-columns: repeat(3, auto); gap: var(--e1) var(--e5); text-align: left; }
-.placar b { font-size: 22px; font-weight: 600; display: block; }
-.placar span { font-size: 13px; color: var(--texto-suave); }
+.agente ul { margin: var(--e2) 0 0; padding-left: var(--e5); columns: 2 240px; column-gap: var(--e6); color: var(--texto-suave); }
+.placar { display: grid; grid-template-columns: repeat(3, auto); gap: var(--e1) var(--e5); }
+.placar b { font-size: var(--t-destaque); display: block; }
+.placar span { font-size: var(--t-pequeno); color: var(--texto-suave); }
 .placar .n-falta { color: var(--bloqueio); } .placar .n-duvida { color: var(--atencao); }
 
 /* Enquadramento */
 .opcoes { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--e3); border: 0; padding: 0; margin: 0; }
-.opcoes legend { font: 600 13px/1.3 var(--fonte); color: var(--texto-suave); margin-bottom: var(--e2); }
-.opcao { display: grid; grid-template-columns: auto 1fr; gap: 2px var(--e2); padding: var(--e3); border: 1px solid var(--borda-forte); border-radius: var(--raio-m); cursor: pointer; }
+.opcoes legend { font: var(--peso-forte) var(--t-pequeno)/1.3 var(--fonte); color: var(--texto-suave); margin-bottom: var(--e2); }
+.opcao { display: grid; grid-template-columns: auto 1fr; gap: var(--e1) var(--e2); padding: var(--e3); border: 1px solid var(--borda-forte); border-radius: var(--raio-m); cursor: pointer; }
 .opcao:has(input:checked) { border-color: var(--texto); box-shadow: inset 0 0 0 1px var(--texto); }
-.opcao input { margin: 4px 0 0; width: 16px; height: 16px; accent-color: var(--texto); }
-.opcao strong { font-weight: 600; }
-.opcao small { grid-column: 2; color: var(--texto-suave); font-size: 13px; }
+.opcao input { margin: var(--e1) 0 0; width: 16px; height: 16px; accent-color: var(--texto); }
+.opcao small { grid-column: 2; color: var(--texto-suave); font-size: var(--t-pequeno); }
 .passos { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--e2); }
-.passos li { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: var(--e2); align-items: baseline; font-size: 15px; }
+.passos li { display: grid; grid-template-columns: var(--icone) minmax(0, 1fr) auto; gap: var(--e2); align-items: baseline; }
+.passos .icone { color: var(--ok); }
 
 /* Campos */
 .campos { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: var(--e4) var(--e5); }
 .campo { display: grid; gap: var(--e1); align-content: start; min-width: 0; }
-.campo label { font: 600 13px/1.3 var(--fonte); color: var(--texto-suave); }
-.campo input, .campo select { width: 100%; height: 40px; padding: 0 var(--e3); border: 1px solid var(--borda-forte); border-radius: var(--raio-m); background: var(--superficie-elevada); font-size: 16px; }
-.campo .origem { font-size: 13px; color: var(--texto-suave); }
+.campo label { font: var(--peso-forte) var(--t-pequeno)/1.3 var(--fonte); color: var(--texto-suave); }
+.campo input, .campo select { width: 100%; height: 40px; padding: 0 var(--e3); border: 1px solid var(--borda-forte); border-radius: var(--raio-m); background: var(--superficie-elevada); }
+.campo .origem, .campo .motivo { font-size: var(--t-pequeno); }
+.campo .origem { color: var(--texto-suave); }
 .campo.falta input, .campo.falta select { border-color: var(--bloqueio); box-shadow: inset 0 0 0 1px var(--bloqueio); }
 .campo.duvida input, .campo.duvida select { border-color: var(--atencao); box-shadow: inset 0 0 0 1px var(--atencao); }
-.campo .motivo { font-size: 13px; }
 .campo.falta .motivo { color: var(--bloqueio); } .campo.duvida .motivo { color: var(--atencao); }
-.consentimento { display: flex; gap: var(--e2); align-items: flex-start; margin-top: var(--e5); font-size: 15px; }
-.consentimento input { width: 18px; height: 18px; margin-top: 3px; accent-color: var(--texto); }
+.consentimento { display: flex; gap: var(--e2); align-items: center; margin-top: var(--e5); min-height: 24px; }
+.consentimento input { width: 18px; height: 18px; flex: none; accent-color: var(--texto); }
 
 /* Tabelas */
 /* position: relative segura os .sr (absolutos) dentro da rolagem; sem isso eles esticam a página. */
 .tabela-rolagem { position: relative; overflow-x: auto; }
-table { width: 100%; border-collapse: collapse; font-size: 15px; }
-th { text-align: left; font: 600 13px/1.3 var(--fonte); color: var(--texto-suave); padding: var(--e2) var(--e3); border-bottom: 1px solid var(--borda-forte); white-space: nowrap; }
+table { width: 100%; border-collapse: collapse; }
+th { text-align: left; font-size: var(--t-pequeno); color: var(--texto-suave); padding: var(--e2) var(--e3); border-bottom: 1px solid var(--borda-forte); white-space: nowrap; }
 td { padding: var(--e2) var(--e3); border-bottom: 1px solid var(--borda); vertical-align: top; }
-tr.grupo th { background: var(--superficie-funda); color: var(--texto); font-size: 14px; border-bottom: 1px solid var(--borda); white-space: normal; }
-.situ { font: 600 13px/1.3 var(--fonte); white-space: nowrap; }
+tr.grupo th { background: var(--superficie-funda); color: var(--texto); border-bottom: 1px solid var(--borda); white-space: normal; }
+.situ { display: inline-flex; align-items: center; gap: var(--e1); font-weight: var(--peso-forte); font-size: var(--t-pequeno); white-space: nowrap; }
 .situ.ok { color: var(--ok); } .situ.falta, .situ.vencido { color: var(--bloqueio); } .situ.duvida { color: var(--atencao); }
+.detalhe { display: block; font-size: var(--t-pequeno); color: var(--texto-suave); }
 
 /* Botões */
-.botao { display: inline-flex; align-items: center; justify-content: center; gap: var(--e2); min-height: 32px; padding: 0 var(--e3); border-radius: var(--raio-m); border: 1px solid var(--borda-forte); background: transparent; cursor: pointer; font-size: 14px; font-weight: 500; white-space: nowrap; transition: background-color 150ms ease; }
+.botao { display: inline-flex; align-items: center; justify-content: center; gap: var(--e2); min-height: 32px; padding: 0 var(--e3); border-radius: var(--raio-m); border: 1px solid var(--borda-forte); background: transparent; cursor: pointer; font-size: var(--t-pequeno); font-weight: var(--peso-forte); white-space: nowrap; transition: background-color 150ms ease; }
 .botao:hover { background: var(--superficie-funda); }
-.botao.primario { min-height: 44px; padding: 0 var(--e5); background: var(--acao); color: var(--sobre-acao); border-color: var(--acao); font-size: 16px; font-weight: 600; }
+.botao.primario { min-height: 44px; padding: 0 var(--e5); background: var(--acao); color: var(--sobre-acao); border-color: var(--acao); font-size: var(--t-corpo); }
 .botao.primario:hover { background: color-mix(in oklch, var(--acao) 86%, var(--superficie)); }
 @media (prefers-reduced-motion: no-preference) {
   .botao { transition: background-color 150ms ease, transform 150ms var(--ease-saida); }
@@ -176,65 +205,64 @@ tr.grupo th { background: var(--superficie-funda); color: var(--texto); font-siz
 
 /* Dependentes */
 .novo-dep { margin-top: var(--e5); padding-top: var(--e4); border-top: 1px solid var(--borda); }
-.veredito { margin-top: var(--e4); padding: var(--e3) var(--e4); border-radius: var(--raio-m); font-size: 15px; background: var(--superficie-funda); }
+.veredito { margin-top: var(--e4); padding: var(--e3) var(--e4); border-radius: var(--raio-m); background: var(--superficie-funda); }
 .veredito.pode { background: var(--ok-fundo); }
 .veredito.nao { background: var(--bloqueio-fundo); }
-.veredito ul { margin: var(--e2) 0 0; padding-left: 1.1em; }
+.veredito ul { margin: var(--e2) 0 0; padding-left: var(--e5); }
 .linha-acoes { display: flex; flex-wrap: wrap; gap: var(--e2); align-items: center; margin-top: var(--e4); }
 
 /* Emissão */
 .barra { position: sticky; bottom: 0; z-index: 10; display: flex; align-items: center; justify-content: space-between; gap: var(--e4); flex-wrap: wrap; padding: var(--e3) var(--e5); background: var(--superficie-elevada); border: 1px solid var(--borda-forte); border-radius: var(--raio-g); }
-.barra p { font-size: 15px; }
+.barra .atalho { font-size: var(--t-pequeno); color: var(--texto-suave); }
 .checks { list-style: none; padding: 0; margin: var(--e3) 0 0; display: grid; gap: var(--e2); }
-.checks label { display: flex; gap: var(--e2); align-items: flex-start; font-size: 15px; min-height: 28px; }
-.checks input { width: 18px; height: 18px; margin-top: 3px; accent-color: var(--texto); }
-.concluido { text-align: left; }
+.checks label { display: flex; gap: var(--e2); align-items: center; min-height: 32px; }
+.checks input { width: 18px; height: 18px; flex: none; accent-color: var(--texto); }
 
 /* Lateral: pendências */
-.pendencias h2, .normas h2 { font-size: 16px; }
+.pendencias h2, .normas h2 { font-size: var(--t-corpo); }
 .pendencias header { display: flex; justify-content: space-between; align-items: baseline; gap: var(--e2); margin-bottom: var(--e2); }
 .pend { list-style: none; margin: 0; padding: 0; }
 .pend li { padding: var(--e3) 0; border-top: 1px solid var(--borda); display: grid; gap: var(--e2); }
 .pend li:focus { outline: 2px solid var(--texto); outline-offset: 2px; }
-.pend .rotulo { font: 600 12px/1.2 var(--fonte); }
+.pend .rotulo { font: var(--peso-forte) var(--t-micro)/1.2 var(--fonte); }
 .pend .rotulo.falta { color: var(--bloqueio); } .pend .rotulo.duvida { color: var(--atencao); } .pend .rotulo.aviso { color: var(--texto-suave); }
-.pend p { font-size: 15px; }
 .pend .acoes { display: flex; flex-wrap: wrap; gap: var(--e2); }
-.tudo-certo { padding: var(--e3) var(--e4); border-radius: var(--raio-m); background: var(--ok-fundo); color: var(--ok); font-weight: 600; font-size: 15px; }
+.tudo-certo { display: flex; align-items: center; gap: var(--e2); padding: var(--e3) var(--e4); border-radius: var(--raio-m); background: var(--ok-fundo); color: var(--ok); font-weight: var(--peso-forte); }
+.tudo-certo .icone { width: 20px; height: 20px; }
 
 /* Credencial: o lugar ousado */
 .quem { display: flex; flex-wrap: wrap; gap: var(--e1); margin-bottom: var(--e3); }
-.quem button { min-height: 28px; padding: 0 var(--e2); border: 1px solid var(--borda-forte); border-radius: 999px; background: transparent; font-size: 13px; cursor: pointer; }
+.quem button { min-height: 28px; padding: 0 var(--e2); border: 1px solid var(--borda-forte); border-radius: 999px; background: transparent; font-size: var(--t-pequeno); cursor: pointer; }
 .quem button[aria-pressed="true"] { background: var(--acao); color: var(--sobre-acao); border-color: var(--acao); }
-.cartao { width: min(100%, 300px); margin: 0 auto; aspect-ratio: 54 / 86; display: grid; grid-template-rows: auto 1fr auto; border-radius: var(--raio-g); overflow: hidden; background: #fff; color: #161b22; border: 1px solid var(--borda); }
-.cartao .faixa { padding: 14px 16px 16px; color: var(--sobre-credencial); display: grid; gap: 10px; }
+.cartao { width: min(100%, 300px); margin: 0 auto; aspect-ratio: 54 / 86; display: grid; grid-template-rows: auto 1fr auto; border-radius: var(--raio-g); overflow: hidden; background: var(--cartao-fundo); color: var(--cartao-texto); border: 1px solid var(--borda); }
+.cartao .faixa { padding: var(--e3) var(--e4) var(--e4); color: var(--sobre-credencial); display: grid; gap: var(--e2); }
 .cartao.plena .faixa, .cartao.plena .rodape { background: var(--plena); }
 .cartao.convenio .faixa, .cartao.convenio .rodape { background: var(--convenio); }
 .cartao.atividades .faixa, .cartao.atividades .rodape { background: var(--atividades); }
-.cartao .logo { display: flex; justify-content: space-between; align-items: center; font-size: 11px; }
-.cartao .logo span:first-child { border: 1px dashed color-mix(in oklch, var(--sobre-credencial) 70%, transparent); border-radius: var(--raio-p); padding: 3px 8px; }
-.cartao .tipo-nome { font-size: 22px; font-weight: 600; line-height: 1.1; }
-.cartao .corpo { padding: 14px 16px; display: grid; grid-template-columns: 64px 1fr; grid-template-rows: auto auto 1fr; gap: 14px 12px; }
+.cartao .logo { display: flex; justify-content: space-between; align-items: center; font-size: var(--t-micro); }
+.cartao .logo span:first-child { border: 1px dashed color-mix(in oklch, var(--sobre-credencial) 70%, transparent); border-radius: var(--raio-p); padding: var(--e1) var(--e2); }
+.cartao .tipo-nome { font-size: var(--t-destaque); font-weight: var(--peso-forte); line-height: 1.1; }
+.cartao .corpo { padding: var(--e4); display: grid; grid-template-columns: 64px 1fr; grid-template-rows: auto auto 1fr; gap: var(--e4) var(--e3); }
+.cartao .foto { width: 64px; height: 80px; border-radius: var(--raio-p); background: var(--cartao-foto); overflow: hidden; }
+.cartao .nome { font-size: var(--t-titulo); font-weight: var(--peso-forte); line-height: 1.2; text-wrap: balance; overflow-wrap: anywhere; }
+.cartao .dado { font-size: var(--t-micro); color: var(--cartao-suave); }
+.cartao .dado b { display: block; font-size: var(--t-corpo); color: var(--cartao-texto); }
+.cartao .dados { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: var(--e3); }
 /* A credencial digital é lida na entrada: o QR é grande porque tem função. */
-.cartao .acesso { grid-column: 1 / -1; align-self: end; display: flex; align-items: flex-end; gap: 12px; }
+.cartao .acesso { grid-column: 1 / -1; align-self: end; display: flex; align-items: flex-end; gap: var(--e3); }
 .cartao .acesso .qr { width: 112px; height: 112px; flex: none; }
-.cartao .qr-vazio { display: grid; place-items: center; border: 1px dashed #b9bec6; border-radius: var(--raio-p); font-size: 11px; color: #4a5361; text-align: center; padding: 8px; }
-.cartao .foto { width: 64px; height: 80px; border-radius: var(--raio-p); background: #e6e8eb; overflow: hidden; }
-.cartao .nome { font-size: 17px; font-weight: 600; line-height: 1.2; text-wrap: balance; overflow-wrap: anywhere; }
-.cartao .dado { font-size: 12px; color: #4a5361; }
-.cartao .dado b { display: block; font-size: 15px; color: #161b22; font-weight: 600; }
-.cartao .dados { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.cartao .rodape { padding: 8px 16px; color: var(--sobre-credencial); font-size: 12px; font-weight: 500; }
-.previa { text-align: center; font-size: 13px; color: var(--texto-suave); margin-top: var(--e2); }
+.cartao .qr-vazio { display: grid; place-items: center; border: 1px dashed var(--cartao-traco); border-radius: var(--raio-p); font-size: var(--t-micro); color: var(--cartao-suave); text-align: center; padding: var(--e2); }
+.cartao .rodape { padding: var(--e2) var(--e4); color: var(--sobre-credencial); font-size: var(--t-micro); font-weight: var(--peso-forte); }
+.previa { text-align: center; font-size: var(--t-pequeno); color: var(--texto-suave); margin-top: var(--e2); }
 
-.normas ul { margin: var(--e2) 0 0; padding: 0; list-style: none; display: grid; gap: var(--e2); font-size: 14px; }
+.normas ul { margin: var(--e2) 0 0; padding: 0; list-style: none; display: grid; gap: var(--e2); font-size: var(--t-pequeno); }
 .normas li { padding-left: var(--e3); border-left: 2px solid var(--borda); }
 
 /* Toast */
-.toast { position: fixed; right: var(--e5); bottom: var(--e5); z-index: 40; max-width: min(380px, calc(100vw - 2 * var(--e4))); padding: var(--e3) var(--e4); border-radius: var(--raio-m); background: var(--acao); color: var(--sobre-acao); font-weight: 500; box-shadow: var(--sombra-alta); opacity: 0; pointer-events: none; }
+.toast { position: fixed; right: var(--e5); bottom: var(--e5); z-index: 40; display: flex; align-items: center; gap: var(--e2); max-width: min(380px, calc(100vw - 2 * var(--e4))); padding: var(--e3) var(--e4); border-radius: var(--raio-m); background: var(--acao); color: var(--sobre-acao); font-weight: var(--peso-forte); box-shadow: var(--sombra-alta); opacity: 0; pointer-events: none; }
 .toast.visivel { opacity: 1; }
 @media (prefers-reduced-motion: no-preference) {
-  .toast { transform: translateY(8px); transition: opacity 220ms var(--ease-saida), transform 220ms var(--ease-saida); }
+  .toast { transform: translateY(var(--e2)); transition: opacity 200ms var(--ease-saida), transform 200ms var(--ease-saida); }
   .toast.visivel { transform: none; }
 }
 
@@ -257,15 +285,37 @@ tr.grupo th { background: var(--superficie-funda); color: var(--texto); font-siz
   .agente { grid-template-columns: minmax(0, 1fr); }
   .painel { padding: var(--e4); }
   .barra { padding: var(--e3) var(--e4); }
+  .barra .atalho { display: none; }
 }
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position: absolute" aria-hidden="true">
+  <!-- Ícones de traço desenhados para este protótipo (24 px, traço 2, cantos arredondados). -->
+  <symbol id="i-resumo" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M8 12h8M8 16h5"/></symbol>
+  <symbol id="i-enquadramento" viewBox="0 0 24 24"><path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z"/><circle cx="7.5" cy="7.5" r="1.5"/></symbol>
+  <symbol id="i-documentos" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h6"/></symbol>
+  <symbol id="i-cadastro" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></symbol>
+  <symbol id="i-dependentes" viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M16 4a4 4 0 0 1 0 8M18 15c2.5.6 4 2.6 4 6"/></symbol>
+  <symbol id="i-emissao" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M6 16c.6-1.4 1.7-2 3-2s2.4.6 3 2M15 9h3M15 13h3"/></symbol>
+  <symbol id="i-busca" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
+  <symbol id="i-falta" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 7v6M12 17h.01"/></symbol>
+  <symbol id="i-duvida" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/></symbol>
+  <symbol id="i-aviso" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-5M12 7h.01"/></symbol>
+  <symbol id="i-ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path class="traco" d="m8 12 3 3 5-6"/></symbol>
+  <symbol id="i-vencido" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-agente" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 8h8M7 12h10M7 16h6"/></symbol>
+  <symbol id="i-incluir" viewBox="0 0 24 24"><circle cx="10" cy="8" r="4"/><path d="M3 21c0-4 3-6 7-6 1.7 0 3.2.3 4.4 1M19 14v6M16 17h6"/></symbol>
+  <symbol id="i-tirar" viewBox="0 0 24 24"><circle cx="10" cy="8" r="4"/><path d="M3 21c0-4 3-6 7-6 1.7 0 3.2.3 4.4 1M16 17h6"/></symbol>
+</svg>
 <a class="pular" href="#principal">Pular para o atendimento</a>
+<a class="pular" href="#h-pendencias">Pular para as pendências</a>
 
 <header class="topo">
   <div class="marca">Credenciar <span class="selo">protótipo</span></div>
   <form class="busca" role="search" id="form-busca">
+    <svg class="icone" aria-hidden="true"><use href="#i-busca"/></svg>
     <label class="sr" for="busca-cpf">Buscar cliente pelo CPF</label>
     <input id="busca-cpf" inputmode="numeric" autocomplete="off" placeholder="CPF do cliente…" aria-describedby="dica-busca">
     <kbd aria-hidden="true">/</kbd>
@@ -380,7 +430,7 @@ const CASOS = {
       pcd: { v: "Não", o: "informado pela cliente" },
       endereco: { v: "Rua das Acácias, 120, ap. 34", o: "informado pela cliente" },
       municipio: { v: "São Paulo/SP", o: "informado pela cliente" },
-      telefone: { v: "(11) 98765-4321", o: "informado pela cliente" },
+      telefone: { v: "(11) 98765-4321", o: "informado pela cliente" },
       email: { v: "mariana.lima@exemplo.com", o: "informado pela cliente" },
       situacao: { v: "Empregada", o: "da CTPS digital" },
       empresa: { v: "Mercado Bom Preço Ltda. (fictícia)", o: "da CTPS digital" },
@@ -449,7 +499,7 @@ const CASOS = {
       pcd: { v: "Não", o: "informado pela cliente" },
       endereco: { v: "Rua Tito, 45", o: "informado pela cliente" },
       municipio: { v: "São Paulo/SP", o: "informado pela cliente" },
-      telefone: { v: "(11) 97777-1234", o: "informado pela cliente" },
+      telefone: { v: "(11) 97777-1234", o: "informado pela cliente" },
       email: { v: "ana.reis@exemplo.com", o: "informado pela cliente" },
       situacao: { v: "Desempregada desde 15/09/2024", o: "da CTPS digital" },
       empresa: { v: "Livraria Ponto Final Ltda. (fictícia), último vínculo", o: "da CTPS digital" },
@@ -470,6 +520,7 @@ const CASOS = {
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch]);
 const pag = (p) => `<span class="pag">(p. ${esc(p)})</span>`;
+const icone = (nome, classe = "") => `<svg class="icone ${classe}" aria-hidden="true" focusable="false"><use href="#i-${nome}"/></svg>`;
 const data = (s) => { const [d, m, a] = s.split("/").map(Number); return new Date(a, m - 1, d); };
 const idadeEm = (nasc, ref = HOJE) => { let i = ref.getFullYear() - nasc.getFullYear(); const m = ref.getMonth() - nasc.getMonth(); if (m < 0 || (m === 0 && ref.getDate() < nasc.getDate())) i--; return i; };
 const mesesEntre = (a, b) => (b.getFullYear() - a.getFullYear()) * 12 + (b.getMonth() - a.getMonth()) - (b.getDate() < a.getDate() ? 1 : 0);
@@ -485,7 +536,7 @@ const acao = (obj) => esc(JSON.stringify(obj));
 let estado;
 
 function carregar(id) {
-  estado = { casoId: id, c: structuredClone(CASOS[id]), emitida: false, checks: {}, concluido: false, cartao: "titular", consentimento: false, novoDep: { nome: "", parentesco: "filho", nascimento: "", pcd: false } };
+  estado = { casoId: id, c: structuredClone(CASOS[id]), emitida: false, checks: {}, concluido: false, cartao: "titular", consentimento: false, novoDep: { nome: "", parentesco: "filho", nascimento: "", pcd: false }, bloqueiamAntes: null };
   document.getElementById("caso").value = id;
   render();
 }
@@ -608,7 +659,6 @@ function pendencias() {
   });
 
   if (c.categoria === "publico" && !c.campos.pcg.v) {
-    // já sai como falta do cadastro; o aviso explica a gratuidade
     add("aviso", "cadastro", `A gratuidade do credenciamento vale para o trabalhador do comércio e seus dependentes e para quem se enquadra no PCG ${pag("22")}. Pergunte se ${esc(nome)} quer fazer a autodeclaração de baixa renda.`);
   }
   return lista;
@@ -649,7 +699,7 @@ function contagemSecao(pend, secao) {
 }
 
 function renderEtapas(pend) {
-  document.getElementById("etapas").innerHTML = SECOES.map(([id, nome]) => `<li><a href="#${id}">${nome}${contagemSecao(pend, id)}</a></li>`).join("");
+  document.getElementById("etapas").innerHTML = SECOES.map(([id, nome]) => `<li><a href="#${id}">${icone(id, "nav")}<span>${nome}</span>${contagemSecao(pend, id)}</a></li>`).join("");
 }
 
 function renderResumo(pend) {
@@ -670,7 +720,8 @@ function renderResumo(pend) {
     <div class="agente">
       <div>
         <h2 class="sr">O que o agente fez</h2>
-        <p><strong>O agente leu ${c.lidos.length} documento${c.lidos.length > 1 ? "s" : ""} e preencheu ${preenchidos} campos.</strong> Ele usa só os documentos deste atendimento, o cadastro existente e as normas de 2026. Você confere as exceções.</p>
+        <p><strong>${icone("agente")} O agente leu ${c.lidos.length} documento${c.lidos.length > 1 ? "s" : ""} e preencheu ${preenchidos} campos.</strong></p>
+        <p>Ele usa só os documentos deste atendimento, o cadastro existente e as normas de 2026. Você confere as exceções.</p>
         <ul>${c.lidos.map((l) => `<li>${esc(l)}</li>`).join("")}</ul>
       </div>
       <div class="placar" aria-label="Para você">
@@ -687,6 +738,7 @@ function renderEnquadramento(pend) {
   const opcoes = Object.entries(CATEGORIAS).map(([id, cat]) => `
     <label class="opcao"><input type="radio" name="categoria" value="${id}" ${c.categoria === id ? "checked" : ""}>
       <strong>${cat.curto}</strong><small>${CREDENCIAIS[cat.credencial].nome}, ${CREDENCIAIS[cat.credencial].meses} meses</small></label>`).join("");
+  const passo = (texto, situ) => `<li>${icone("check")}<span>${texto}</span><span class="situ ok">${situ}</span></li>`;
   const carac = c.categoria === "trabalhador" ? `
     <div class="campos" style="margin-top: var(--e4)">
       <div class="campo"><label for="carac">Caracterização ${pag("14–15")}</label>
@@ -696,23 +748,25 @@ function renderEnquadramento(pend) {
     </div>
     <h3>Aderência da empresa ao plano do comércio ${pag("44–45")}</h3>
     <ol class="passos">
-      <li><span aria-hidden="true">✓</span><span>CNPJ ${esc(c.campos.cnpj.v)}</span><span class="situ ok">identificado</span></li>
-      <li><span aria-hidden="true">✓</span><span>Natureza jurídica ${esc(ad.natureza)}</span><span class="situ ok">certificada</span></li>
-      <li><span aria-hidden="true">✓</span><span>CNAE principal ${esc(ad.cnae)}</span><span class="situ ok">identificada</span></li>
-      <li><span aria-hidden="true">✓</span><span>FPAS ${esc(ad.fpas)}</span><span class="situ ok">aderente</span></li>
+      ${passo(`CNPJ ${esc(c.campos.cnpj.v)}`, "identificado")}
+      ${passo(`Natureza jurídica ${esc(ad.natureza)}`, "certificada")}
+      ${passo(`CNAE principal ${esc(ad.cnae)}`, "identificada")}
+      ${passo(`FPAS ${esc(ad.fpas)}`, "aderente")}
     </ol>
-    <p class="suave" style="margin-top: var(--e2); font-size: 13px">Consulta à Receita Federal simulada neste protótipo.</p>` : "";
+    <p class="suave pequeno" style="margin-top: var(--e2)">Consulta à Receita Federal simulada neste protótipo.</p>` : "";
   document.getElementById("enquadramento").innerHTML = `
     <header><h2 id="h-enquadramento">Enquadramento</h2>${contagemSecao(pend, "enquadramento") || '<span class="contagem ok">confere</span>'}</header>
     <fieldset class="opcoes"><legend>Categoria de cliente ${pag("11–12")}</legend>${opcoes}</fieldset>
     ${carac}`;
 }
 
+const SITUACOES = { ok: ["Conferido", "ok"], falta: ["Falta", "falta"], vencido: ["Vencido", "vencido"], duvida: ["Dúvida", "duvida"] };
+
 function linhaDoc(d, st) {
   const s = st ? st.s : "falta";
-  const rot = { ok: "Conferido", falta: "Falta", vencido: "Vencido", duvida: "Dúvida" }[s];
+  const [rot, ic] = SITUACOES[s];
   const detalhe = s === "ok" ? esc(st.o) : s === "falta" ? "a apresentar" : esc(st.nota);
-  return `<tr><td>${esc(d.nome)}</td><td><span class="situ ${s}">${rot}</span><br><span class="suave">${detalhe}</span></td><td>${pag(d.p)}</td></tr>`;
+  return `<tr><td>${esc(d.nome)}</td><td><span class="situ ${s}">${icone(ic)}${rot}</span><span class="detalhe">${detalhe}</span></td><td>${pag(d.p)}</td></tr>`;
 }
 
 function renderDocumentos(pend) {
@@ -739,7 +793,7 @@ function renderCadastro(pend) {
     <div class="campos">${g.campos.map(([id, rotulo, opcional]) => {
       const f = c.campos[id];
       const classe = !opcional && !f.v ? "falta" : f.duvida ? "duvida" : "";
-      const motivo = classe === "falta" ? "Obrigatório. Pergunte ao cliente." : classe === "duvida" ? "O agente tem uma dúvida: veja ao lado." : "";
+      const motivo = classe === "falta" ? "Obrigatório. Pergunte ao cliente." : classe === "duvida" ? "O agente tem uma dúvida: veja em Para você." : "";
       const controle = id === "escolaridade"
         ? `<select id="campo-${id}" data-campo="${id}"><option value="">Escolha…</option>${ESCOLARIDADES.map((e) => `<option ${f.v === e ? "selected" : ""}>${e}</option>`).join("")}</select>`
         : `<input id="campo-${id}" data-campo="${id}" value="${esc(f.v)}" autocomplete="off" ${id === "cpf" || id === "nascimento" || id === "telefone" || id === "cnpj" ? 'inputmode="numeric"' : ""}>`;
@@ -748,7 +802,7 @@ function renderCadastro(pend) {
     }).join("")}</div>`).join("");
   document.getElementById("cadastro").innerHTML = `
     <header><h2 id="h-cadastro">Cadastro</h2>${contagemSecao(pend, "cadastro") || '<span class="contagem ok">confere</span>'}</header>
-    <p class="suave" style="font-size: 14px; margin-bottom: var(--e4)">Os dados mínimos do cadastro ${pag("39–41")}. Campo com origem em documento foi preenchido pelo agente.</p>
+    <p class="suave pequeno">Os dados mínimos do cadastro ${pag("39–41")}. Campo com origem em documento foi preenchido pelo agente.</p>
     ${grupos}
     <label class="consentimento"><input type="checkbox" id="consentimento" ${estado.consentimento ? "checked" : ""}>
       <span>Autoriza o uso dos dados cadastrais em divulgações institucionais <span class="suave">(opcional; não impede o credenciamento)</span> ${pag("55")}</span></label>`;
@@ -759,9 +813,9 @@ function renderDependentes(pend) {
   const linhas = c.dependentes.map((d, i) => {
     const av = avaliarDependente(d, c);
     const faltam = av.pode ? av.docs.filter((doc) => !d.docs[doc.id] || d.docs[doc.id].s === "falta").length : 0;
-    const situ = !av.pode ? '<span class="situ falta">Não pode</span>' : faltam ? `<span class="situ falta">Falta${faltam > 1 ? "m" : ""} ${faltam}</span>` : '<span class="situ ok">Confere</span>';
+    const situ = !av.pode ? `<span class="situ falta">${icone("falta")}Não pode</span>` : faltam ? `<span class="situ falta">${icone("falta")}Falta${faltam > 1 ? "m" : ""} ${faltam}</span>` : `<span class="situ ok">${icone("ok")}Confere</span>`;
     return `<tr><td>${esc(d.nome)}</td><td>${situ}</td><td>${esc(PARENTESCOS[d.parentesco].nome)}</td><td>${av.idade ?? "?"} anos${d.pcd ? ", com deficiência" : ""}</td><td>${av.pode ? "Regular " + pag(PAG_DEP_LISTA[c.categoria]) : "Fora da norma"}</td>
-      <td><button class="botao" type="button" data-acao="${acao({ a: "dep-remover", i })}">Tirar<span class="sr"> ${esc(d.nome)}</span></button></td></tr>`;
+      <td><button class="botao" type="button" data-acao="${acao({ a: "dep-remover", i })}">${icone("tirar")}Tirar<span class="sr"> ${esc(d.nome)}</span></button></td></tr>`;
   }).join("");
   const opcoes = Object.entries(PARENTESCOS).filter(([, p]) => p.cat.includes(c.categoria)).map(([id, p]) => `<option value="${id}" ${novoDep.parentesco === id ? "selected" : ""}>${p.nome}</option>`).join("") + `<option value="excepcional" ${novoDep.parentesco === "excepcional" ? "selected" : ""}>Outro vínculo (excepcional)</option>`;
   document.getElementById("dependentes").innerHTML = `
@@ -775,10 +829,10 @@ function renderDependentes(pend) {
         <div class="campo"><label for="nd-nome">Nome civil</label><input id="nd-nome" data-nd="nome" value="${esc(novoDep.nome)}" autocomplete="off"></div>
         <div class="campo"><label for="nd-parentesco">Parentesco ${pag(PAG_DEP_LISTA[c.categoria])}</label><select id="nd-parentesco" data-nd="parentesco">${opcoes}</select></div>
         <div class="campo"><label for="nd-nascimento">Data de nascimento</label><input id="nd-nascimento" data-nd="nascimento" value="${esc(novoDep.nascimento)}" inputmode="numeric" placeholder="dd/mm/aaaa" autocomplete="off"></div>
-        <div class="campo"><label class="consentimento" style="margin-top: 26px"><input type="checkbox" id="nd-pcd" data-nd="pcd" ${novoDep.pcd ? "checked" : ""}><span>Pessoa com deficiência</span></label></div>
+        <div class="campo"><label class="consentimento" style="margin-top: var(--e5)"><input type="checkbox" id="nd-pcd" data-nd="pcd" ${novoDep.pcd ? "checked" : ""}><span>Pessoa com deficiência</span></label></div>
       </div>
       <div id="veredito" aria-live="polite">${htmlVeredito()}</div>
-      <div class="linha-acoes"><button class="botao" type="button" data-acao="${acao({ a: "dep-incluir" })}">Incluir dependente</button></div>
+      <div class="linha-acoes"><button class="botao" type="button" data-acao="${acao({ a: "dep-incluir" })}">${icone("incluir")}Incluir dependente</button></div>
     </div>`;
 }
 
@@ -798,7 +852,7 @@ function renderEmissao(pend) {
   const pessoas = 1 + c.dependentes.filter((d) => avaliarDependente(d, c).pode).length;
   let corpo;
   if (estado.concluido) {
-    corpo = `<div class="concluido"><p><strong>Atendimento concluído.</strong> ${pessoas} credencia${pessoas > 1 ? "is" : "l"} emitida${pessoas > 1 ? "s" : ""}, válida${pessoas > 1 ? "s" : ""} até ${mesAno(v.fim)}.</p>
+    corpo = `<div><p><strong>Atendimento concluído.</strong> ${pessoas} credencia${pessoas > 1 ? "is" : "l"} emitida${pessoas > 1 ? "s" : ""}, válida${pessoas > 1 ? "s" : ""} até ${mesAno(v.fim)}.</p>
       <div class="linha-acoes"><button class="botao primario" type="button" data-acao="${acao({ a: "proximo" })}">Próximo cliente</button></div></div>`;
   } else if (estado.emitida) {
     const itens = [["validade", `Informei a validade (até ${mesExtenso(v.fim)}) e a abrangência: ${CREDENCIAIS[tipo].abrangencia.toLowerCase()}.`], ["direitos", "Apresentei os direitos e deveres do cliente (p. 53–56)."], ["entregue", "Entreguei a credencial digital."]];
@@ -813,19 +867,23 @@ function renderEmissao(pend) {
   const bloqueiam = pend.filter((p) => p.nivel !== "aviso").length;
   document.getElementById("barra").innerHTML = estado.emitida ? `<p>${estado.concluido ? "Atendimento concluído." : "Credenciais emitidas. Falta concluir o atendimento."}</p>` : `
     <p id="estado-emissao">${bloqueiam ? `Resolva ${bloqueiam} ${bloqueiam > 1 ? "itens" : "item"} para emitir.` : "Tudo confere com a norma."}</p>
-    <button class="botao primario" type="button" data-acao="${acao({ a: "emitir" })}" aria-describedby="estado-emissao">Emitir credencia${pessoas > 1 ? "is" : "l"}</button>`;
+    <span class="atalho"><kbd>Ctrl</kbd> + <kbd>Enter</kbd></span>
+    <button class="botao primario" id="emitir" type="button" data-acao="${acao({ a: "emitir" })}" aria-describedby="estado-emissao" aria-keyshortcuts="Control+Enter">${icone("emissao")}Emitir credencia${pessoas > 1 ? "is" : "l"}</button>`;
 }
 
 function renderPendencias(pend) {
   const grupos = [["falta", "Falta pela norma"], ["duvida", "Dúvida do agente"], ["aviso", "Aviso"]];
   const bloqueiam = pend.filter((p) => p.nivel !== "aviso").length;
+  // O check se desenha só quando a última pendência acaba de ser resolvida.
+  const acabouDeZerar = bloqueiam === 0 && estado.bloqueiamAntes > 0;
+  estado.bloqueiamAntes = bloqueiam;
   const ordenadas = grupos.flatMap(([n]) => pend.filter((p) => p.nivel === n));
   document.getElementById("pendencias").innerHTML = `
-    <header><h2 id="h-pendencias">Para você</h2><span class="suave" style="font-size: 13px">${bloqueiam ? `${bloqueiam} antes de emitir` : ""}</span></header>
-    ${bloqueiam === 0 ? `<p class="tudo-certo">Nada impede a emissão.</p>` : ""}
+    <header><h2 id="h-pendencias" tabindex="-1">Para você</h2><span class="suave pequeno">${bloqueiam ? `${bloqueiam} antes de emitir` : ""}</span></header>
+    ${bloqueiam === 0 ? `<p class="tudo-certo ${acabouDeZerar ? "desenhar" : ""}">${icone("ok")}Nada impede a emissão.</p>` : ""}
     <ul class="pend">${ordenadas.map((p, i) => `
       <li id="pend-${i}" tabindex="-1">
-        <span class="rotulo ${p.nivel}">${grupos.find(([n]) => n === p.nivel)[1]}</span>
+        <span class="rotulo ${p.nivel} com-icone">${icone(p.nivel)}${grupos.find(([n]) => n === p.nivel)[1]}</span>
         <p>${p.texto}</p>
         ${p.acoes.length ? `<div class="acoes">${p.acoes.map(([r, a]) => `<button class="botao" type="button" data-acao="${acao(a)}">${esc(r)}</button>`).join("")}</div>` : ""}
       </li>`).join("")}</ul>`;
@@ -852,10 +910,10 @@ function qrSvg(seed) {
       : rnd() > 0.52;
     if (on) r += `<rect x="${j}" y="${i}" width="1" height="1"/>`;
   }
-  return `<svg class="qr" viewBox="-1 -1 23 23" aria-hidden="true"><rect x="-1" y="-1" width="23" height="23" fill="#fff"/><g fill="#161b22">${r}</g></svg>`;
+  return `<svg class="qr" viewBox="-1 -1 23 23" aria-hidden="true"><rect x="-1" y="-1" width="23" height="23" fill="var(--cartao-fundo)"/><g fill="var(--cartao-texto)">${r}</g></svg>`;
 }
 
-const FOTO = `<svg viewBox="0 0 64 80" aria-hidden="true"><rect width="64" height="80" fill="#e6e8eb"/><circle cx="32" cy="30" r="13" fill="#b9bec6"/><path d="M8 80c2-17 12-26 24-26s22 9 24 26z" fill="#b9bec6"/></svg>`;
+const FOTO = `<svg viewBox="0 0 64 80" aria-hidden="true"><rect width="64" height="80" fill="var(--cartao-foto)"/><circle cx="32" cy="30" r="13" fill="var(--cartao-traco)"/><path d="M8 80c2-17 12-26 24-26s22 9 24 26z" fill="var(--cartao-traco)"/></svg>`;
 
 function renderCredencial() {
   const { c } = estado;
@@ -881,11 +939,11 @@ function renderCredencial() {
       </div>
       <div class="corpo">
         <div class="foto">${FOTO}</div>
-        <div><div class="nome">${esc(nome)}</div><div class="dado" style="margin-top: 6px">${esc(categoria)}</div></div>
+        <div><div class="nome">${esc(nome)}</div><div class="dado" style="margin-top: var(--e2)">${esc(categoria)}</div></div>
         <div class="dados"><div class="dado">Nascimento<b>${esc(nasc)}</b></div><div class="dado">Validade<b>${mesAno(v.fim)}</b></div></div>
         <div class="acesso">
           ${estado.emitida ? qrSvg(numero) : `<div class="qr qr-vazio">QR Code na emissão</div>`}
-          <div class="dado">Número<b style="font-size: 13px">${numero}</b></div>
+          <div class="dado">Número<b>${numero}</b></div>
         </div>
       </div>
       <div class="rodape">${CREDENCIAIS[tipo].abrangencia}</div>
@@ -917,16 +975,24 @@ function render() {
 /* ---------- Ações ---------- */
 
 let tempoToast;
-function aviso(texto) {
+function aviso(texto, sucesso = false) {
   const t = document.getElementById("toast");
-  t.textContent = texto;
+  t.innerHTML = `${sucesso ? `<span class="desenhar">${icone("ok")}</span>` : ""}<span>${esc(texto)}</span>`;
   t.classList.add("visivel");
   clearTimeout(tempoToast);
   tempoToast = setTimeout(() => t.classList.remove("visivel"), 3200);
 }
 
-function executar(a) {
+// Depois de resolver uma pendência, o foco vai para a próxima; sem pendência, para o botão de emitir.
+function focarProxima() {
+  const alvo = document.getElementById("pend-0");
+  const temAcao = alvo && alvo.querySelector("button");
+  (temAcao ? alvo : document.getElementById("emitir") || document.getElementById("h-pendencias"))?.focus();
+}
+
+function executar(a, origem) {
   const { c } = estado;
+  const daLista = origem && origem.closest("#pendencias");
   switch (a.a) {
     case "doc": {
       const alvo = a.quem === "t" ? c.docs : c.dependentes[a.quem].docs;
@@ -945,29 +1011,32 @@ function executar(a) {
       if (!/^\d{2}\/\d{2}\/\d{4}$/.test(nd.nascimento) || !av.pode) { aviso("Este dependente não pode ser incluído: veja o motivo abaixo do formulário."); document.getElementById("veredito").scrollIntoView({ block: "center" }); return; }
       c.dependentes.push({ nome: nd.nome.trim(), parentesco: nd.parentesco, nascimento: nd.nascimento, pcd: nd.pcd, docs: {} });
       estado.novoDep = { nome: "", parentesco: "filho", nascimento: "", pcd: false };
-      aviso(`${primeiroNome(nd.nome)} incluído. Os documentos dele estão nas pendências.`);
+      aviso(`${primeiroNome(nd.nome)} incluído. Os documentos dele estão em Para você.`);
       break;
     }
     case "cartao": estado.cartao = a.v; break;
     case "emitir": {
       const bloqueiam = estado.pend.filter((p) => p.nivel !== "aviso").length;
       if (bloqueiam) { const el = document.getElementById("pend-0"); if (el) { el.scrollIntoView({ block: "nearest" }); el.focus(); } aviso(`Ainda ${bloqueiam > 1 ? "faltam" : "falta"} ${bloqueiam} ${bloqueiam > 1 ? "itens" : "item"}: comece pelo primeiro da lista.`); return; }
-      estado.emitida = true; aviso("Credenciais emitidas.");
-      break;
+      estado.emitida = true; aviso("Credenciais emitidas.", true);
+      render();
+      document.querySelector('[data-check="validade"]')?.focus();
+      return;
     }
     case "concluir": {
       const faltam = ["validade", "direitos", "entregue"].filter((k) => !estado.checks[k]);
       if (faltam.length) { aviso("Marque os três itens: a norma só considera o credenciamento concluído depois deles."); const el = document.querySelector(`[data-check="${faltam[0]}"]`); if (el) el.focus(); return; }
-      estado.concluido = true; aviso("Atendimento concluído."); break;
+      estado.concluido = true; aviso("Atendimento concluído.", true); break;
     }
     case "proximo": carregar(estado.casoId); document.getElementById("busca-cpf").focus(); return;
   }
   render();
+  if (daLista) focarProxima();
 }
 
 document.addEventListener("click", (e) => {
   const b = e.target.closest("[data-acao]");
-  if (b) executar(JSON.parse(b.dataset.acao));
+  if (b) executar(JSON.parse(b.dataset.acao), b);
 });
 
 document.addEventListener("change", (e) => {
@@ -994,11 +1063,20 @@ document.getElementById("form-busca").addEventListener("submit", (e) => {
   e.preventDefault();
   const digitos = document.getElementById("busca-cpf").value.replace(/\D/g, "");
   const achado = Object.entries(CASOS).find(([, k]) => k.campos.cpf.v.replace(/\D/g, "") === digitos);
-  if (achado) { carregar(achado[0]); aviso(`Atendimento de ${primeiroNome(achado[1].campos.nomeCivil.v)} aberto.`); }
-  else aviso("Nenhum cliente com esse CPF neste protótipo. Use um dos CPFs de teste.");
+  if (achado) {
+    carregar(achado[0]);
+    aviso(`Atendimento de ${primeiroNome(achado[1].campos.nomeCivil.v)} aberto.`);
+    // O próximo passo do atendente é a lista de exceções: o foco vai para ela.
+    document.getElementById("h-pendencias").focus();
+  } else aviso("Nenhum cliente com esse CPF neste protótipo. Use um dos CPFs de teste.");
 });
 document.addEventListener("keydown", (e) => {
   if (e.key === "/" && !/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName)) { e.preventDefault(); document.getElementById("busca-cpf").focus(); }
+  if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
+    e.preventDefault();
+    document.activeElement?.blur(); // confirma o campo em edição antes de emitir
+    executar({ a: estado.emitida ? "concluir" : "emitir" });
+  }
 });
 
 // Em uma coluna, as pendências vão para logo depois do resumo; em três, voltam para a lateral.
