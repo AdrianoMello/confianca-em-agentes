@@ -40,6 +40,11 @@ A mesma ordem de preferência do playbook: eliminar no design, depois tipo, lint
 
 ## Como usar
 
+**O jeito mais fácil:** a skill `/confianca:design` (instalação no [README](README.md)). Ela faz os
+passos abaixo com você, uma etapa por vez: olha o projeto, preenche o `DESIGN.md`, monta o tema,
+o lint, os testes de tela e o inventário, e depois dá o tapa de design. Sem a skill, o caminho é
+este:
+
 1. **Projeto novo ou redesign:** comece pela [direção](#2-a-direção-o-que-só-você-decide) e
    escreva o `DESIGN.md` antes da primeira tela.
 2. **Projeto existente:** faça o [tapa de design](#19-projeto-existente-o-tapa-de-design). Primeiro

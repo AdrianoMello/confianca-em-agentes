@@ -2,7 +2,8 @@
 
 Os arquivos que o `ui-ux.md` usa. Feitos para Tailwind 4.3, ESLint 9, Playwright 1.63 e
 `@google/design.md` 0.4.0. Ao implantar, mostre cada regra falhando num exemplo ruim e passando no
-bom.
+bom. A skill `/confianca:design` (instalação no README da raiz) copia e ajusta estes arquivos por
+você.
 
 | Arquivo | Para quê | Vai para |
 |---|---|---|

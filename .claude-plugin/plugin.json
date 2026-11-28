@@ -1,0 +1,5 @@
+{
+  "name": "confianca",
+  "description": "Regras de interface do confianca-em-agentes como skill: preenche o DESIGN.md e aplica tema, lint, testes de tela, inventário e o tapa de design, em React e React Native.",
+  "keywords": ["design", "ui", "ux", "design-md", "react", "react-native", "acessibilidade"]
+}

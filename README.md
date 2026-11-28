@@ -22,6 +22,8 @@ só onde dói se der errado.
 - [**roteiro-de-aprendizado.md**](roteiro-de-aprendizado.md): seis semanas pra pegar o jeito.
 - [**modelos/interface/**](modelos/interface/): DESIGN.md, tema, lint e testes de tela prontos pra
   copiar.
+- [**skills/design/**](skills/design/SKILL.md): a skill `/confianca:design`, que preenche o
+  DESIGN.md e aplica as regras do `ui-ux.md` no seu projeto (instalação abaixo).
 - [**exemplos/credenciamento/**](exemplos/credenciamento/): protótipo de balcão em que o agente
   preenche o credenciamento e o atendente confere só as exceções. O `ui-ux.md` aplicado do começo
   ao fim.
@@ -46,6 +48,33 @@ lê, e te diz o que corrigir primeiro.
 Tem tela? O `ui-ux.md` também tem uma auditoria que só lê: ela tira screenshots, mede a interface
 com o inventário e aponta o que mais pesa, da acessibilidade à cara de IA. Depois vem o tapa de
 design, uma passada por PR.
+
+### O jeito mais fácil para a interface: a skill `/confianca:design`
+
+Instale o plugin uma vez, no Claude Code (2.1.275 ou mais novo):
+
+```
+/plugin install confianca --marketplace joaoaluz/confianca-em-agentes
+```
+
+Em versão mais antiga, são dois comandos:
+
+```
+/plugin marketplace add joaoaluz/confianca-em-agentes
+/plugin install confianca@confianca-em-agentes
+```
+
+Depois, em qualquer projeto:
+
+```
+/confianca:design
+```
+
+Ela olha o projeto, preenche o `DESIGN.md` com você e aplica as regras do `ui-ux.md` (tema, lint,
+testes de tela, inventário e o tapa de design), uma etapa por vez, parando para o seu OK. Usa as
+bibliotecas que o projeto já tem. Também dá para pedir só uma parte: `/confianca:design design-md`,
+`/confianca:design auditar` ou `/confianca:design tapa`. Para atualizar:
+`/plugin marketplace update confianca-em-agentes`.
 
 ## Regras da casa
 

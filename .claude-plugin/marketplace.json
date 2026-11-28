@@ -1,0 +1,12 @@
+{
+  "name": "confianca-em-agentes",
+  "description": "Playbook, fundamentos e regras de interface para trabalhar com agentes sem virar revisor em tempo integral.",
+  "owner": { "name": "confianca-em-agentes" },
+  "plugins": [
+    {
+      "name": "confianca",
+      "source": "./",
+      "description": "Skill /confianca:design: preenche o DESIGN.md e aplica as regras de interface (tema, lint, testes de tela, inventário e tapa de design)."
+    }
+  ]
+}
