@@ -28,6 +28,11 @@ Os modelos prontos (DESIGN.md, tema, lint, testes) estão em [`modelos/interface
 Todos foram testados: o lint barra os vícios da seção 1 que dá para ver no código, e o teste de
 telas reprova a página ruim e aprova a boa.
 
+Um exemplo completo, da direção à verificação, está em
+[`exemplos/credenciamento/`](exemplos/credenciamento/): uma ferramenta de balcão em que o agente
+preenche o credenciamento seguindo uma norma real, e o atendente confere só as exceções. O README
+de lá lista o que os testes e o olho acharam em cada rodada.
+
 ## As camadas
 
 A mesma ordem de preferência do playbook: eliminar no design, depois tipo, lint, teste e, por

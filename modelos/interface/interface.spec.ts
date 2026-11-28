@@ -35,7 +35,11 @@ for (const { nome, rota } of TELAS) {
                 // Link no meio do texto é exceção da WCAG 2.5.8. Outra exceção precisa de
                 // data-alvo-pequeno="motivo", e quem aprova é o humano.
                 if (estilo.display === "inline" || el.hasAttribute("data-alvo-pequeno")) return false;
-                const r = el.getBoundingClientRect();
+                // Rádio e checkbox ligados a um <label>: o alvo é o rótulo inteiro (clicar no texto marca).
+                const rotulo = el.matches('input[type="checkbox"], input[type="radio"]')
+                  ? el.closest("label") ?? (el.id ? document.querySelector(`label[for="${el.id}"]`) : null)
+                  : null;
+                const r = (rotulo ?? el).getBoundingClientRect();
                 const visivel = r.width > 0 && r.height > 0 && estilo.visibility !== "hidden";
                 return visivel && (r.width < 24 || r.height < 24);
               })

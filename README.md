@@ -21,6 +21,9 @@ só onde dói se der errado.
 - [**roteiro-de-aprendizado.md**](roteiro-de-aprendizado.md): seis semanas pra pegar o jeito.
 - [**modelos/interface/**](modelos/interface/): DESIGN.md, tema, lint e testes de tela prontos pra
   copiar.
+- [**exemplos/credenciamento/**](exemplos/credenciamento/): protótipo de balcão em que o agente
+  preenche o credenciamento e o atendente confere só as exceções. O `ui-ux.md` aplicado do começo
+  ao fim.
 - [**modelos/segredos/**](modelos/segredos/): senhas, tokens e chaves sem sofrimento no deploy.
 - [**apresentacao-confiar-em-agentes.html**](apresentacao-confiar-em-agentes.html): os slides, pra quem
   prefere ver a ler.
