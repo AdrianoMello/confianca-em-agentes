@@ -60,6 +60,32 @@ A mesma ordem de preferência do playbook: eliminar no design, depois tipo, lint
 4. **Em toda tela nova:** a spec diz os estados, as larguras e a tarefa principal; o agente entrega
    a grade de telas; você revisa a grade, não o JSX.
 
+## Onde olhar: as referências
+
+Não existe um "State of UI" único. O estado da arte se acompanha por papel, e cada fonte responde a
+uma pergunta diferente. Quando duas discordam, vale a ordem da tabela: a de cima ganha. É a mesma
+lógica do resto do repo: norma e evidência vêm antes do gosto.
+
+| Ordem | Papel | Referência | Responde |
+|---|---|---|---|
+| 1 | Norma | [W3C WAI](https://www.w3.org/WAI/): a WCAG 2.2 e os padrões de componente ([ARIA APG](https://www.w3.org/WAI/ARIA/apg/)). No Brasil, a Lei Brasileira de Inclusão e o [Padrão Digital de Governo](https://www.gov.br/ds/) | O que é obrigatório |
+| 2 | Evidência de usabilidade | [Nielsen Norman Group](https://www.nngroup.com/): heurísticas, artigos com pesquisa e o [State of UX](https://www.nngroup.com/articles/state-of-ux-2026/) anual. [Baymard Institute](https://baymard.com/): mais de 200 mil horas de teste e mais de 700 diretrizes de formulário, busca, lista e checkout. [GOV.UK Design System](https://design-system.service.gov.uk/): padrões testados com pessoas de verdade, abertos | O que funciona com gente de verdade |
+| 3 | Convenção da plataforma | [Apple Human Interface Guidelines](https://developer.apple.com/design/human-interface-guidelines/) e [Material 3](https://m3.material.io/) | O que a pessoa já espera no iPhone e no Android |
+| 4 | O que a web suporta | [web.dev Baseline](https://web.dev/baseline) e o [MDN](https://developer.mozilla.org/); o [State of CSS](https://2026.stateofcss.com/) anual | O que dá para usar hoje sem quebrar |
+| 5 | Ofício: bonito e fluido | [Web Interface Guidelines](https://vercel.com/design/guidelines) da Vercel; [Emil Kowalski](https://emilkowal.ski/ui/great-animations), em animação; [Refactoring UI](https://www.refactoringui.com/), em design visual para quem programa | Como fazer o detalhe bem feito |
+| 6 | Repertório | [Mobbin](https://mobbin.com/) (mais de 600 mil telas de apps reais, segundo o próprio site) e Refero; os dois dizem ter acesso por MCP para agentes | Como os bons produtos resolvem a mesma tela |
+| 7 | Inspiração | Awwwards, Apple Design Awards | O que é possível, não o que é usável |
+
+Se for para escolher uma por pergunta:
+- **É usável?** Nielsen Norman Group.
+- **É acessível?** WCAG.
+- **Está bem acabado?** As Web Interface Guidelines da Vercel, que já vêm num `AGENTS.md` que o
+  agente lê.
+
+**A rotina:** a cada trimestre, leia o que saiu nos papéis 1 a 4 (o State of UX da NN/g sai em
+janeiro; o State of CSS, no meio do ano) e pergunte: algo aqui muda o `DESIGN.md`, o lint ou o
+`interface.spec.ts`? Se mudar, vira PR. Tendência que não vira regra não entra.
+
 ---
 
 ## 1. Os sinais de "feito por IA"
