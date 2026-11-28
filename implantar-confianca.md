@@ -961,7 +961,9 @@ appId: com.seuapp
 - **Evidências:** `takeScreenshot` nos pontos-chave e, quando precisar, `startRecording` e
   `stopRecording` para vídeo. Anexe ao PR.
 - **Telas:** em mudança de interface, screenshots num telefone pequeno, num tablet e com a fonte
-  do sistema no tamanho máximo, nos temas claro e escuro (ver `ui-ux.md`, seção 14).
+  do sistema no tamanho máximo, nos temas claro e escuro. Em cada formulário, um fluxo com o
+  teclado aberto no último campo, que toca em "Enviar" sem fechar o teclado, rodando também com a
+  navegação de três botões do Android (ver `ui-ux.md`, seção 14).
 - **Testes de aceitação** viram fluxos em `.maestro/aceitacao/`: acrescente esse caminho à guarda
   da Fase 1. Componentes e lógica ficam em testes rápidos, sem aparelho (ex.: Jest com React Native
   Testing Library).

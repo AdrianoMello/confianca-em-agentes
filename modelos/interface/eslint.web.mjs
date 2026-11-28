@@ -59,6 +59,8 @@ export default defineConfig([
         ...semEmoji,
         // type="number" apaga o que não é número e muda o valor com a roda do mouse (GOV.UK, 2020).
         { selector: "JSXAttribute[name.name='type'] > Literal[value='number']", message: 'CPF, CEP, cartão e códigos não são quantidades: use type="text" com inputMode="numeric". Para quantidade, um stepper.' },
+        // title não abre no teclado nem no toque. iframe é a exceção: lá o title é o nome.
+        { selector: "JSXOpeningElement[name.name=/^(?!iframe$)[a-z]/] > JSXAttribute[name.name='title']", message: "title não é dica: não abre no foco do teclado nem no toque. Use o Tooltip do componente, com aria-label no botão." },
       ],
 
       // Uma biblioteca de ícones só: o mesmo traço e o mesmo estilo em todo o produto.

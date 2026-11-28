@@ -5,21 +5,13 @@ Este arquivo cuida do **conteúdo**: os erros que o agente comete num app com us
 pagamento, e que passam pelo lint, pelo teste mal escrito e pela sua revisão.
 
 O agente faz o que você pede. O problema é o que ninguém pede: "e se chegarem duas juntas?", "e se
-o mesmo webhook vier duas vezes?", "e se o usuário trocar o ID na URL?". Os números mostram onde
-isso dá:
+o mesmo webhook vier duas vezes?", "e se o usuário trocar o ID na URL?". O agente esquece uma
+proteção de um lugar para outro, põe o "funcionar" na frente do "proteger" e nem sempre conhece o
+jeito seguro.
 
-- A Veracode testou mais de 100 modelos em 80 tarefas (2025): o código gerado tinha falha de
-  segurança em 45% dos casos, e os modelos mais novos não foram melhores nisso.
-- Um estudo de 2026 auditou 200 apps "vibe-coded" publicados: 91% tinham pelo menos uma
-  vulnerabilidade, e 65,8% delas eram críticas ou altas, concentradas em controle de acesso, injeção
-  e autenticação. Os autores ligam as falhas a defeitos de memória, de objetivo e de conhecimento
-  dos agentes. Em resumo: o agente esquece uma proteção de um lugar para outro, põe o "funcionar"
-  na frente do "proteger" e nem sempre conhece o jeito seguro.
-
-Pedir "faça seguro" no prompt não resolve, pelo mesmo motivo que pedir qualidade não segura o slop
-(roteiro, SlopCodeBench). Por isso cada fundamento termina numa **regra que fica**: uma constraint,
-um teste ou um lint que barra o erro na próxima vez, porque o próximo agente não vai ler este
-arquivo.
+Pedir "faça seguro" no prompt não resolve, pelo mesmo motivo que pedir qualidade não segura o
+código. Por isso cada fundamento termina numa **regra que fica**: uma constraint, um teste ou um
+lint que barra o erro na próxima vez, porque o próximo agente não vai ler este arquivo.
 
 ## Os 13 fundamentos
 
@@ -417,8 +409,8 @@ O fundamento 3 cobre o que o navegador acessa direto; este cobre o código que r
 o RLS muitas vezes não vale.
 
 **Sinal de que você tem:** troque o número na URL e veja o pedido de outra pessoa. Ou: uma rota
-confere o dono e a rota "irmã", que lê a mesma tabela, não confere. É o defeito de memória do
-estudo de 2026: o agente protege um lugar e esquece o outro.
+confere o dono e a rota "irmã", que lê a mesma tabela, não confere. O agente protegeu um lugar e
+esqueceu o outro.
 
 **Por que importa:** "autorização quebrada no nível do objeto" é o primeiro lugar do OWASP API
 Security Top 10 (API1:2023), e controle de acesso quebrado continua em primeiro no OWASP Top

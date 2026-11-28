@@ -4,34 +4,24 @@ O playbook garante que o código funciona. Este arquivo cuida da interface que f
 qualquer pessoa reconhece como feita por IA: gradiente roxo, fonte Inter, três cards com ícone,
 tudo surgindo com fade ao rolar. Nada disso está errado. O problema é que ninguém escolheu.
 
-**Por que acontece.** O modelo tende à saída mais provável, a média do que viu. A Anthropic chama
-isso de convergência para o que está "na distribuição". Sem direção, o agente pega o padrão: a
-Inter porque é a fonte de interface mais comum, o índigo porque está nos exemplos do Tailwind que
-ele leu aos milhares. Pedir "faça bonito" não resolve, por dois motivos:
+Sem direção, o agente pega o padrão mais provável: a fonte de interface mais comum, a cor dos
+exemplos que mais viu. Pedir "faça bonito" não resolve:
 
 - **Proibir o clichê não cria estilo.** Tire o gradiente roxo e o agente pula para o próximo padrão
-  provável. A própria skill de design da Anthropic já lista os novos clichês: fundo creme com
-  serifa e destaque terracota, fundo quase preto com um verde-ácido, layout de jornal com filetes.
-- **Adjetivo não é especificação.** A Vercel tentou levar suas diretrizes de produto para um prompt
-  público, e cada modelo leu "elegante" e "limpo" de um jeito. O que funcionou foi o mesmo que
-  funciona no resto deste repo: a orientação dentro do repositório, junto do código, e lint onde a
-  regra pode ser checada. Tratando a orientação como software (com avaliações e versões), a Vercel
-  diz ter cortado 57% das falhas de design conhecidas. Mesmo assim, nenhuma das páginas geradas no
-  teste estava pronta para publicar.
+  provável: fundo creme com serifa e destaque terracota, fundo quase preto com verde-ácido, layout
+  de jornal com filetes.
+- **Adjetivo não é especificação.** "Elegante" e "limpo" viram uma coisa diferente a cada vez. O
+  que vale é o mesmo do resto deste repo: a orientação dentro do repositório, junto do código, e
+  lint onde a regra pode ser checada.
 
 Daí a divisão deste arquivo. A máquina segura o que é regra: tokens, componentes, lint e testes de
-tela. O gosto fica com você: escolher a direção e fazer o último passe. Paul Bakaus, autor do
-Impeccable, defende o mesmo: o agente serve para você **conduzir** o design ("mais ousado", "mais
-quieto", "mais denso"), não para acertar de primeira.
+tela. O gosto fica com você: escolher a direção, **conduzir** o agente ("mais ousado", "mais
+quieto", "mais denso") e fazer o último passe.
 
 Os modelos prontos (DESIGN.md, tema, lint, testes, inventário) estão em [`modelos/interface/`](modelos/interface/).
-Todos foram testados: o lint barra os vícios da seção 1 que dá para ver no código, e o teste de
-telas reprova a página ruim e aprova a boa.
-
 Um exemplo completo, da direção à verificação, está em
 [`exemplos/credenciamento/`](exemplos/credenciamento/): uma ferramenta de balcão em que o agente
-preenche o credenciamento seguindo uma norma real, e o atendente confere só as exceções. O README
-de lá lista o que os testes e o olho acharam em cada rodada.
+preenche o credenciamento seguindo uma norma real, e o atendente confere só as exceções.
 
 ## As camadas
 
@@ -69,7 +59,7 @@ lógica do resto do repo: norma e evidência vêm antes do gosto.
 | Ordem | Papel | Referência | Responde |
 |---|---|---|---|
 | 1 | Norma | [W3C WAI](https://www.w3.org/WAI/): a WCAG 2.2 e os padrões de componente ([ARIA APG](https://www.w3.org/WAI/ARIA/apg/)). No Brasil, a Lei Brasileira de Inclusão e o [Padrão Digital de Governo](https://www.gov.br/ds/) | O que é obrigatório |
-| 2 | Evidência de usabilidade | [Nielsen Norman Group](https://www.nngroup.com/): heurísticas, artigos com pesquisa e o [State of UX](https://www.nngroup.com/articles/state-of-ux-2026/) anual. [Baymard Institute](https://baymard.com/): mais de 200 mil horas de teste e mais de 700 diretrizes de formulário, busca, lista e checkout. [GOV.UK Design System](https://design-system.service.gov.uk/): padrões testados com pessoas de verdade, abertos | O que funciona com gente de verdade |
+| 2 | Evidência de usabilidade | [Nielsen Norman Group](https://www.nngroup.com/): heurísticas, artigos com pesquisa e o [State of UX](https://www.nngroup.com/articles/state-of-ux-2026/) anual. [Baymard Institute](https://baymard.com/): diretrizes de formulário, busca, lista e checkout, tiradas de teste com usuários. [GOV.UK Design System](https://design-system.service.gov.uk/): padrões testados com pessoas de verdade, abertos | O que funciona com gente de verdade |
 | 3 | Convenção da plataforma | [Apple Human Interface Guidelines](https://developer.apple.com/design/human-interface-guidelines/) e [Material 3](https://m3.material.io/) | O que a pessoa já espera no iPhone e no Android |
 | 4 | O que a web suporta | [web.dev Baseline](https://web.dev/baseline) e o [MDN](https://developer.mozilla.org/); o [State of CSS](https://2026.stateofcss.com/) anual | O que dá para usar hoje sem quebrar |
 | 5 | Ofício: bonito e fluido | [Web Interface Guidelines](https://vercel.com/design/guidelines) da Vercel; [Emil Kowalski](https://emilkowal.ski/ui/great-animations), em animação; [Refactoring UI](https://www.refactoringui.com/), em design visual para quem programa | Como fazer o detalhe bem feito |
@@ -189,8 +179,8 @@ A direção é a parte em que o seu gosto entra. Ela cabe numa página e respond
    painel X"). Guarde os prints em `docs/design/referencias/`.
 3. **Três palavras e três anti-palavras:** "calma, precisa, acolhedora"; "não é corporativa,
    infantil nem tecnológica".
-4. **O lugar ousado:** um único elemento memorável. O resto fica quieto. A skill da Anthropic cita
-   Coco Chanel: antes de sair de casa, olhe no espelho e tire um acessório.
+4. **O lugar ousado:** um único elemento memorável. O resto fica quieto. Antes de entregar, olhe
+   de novo e tire um acessório.
 5. **O piso de qualidade, que não se negocia:** funciona no celular, tem foco visível no teclado,
    respeita a redução de movimento e tem contraste suficiente.
 
@@ -227,8 +217,7 @@ Contexto: <o que é o produto, para quem, a tarefa principal>. Referências que 
 ## 3. Fácil de usar: quem opera quer operar
 
 Bonito sem usável é enfeite. A pergunta de cada tela é: quem está operando faz a tarefa principal
-sem parar para pensar? Os princípios abaixo vêm das heurísticas de Nielsen e das Leis de UX, cada
-um com o que fazer e como conferir.
+sem parar para pensar? Cada princípio vem com o que fazer e como conferir.
 
 | Princípio | Na prática | Como conferir |
 |---|---|---|
@@ -245,8 +234,8 @@ um com o que fazer e como conferir.
 
 **A regra que fica: o teste de tarefa.** Para cada tela-chave, a spec diz a tarefa principal e um
 orçamento de passos. Um teste do Playwright faz a tarefa só com o teclado e reprova se ela não sair
-ou se passar do orçamento. Assim a usabilidade não piora sem ninguém ver. O exemplo de
-credenciamento faz isto:
+ou se passar do orçamento. Assim a usabilidade não piora sem ninguém ver. No balcão de
+credenciamento:
 
 ```js
 const teclas = [];
@@ -261,9 +250,8 @@ await tecla("Control+Enter");           // confirma e emite
 expect(teclas.length).toBeLessThanOrEqual(8);
 ```
 
-Escrever esse teste obriga a pensar no fluxo de quem opera. No exemplo, ele obrigou três
-melhorias: ao abrir o cliente, o foco vai para as pendências; ao resolver uma, vai para a próxima;
-e `Ctrl+Enter` emite.
+O teste cobra o que deixa o fluxo rápido: ao abrir um registro, o foco vai para o que falta; ao
+resolver um item, vai para o próximo; a ação final tem atalho (`Ctrl+Enter`).
 
 ---
 
@@ -282,13 +270,11 @@ fazer e o que não fazer). O formato ainda é alpha, então fixe a versão do pa
   de todas elas é conferido, nos dois temas.
 - **Títulos das seções em inglês** (`## Colors`, `## Typography`…): são os nomes que o formato e o
   linter reconhecem. O conteúdo fica em português.
-- **Limites do CLI 0.4.0, testados aqui:** ele ainda ignora o bloco `motion` (que o spec já
-  prevê), por isso o movimento fica numa tabela no texto. E o `export` para o Tailwind não aceita
-  tokens agrupados (`light`, `dark`), por isso o tema é escrito à mão e mantido em sincronia: quem
-  muda um, muda o outro no mesmo PR.
-- **Ele é lido sempre, não sob demanda.** Nas avaliações da Vercel, documentação sempre carregada
-  funcionou melhor que skill que o agente precisa lembrar de chamar. Ponha no `AGENTS.md` (ou
-  `CLAUDE.md`) uma linha: "Toda mudança de interface segue o DESIGN.md e usa só os tokens do tema."
+- **Movimento numa tabela no texto; tema escrito à mão.** O CLI 0.4.0 ignora o bloco `motion` e
+  não exporta tokens agrupados (`light`, `dark`) para o Tailwind. Quem muda o DESIGN.md muda o tema
+  no mesmo PR.
+- **Ele é lido sempre, não sob demanda.** Ponha no `AGENTS.md` (ou `CLAUDE.md`) uma linha: "Toda
+  mudança de interface segue o DESIGN.md e usa só os tokens do tema."
 
 O modelo preenchido, para um app de agendamento de fisioterapia, está em
 [`modelos/interface/DESIGN.md`](modelos/interface/DESIGN.md). Troque tudo.
@@ -394,9 +380,8 @@ numéricos, estilo inline, o `Animated` antigo e o `TouchableOpacity`. Modelo em
 
 ## 7. Escolher o controle certo
 
-Escolher mal o controle é um erro que o agente comete muito: ele usa o que viu mais vezes. A tabela
-junta o que o GOV.UK Design System, a Nielsen Norman Group e os guias da Apple e do Material
-recomendam.
+O agente tende a usar o controle que viu mais vezes, não o que a escolha pede. A tabela diz qual
+usar.
 
 | Situação | Use | Evite |
 |---|---|---|
@@ -421,12 +406,65 @@ E três regras que valem para todo campo:
 - **Rótulo sempre visível**, em cima do campo. Placeholder é só exemplo ("dd/mm/aaaa").
 - **A largura do campo acompanha a resposta:** CEP curto, endereço comprido. O tamanho também
   orienta.
-- **Pergunte de um jeito que precise de menos opções.** O GOV.UK sugere isso antes de qualquer
-  select.
+- **Pergunte de um jeito que precise de menos opções**, antes de pensar em select.
 
 **A regra que fica:** o lint barra `type="number"` e `div` com clique; o axe acusa campo sem
 rótulo; a auditoria procura select de poucas opções, chave em formulário com "Salvar" e calendário
 em data de nascimento.
+
+### Dicas: tooltip, texto de ajuda e toggletip
+
+Onde a pessoa pode ficar em dúvida, a interface responde antes da pergunta. A dica certa depende
+de quanto a informação pesa.
+
+**Quando sempre pôr dica:**
+
+| Situação | Use |
+|---|---|
+| Botão só com ícone | **Tooltip** com o nome da ação e o atalho, se houver: "Imprimir (Ctrl+P)". O nome é o mesmo do `aria-label` |
+| Texto cortado com reticências | **Tooltip** com o texto inteiro. Melhor ainda: deixar o texto quebrar a linha |
+| Campo com formato ou regra que não é óbvia | **Texto de ajuda visível**, entre o rótulo e o campo: "Com DDD, como está no documento" |
+| Conceito que pede explicação ("dependente regular", "renda bruta") | **Toggletip**: um botão de informação (ícone com `aria-label`) que abre um popover no clique, com a explicação curta e, se precisar, o link para mais |
+| Sigla (CNAE, NIS) | Por extenso na primeira vez que aparece na tela |
+| Ação indisponível | Texto perto do botão dizendo o que falta. Botão `disabled` não recebe foco, então a dica nele não abre pelo teclado |
+
+**O que nunca vai só no tooltip:** o que a pessoa precisa para acertar a tarefa. No toque não
+existe hover, e muita gente nunca passa o mouse. Formato, regra, erro e consequência ficam
+visíveis. Tooltip é rótulo curto, não manual.
+
+**Como o tooltip se comporta** (WCAG 1.4.13):
+- abre no hover **e** no foco do teclado;
+- `Esc` fecha sem tirar o foco do lugar;
+- o ponteiro pode ir até a dica sem que ela suma, e ela fica aberta enquanto o ponteiro ou o foco
+  estiver ali, sem fechar sozinha num tempo;
+- a primeira abre com um atraso curto (uns 500 ms), para não piscar quando o mouse só passa; as
+  seguintes, no mesmo grupo (uma barra de ferramentas), abrem na hora;
+- não cobre o alvo nem o que a pessoa está lendo ou digitando, e troca de lado quando falta
+  espaço;
+- uma linha, poucas palavras, sem link nem botão dentro. Precisou de conteúdo interativo? É
+  toggletip;
+- não repete o texto visível: botão com texto não precisa de tooltip, a não ser para mostrar o
+  atalho;
+- usa os tokens: superfície elevada, texto pequeno, sombra média, raio de campo, e no máximo um
+  fade curto.
+
+**Como fazer:**
+- **Web:** o `Tooltip` e o `Popover` da biblioteca de componentes (Base UI ou Radix, pelo
+  shadcn/ui). Eles já cuidam do foco, do `Esc`, do atraso, da posição e do `role="tooltip"`. O
+  botão leva `aria-label`.
+- **Nunca o atributo `title` como dica:** não abre no teclado nem no toque, e cada leitor de tela
+  lê de um jeito. O lint barra.
+- **No celular (e no React Native) não existe tooltip.** Só com ícone, apenas as ações universais
+  (fechar, voltar, buscar, menu), com `accessibilityLabel`. O resto leva texto. A explicação vai em
+  texto de ajuda visível ou num botão de informação que abre um sheet. `accessibilityHint` diz o
+  que acontece quando a ação não é óbvia ("Abre a lista de dependentes").
+
+**A regra que fica:**
+- o axe acusa botão sem nome (`button-name`);
+- o lint barra `title` em elemento HTML (o `iframe` é a exceção: lá ele é o nome);
+- o `interface.spec.ts` foca cada botão só com ícone e reprova se ele não tiver `aria-label`, se a
+  dica não abrir no foco do teclado ou se o `Esc` não fechar;
+- a rubrica (seção 18) pergunta onde a pessoa pode ficar em dúvida e se a dica está lá.
 
 ---
 
@@ -448,15 +486,15 @@ Espaço é o que agrupa, separa e dá ritmo. Sem regra, cada tela ganha um `p-[1
 | Botão e campo | 8 a 12 px na vertical, 12 a 16 px na horizontal |
 
 - **Quem decide a distância é o pai.** Componente não tem margem externa: o pai usa `gap` no flex ou
-  no grid. Margem no componente quebra quando ele muda de lugar, e esse é o argumento do texto
-  "Margin considered harmful", de Max Stoiber. O lint barra margem em `components/ui/`.
+  no grid. Margem no componente quebra quando ele muda de lugar. O lint barra margem em
+  `components/ui/`.
 - **Largura de leitura:** texto corrido com no máximo uns 70 caracteres por linha (`max-width:
   65ch`). Formulário numa coluna só.
 - **Alinhamento:** uma borda esquerda por coluna; números alinhados à direita nas tabelas, com
   algarismos tabulares; rótulo em cima do campo.
 - **Densidade:** escolha uma (confortável ou compacta) e mantenha. Ferramenta interna pode ser
   densa, mas o alvo de toque continua com 24 px no mínimo.
-- **Duas armadilhas que o exemplo de credenciamento achou:**
+- **Duas armadilhas:**
   - filho de grid ou flex com conteúdo largo precisa de `min-width: 0` (ou coluna em
     `minmax(0, 1fr)`); senão a coluna cresce e a página rola para o lado;
   - o navegador põe margem própria em checkbox, rádio, `legend` e listas; zere essas margens, ou
@@ -485,7 +523,7 @@ rolagem dentro de outra.
 - **um sinal de que tem mais:** o último item cortado no meio ou uma sombra na borda;
 - **espaço no fim** (`padding-bottom`), para o último item não ficar embaixo de uma barra fixa;
 - **`position: relative`**, para elementos absolutos de dentro não escaparem da rolagem e
-  esticarem a página. O exemplo de credenciamento achou essa.
+  esticarem a página.
 
 **Lista longa:**
 
@@ -518,7 +556,8 @@ a primeira coluna fixa, ou cada linha vira um cartão.
 - o padding vai em `contentContainerStyle` (no `style`, ele corta o conteúdo);
 - `keyboardShouldPersistTaps="handled"`;
 - puxar para atualizar onde os dados mudam;
-- área segura embaixo.
+- a área segura de baixo no `contentContainerStyle`, para o último item passar acima da barra do
+  sistema ([seção 14](#no-celular-o-teclado-e-as-barras-do-sistema-nunca-cobrem-a-interface)).
 
 **A regra que fica:** o axe acusa área com rolagem sem acesso pelo teclado; o `inventario.mjs` lista
 as áreas com rolagem própria e as listas com mais de 50 itens no DOM; o lint barra
@@ -528,13 +567,13 @@ as áreas com rolagem própria e as listas com mais de 50 itens no DOM; o lint b
 
 ## 10. Ícones: vida com função
 
-Ícone dá vida e faz a pessoa reconhecer mais rápido, desde que tenha função. A Nielsen Norman Group
-é clara: quase nenhum ícone é universal, então o texto fica visível junto, não só no hover.
+Ícone dá vida e faz a pessoa reconhecer mais rápido, desde que tenha função. Quase nenhum ícone é
+universal, então o texto fica visível junto, não só no hover.
 
 **Onde ajudam:**
 - na navegação, com o texto ao lado;
 - nas ações frequentes, com texto; só ícone, apenas nos universais (fechar, buscar, menu, voltar),
-  e mesmo assim com nome acessível e dica;
+  e mesmo assim com nome acessível e dica ([seção 7](#dicas-tooltip-texto-de-ajuda-e-toggletip));
 - no status, junto da palavra e da cor (três sinais: um sozinho falha para alguém);
 - no tipo de arquivo ou categoria;
 - no estado vazio, como ilustração simples.
@@ -581,9 +620,6 @@ de status vem com texto.
 - o lint de emoji;
 - o axe (botão sem nome);
 - o `inventario.mjs`, que conta os tamanhos de ícone em uso (o ideal é 2 ou 3).
-
-No exemplo de credenciamento, os ícones estão na navegação, nos rótulos das pendências e na
-situação dos documentos. O check se desenha quando a última pendência é resolvida.
 
 ---
 
@@ -708,20 +744,12 @@ lado.
   e 9), não 1 nem 30;
 - a rubrica ganha a linha "Acabamento".
 
-No exemplo de credenciamento, o acabamento fez as sombras irem de 3 para 9, de propósito:
-- os botões têm relevo e afundam ao apertar;
-- os campos afundam;
-- a opção marcada e o item da navegação da etapa atual sobem;
-- a barra de emitir flutua;
-- a credencial tem a sombra longa e o brilho de um cartão de verdade.
-
 ---
 
 ## 12. Movimento
 
 Movimento bom passa despercebido: a interface só parece rápida e clara. Movimento ruim é o que dá a
-cara de IA. As regras abaixo vêm de Emil Kowalski (autor do Sonner e do Vaul) e das Web Interface
-Guidelines da Vercel.
+cara de IA.
 
 **Deve animar?**
 
@@ -791,8 +819,8 @@ seguem a configuração do sistema por padrão (`ReduceMotion.System`); não tro
 
 ## 13. Fluidez
 
-Fluidez é a interface responder antes de a pessoa duvidar. As metas abaixo são as do Google
-(Core Web Vitals, no percentil 75) e da Vercel:
+Fluidez é a interface responder antes de a pessoa duvidar. As metas valem no percentil 75 (as das
+Core Web Vitals):
 
 | Medida | Meta |
 |---|---|
@@ -810,8 +838,8 @@ O que o agente costuma esquecer:
 - **Lista longa virtualizada** a partir de uns 50 itens: TanStack Virtual na web; FlashList v2 ou
   Legend List no React Native.
 - **Imagem com largura e altura declaradas**; fonte com `preload` e `font-display: swap`.
-- **React Compiler.** A versão 1.0 (outubro de 2025) memoiza sozinha. O agente não precisa espalhar
-  `useMemo` e `useCallback`; as regras do compilador vêm no `eslint-plugin-react-hooks`.
+- **React Compiler.** Ele memoiza sozinho: o agente não espalha `useMemo` e `useCallback`. As regras
+  do compilador vêm no `eslint-plugin-react-hooks`.
 - **No React Native, medir no build de release, num Android barato.** O build de desenvolvimento é
   lento de propósito, e medir nele engana.
 
@@ -838,8 +866,8 @@ na main, e acusa a piora no PR.
 - **Conteúdo de verdade:** o texto em português é mais comprido que o em inglês; teste nome de 60
   caracteres, número grande e lista vazia. Filho de flex precisa de `min-w-0` para o `truncate`
   funcionar.
-- **No React Native:** tablet, aparelho dobrável e janela redimensionável; paisagem; o Android de
-  ponta a ponta (*edge-to-edge*); e a **fonte do sistema no tamanho máximo**. Nunca
+- **No React Native:** tablet, aparelho dobrável e janela redimensionável; paisagem; o teclado e as
+  barras do sistema (abaixo); e a **fonte do sistema no tamanho máximo**. Nunca
   `allowFontScaling={false}` em texto corrido; `maxFontSizeMultiplier` só onde o layout quebra de
   verdade.
 
@@ -848,6 +876,100 @@ telas-chave em 320, 390, 768, 1024 e 1440 px e reprova se a página rolar para o
 tiver menos de 24 × 24 px. Link no meio do texto é exceção da própria WCAG; outra exceção leva o
 atributo `data-alvo-pequeno="motivo"`, que só o humano aprova. No celular, os fluxos do Maestro
 tiram screenshot num telefone pequeno, num tablet e com a fonte no máximo.
+
+### No celular: o teclado e as barras do sistema nunca cobrem a interface
+
+O app desenha de ponta a ponta (*edge-to-edge*): no Android 16 isso é obrigatório, e no Expo, a
+partir do SDK 54, é sempre assim. A tela passa por baixo da barra de status e da barra de navegação
+(os gestos ou os três botões voltar, início e recentes). E o teclado sobe por cima do que estiver
+embaixo. Sem cuidado, o botão "Continuar" fica atrás dos botões do Android e o campo que a pessoa
+está digitando some atrás do teclado. A regra é prevenir, não corrigir depois.
+
+**Barras do sistema: a área segura**
+- **Uma biblioteca só:** `react-native-safe-area-context`, com o `SafeAreaProvider` na raiz (o
+  Expo Router já põe). Use o `useSafeAreaInsets()` ou o `SafeAreaView` dela, com `edges` explícito.
+  O `SafeAreaView` do React Native está depreciado e não protege no Android; o lint barra.
+- **Fundo pode passar por baixo das barras; texto e alvo de toque, nunca.** O fundo da tela e a
+  imagem de capa vão até a borda; o conteúdo entra com o inset.
+- **Elemento fixo embaixo** (botão principal, barra de ação, aba feita à mão):
+  `paddingBottom: insets.bottom + espaco.md`. Nunca um número fixo no lugar do inset: ele muda de
+  aparelho para aparelho, e a barra de três botões é mais alta que a de gestos.
+- **Lista que rola até o fim:** o inset de baixo vai no `contentContainerStyle`, para o último item
+  passar acima da barra. No `style`, ele corta.
+- **Sem desconto duplo:** o cabeçalho e as abas nativos (`Stack` e `NativeTabs` do Expo Router) já
+  descontam a área segura. A tela dentro deles usa só as bordas que sobram (por exemplo,
+  `edges={['bottom']}`, ou nenhuma). Desconto duplo deixa um vão.
+- **Paisagem:** `left` e `right` também, por causa do recorte da câmera e da barra de navegação de
+  lado.
+- **Modal e sheet também:** o conteúdo de baixo leva o inset.
+- **Ícones da barra de status legíveis nos dois temas:** `expo-status-bar` com `style="auto"`.
+
+**Teclado: o campo em foco sempre à vista**
+- **Uma biblioteca só:** `react-native-keyboard-controller` (a que o Expo recomenda; usa o
+  Reanimated), com o `KeyboardProvider` na raiz. O `KeyboardAvoidingView` do React Native se
+  comporta diferente em cada plataforma; o lint barra.
+- **Formulário:** `KeyboardAwareScrollView` no lugar do `ScrollView`, com `bottomOffset` (um token
+  de espaço, como `espaco.lg`). Ele rola até o campo em foco e mantém um respiro entre o campo e o
+  teclado, também quando o foco passa de um campo para o outro.
+- **Botão fixo embaixo** (Continuar, Enviar, a caixa de mensagem de um chat): `KeyboardStickyView`,
+  que sobe junto com o teclado. Fechado, o botão respeita o inset de baixo; aberto, fica colado no
+  teclado, sem o vão do inset (ajuste com o `offset` e confira no aparelho).
+- **Formulário longo:** `KeyboardToolbar`, com anterior, próximo e "Concluído" acima do teclado. O
+  teclado numérico do iPhone não tem Enter, e sem a barra a pessoa fica presa no campo.
+- **Enter leva adiante:** `returnKeyType="next"` e `onSubmitEditing` focando o próximo campo, com
+  `submitBehavior="submit"` para o teclado não fechar e abrir entre um e outro. No último campo,
+  `returnKeyType="done"` (ou `"send"`), e o Enter envia.
+- **O teclado certo para o dado:** `keyboardType` (`email-address`, `phone-pad`, `number-pad` para
+  CPF e CEP), `autoComplete` e `textContentType` (iOS) para o sistema sugerir o dado salvo, e
+  `autoCapitalize="none"` no e-mail.
+- **O primeiro toque funciona com o teclado aberto:** `keyboardShouldPersistTaps="handled"` em
+  toda rolagem que tem campo. `keyboardDismissMode="interactive"` (iOS) ou `"on-drag"` fecha o
+  teclado ao rolar.
+- **Erro depois de enviar:** o foco vai para o primeiro campo com erro, e a rolagem leva até ele
+  (`assureFocusedInputVisible()` do `KeyboardAwareScrollView`, quando o erro aparece sem o foco
+  mudar).
+- **Campo dentro de modal e de sheet:** o mesmo cuidado. O sheet sobe com o teclado.
+
+**Na web, no celular**
+- Viewport: `<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">`.
+  O `viewport-fit=cover` liga o `env(safe-area-inset-*)`, e o `interactive-widget` faz o teclado
+  encolher a página no Chrome do Android, em vez de cobri-la.
+- Barra fixa embaixo: `padding-bottom: calc(<espaço> + env(safe-area-inset-bottom))`; altura de
+  tela em `dvh`.
+- Com barra fixa embaixo, `scroll-padding-bottom` no contêiner com a altura da barra, para o campo
+  em foco não parar atrás dela.
+
+**A regra que fica:**
+- o lint (`eslint.mobile.mjs`) barra o `SafeAreaView` e o `KeyboardAvoidingView` do `react-native`;
+- um fluxo do Maestro por formulário toca no **último campo**, digita, tira screenshot com o
+  teclado aberto e toca em "Enviar" **sem** `hideKeyboard`: se o teclado cobrir o botão, o toque
+  não chega a ele e o fluxo falha;
+
+  ```yaml
+  # .maestro/telas/cadastro-teclado.yaml
+  appId: com.seuapp
+  ---
+  - launchApp
+  - tapOn:
+      id: "campo-observacoes"   # o último campo do formulário
+  - inputText: "Teste com o teclado aberto"
+  - takeScreenshot: cadastro-teclado-aberto
+  - tapOn:
+      id: "botao-continuar"     # sem hideKeyboard antes
+  - assertVisible: "Revisar dados"
+  ```
+
+- os mesmos fluxos rodam também com a **navegação de três botões** ligada, num telefone pequeno e
+  com a fonte no máximo. No Android, por `adb`:
+
+  ```bash
+  adb shell cmd overlay list | grep navbar     # os nomes no seu aparelho
+  adb shell cmd overlay enable com.android.internal.systemui.navbar.threebutton
+  adb shell cmd overlay enable com.android.internal.systemui.navbar.gestural    # volta aos gestos
+  ```
+
+- no simulador do iPhone, desligue o teclado físico (I/O, Keyboard, Connect Hardware Keyboard):
+  com ele ligado, o teclado da tela não aparece e o teste passa sem testar nada.
 
 ---
 
@@ -888,7 +1010,7 @@ no país e nos de órgãos de governo. A referência técnica é a WCAG 2.2, ní
   elemento nativo.
 - **Teclado:** tudo alcançável, foco visível (`:focus-visible`), foco preso no modal e devolvido ao
   fechar. Nunca `outline: none` sem um substituto visível.
-- **Nome acessível** em todo botão só com ícone.
+- **Nome acessível e dica** em todo botão só com ícone ([seção 7](#dicas-tooltip-texto-de-ajuda-e-toggletip)).
 - **Contraste:** 4,5:1 no texto, 3:1 em texto grande e em borda de controle. Informação nunca só
   pela cor.
 - **No React Native:** `accessibilityRole` e `accessibilityLabel`; o retorno tátil não substitui o
@@ -902,10 +1024,10 @@ no país e nos de órgãos de governo. A referência técnica é a WCAG 2.2, ní
 - **testes que buscam pelo papel e pelo nome:** `getByRole('button', { name: 'Marcar horário' })` no
   Playwright e no React Native Testing Library. Se o botão perder o nome acessível, o teste quebra.
 
-**O limite das ferramentas.** O axe pega só parte dos problemas. No teste deste repo, ele não acusou
-um texto lilás sobre um gradiente, porque não consegue medir contraste em cima de gradiente.
-Gradiente é mais um motivo para o lint barrar. Em fluxo novo ou vermelho, faça cinco minutos só com
-o teclado e cinco com o VoiceOver ou o TalkBack.
+**O limite das ferramentas.** O axe pega só parte dos problemas. Ele não mede contraste em cima de
+gradiente (mais um motivo para o lint barrar gradiente) nem o contorno de campo (por isso o teste
+de 3:1 da seção 11). Em fluxo novo ou vermelho, faça cinco minutos só com o teclado e cinco com o
+VoiceOver ou o TalkBack.
 
 ---
 
@@ -960,11 +1082,12 @@ Lint e testes garantem o piso. O resto se vê na tela. O ciclo é este:
 | Ritmo | Menos espaço dentro do grupo que entre grupos? Os alinhamentos são deliberados? |
 | Listas | Lista longa tem busca, paginação ou rolagem com motivo? Dá para rolar com o teclado? |
 | Ícones | Cada ícone ajuda a reconhecer, tem texto junto e é do mesmo conjunto? |
+| Dicas | Onde a pessoa pode ficar em dúvida, a dica está lá? O que é essencial está visível, não só no tooltip? |
 | Acabamento | Botão sobe, campo afunda? Tudo que se toca tem os estados? A elevação e os raios seguem a escala? O campo tem contorno visível? |
 | Estados | Todos os da spec existem e parecem do mesmo produto? |
 | Sinais de IA | Algum item da seção 1 apareceu sem motivo? |
 | Movimento | Só o que a spec pede; respeita a redução de movimento? |
-| Responsivo | Nada cortado, sobreposto ou rolando para o lado? |
+| Responsivo | Nada cortado, sobreposto ou rolando para o lado? No celular, o teclado e as barras do sistema deixam o campo e o botão à vista? |
 | Texto | Verbos de ação, sem enchimento, o mesmo termo no fluxo todo? |
 
 **Regressão visual só nas telas-chave.** O `toHaveScreenshot` do Playwright compara a tela com a
@@ -972,9 +1095,8 @@ referência, com as animações desligadas. Comparar tudo gera alarme falso e ni
 **Atualizar a referência é mudar teste:** o PR fica amarelo e explica o porquê (Fase 8). Sem essa
 regra, o agente "resolve" a diferença atualizando a referência, e a regressão vira enfeite.
 
-**Opcional:** o Impeccable, de Paul Bakaus, tem um detector que procura padrões de "feito por IA"
-sem usar modelo (`npx impeccable detect src/`). Confira a licença da versão antes de usar, porque
-ela mudou entre versões.
+**Opcional:** o detector do Impeccable procura padrões de "feito por IA" sem usar modelo
+(`npx impeccable detect src/`). Confira a licença da versão antes de usar.
 
 ---
 
@@ -1020,17 +1142,6 @@ Cada PR traz o inventário e a grade de antes e de depois, e o risco amarelo (Fa
 a zero, e o `inventario.mjs --comparar docs/design/inventario.json` no CI reprova o PR que fizer
 algum número subir.
 
-**No próprio exemplo de credenciamento**, que já tinha sido feito seguindo este arquivo, o
-inventário achou o que o olho não viu:
-
-| Medida | Antes | Depois do tapa |
-|---|---|---|
-| Tamanhos de fonte | 9 | 5 |
-| Pesos de fonte | 4 | 2 |
-| Valores de espaço | 16 | 7 |
-| Espaços fora da escala de 4 px | 8 | 0 |
-| Tamanhos de ícone | 0 (sem ícones) | 2 |
-
 ---
 
 ## 20. O stack em novembro de 2026
@@ -1062,6 +1173,7 @@ do pacote, em `node_modules/next/dist/docs`.
 | Controles nativos | `@expo/ui` (SwiftUI e Jetpack Compose) | Confira o que já é estável na sua versão |
 | Animação | Reanimated 4 (transições e animações no estilo) com Gesture Handler | Exige a Nova Arquitetura |
 | Listas | FlashList v2 ou Legend List | Sem estimar o tamanho dos itens |
+| Teclado e área segura | `react-native-keyboard-controller` e `react-native-safe-area-context` | O `KeyboardAvoidingView` e o `SafeAreaView` do React Native, não (o lint barra) |
 | Estilo | `StyleSheet` com o tema tipado; Unistyles 3; NativeWind (a v5 ainda em prévia); Tamagui para web e celular juntos | |
 | Plataforma | Liquid Glass do iOS (revisto no iOS 27) e Material 3 Expressive no Android | Use o componente nativo em vez de imitar |
 | Vidro | `expo-glass-effect` | Não anime a opacidade do próprio `GlassView` (o efeito some); anime um contêiner em volta |
@@ -1091,8 +1203,9 @@ playbook: nenhuma barreira enfraquecida, regra nova com muitas violações entra
    CI. Mostre cada regra FALHANDO num exemplo ruim e PASSANDO no bom. Onde houver muitas
    violações, a regra entra como aviso e o número não pode subir.
 5. Testes de tela: interface.spec.ts com as telas-chave do feature map; no celular, fluxos do
-   Maestro com screenshot em telefone pequeno, tablet e fonte no máximo. Mostre um teste
-   reprovando de propósito antes de aprovar.
+   Maestro com screenshot em telefone pequeno, tablet e fonte no máximo, e um fluxo por
+   formulário com o teclado aberto no último campo e a navegação de três botões (seção 14).
+   Mostre um teste reprovando de propósito antes de aprovar.
 6. Teste de tarefa: para as 3 telas mais usadas, a tarefa principal só com teclado, com orçamento
    de passos (seção 3). Se o teste mostrar foco perdido, proponha a correção, mas não aplique.
 7. Inventário: inventario.mjs nas telas-chave, salvo em docs/design/inventario.json, e o
@@ -1118,7 +1231,9 @@ e tirar screenshots para uma pasta fora do git.
 3. Avalie cada tela com a rubrica da seção 18 do ui-ux.md e a lista de sinais da seção 1.
 4. No código, conte: cores soltas (hex, rgb), valores arbitrários, classes da paleta padrão,
    transition-all, animação de propriedade de layout, div com onClick, imagem sem alt, botão só
-   com ícone sem nome, emoji usado como ícone, bibliotecas de ícone diferentes.
+   com ícone sem nome ou sem dica, title usado como dica, emoji usado como ícone, bibliotecas de
+   ícone diferentes. No React Native: SafeAreaView ou KeyboardAvoidingView do react-native,
+   padding de área segura com número fixo, formulário sem KeyboardAwareScrollView.
 5. Controles (seção 7): select com até 5 opções, chave em formulário com "Salvar", calendário em
    data de nascimento, type="number" em CPF, CEP ou cartão, placeholder no lugar de rótulo.
 6. Listas e rolagem (seção 9): listas longas sem busca, paginação ou virtualização; áreas com
@@ -1204,6 +1319,9 @@ Não comece a passada seguinte sem o meu OK.
 | Sombra só dos tokens, numa escala de elevação; relevo pela classe do tema | Reset `--shadow-*` e `no-unknown-classes`; `inventario.mjs` | 2 |
 | Raio só da escala; nada de `rounded-xl` nem raio arbitrário | Reset `--radius-*`; `no-unknown-classes` e `no-restricted-classes` | 2 |
 | Todo campo tem contorno de 3:1 (WCAG 1.4.11), nos dois temas | `interface.spec.ts` | 5 |
+| Botão só com ícone tem nome e dica, que abre no foco e fecha com `Esc` (WCAG 1.4.13); nada de `title` como dica | `interface.spec.ts`; axe (`button-name`); `no-restricted-syntax` | 2 e 5 |
+| No React Native, área segura e teclado só pelas bibliotecas | `no-restricted-imports` (`SafeAreaView`, `KeyboardAvoidingView`) | 2 |
+| Nada atrás do teclado nem das barras do sistema | Maestro: o último campo com o teclado aberto, a navegação de três botões, telefone pequeno e fonte no máximo | 5 e 6 |
 | CPF, CEP e códigos como texto com `inputmode="numeric"` | `no-restricted-syntax` | 2 |
 | A tarefa principal só com teclado, dentro do orçamento de passos | Teste de tarefa no Playwright | 5 |
 | O inventário não piora | `inventario.mjs --comparar` no CI | 2 e 8 |
@@ -1217,7 +1335,7 @@ Não comece a passada seguinte sem o meu OK.
 | Protótipo | A direção rápida e o tema com o reset: dez minutos que já tiram o roxo |
 | Projeto pessoal | Mais o lint de tokens e o ciclo de screenshot |
 | Produto web | Tudo |
-| App mobile | Tudo, com os componentes nativos, o Maestro e o teste com a fonte no máximo e no tablet |
+| App mobile | Tudo, com os componentes nativos, o Maestro e o teste com a fonte no máximo, no tablet, com o teclado aberto e com a navegação de três botões |
 | Landing page, marketing | Direção forte, um momento de movimento orquestrado, LCP e CLS |
 | Painel interno, admin | Densidade, tabelas, `tabular-nums`, teclado; quase nenhuma animação |
 | Biblioteca de componentes | Storybook com uma história por estado, regressão visual, acessibilidade e tokens como API |
@@ -1228,8 +1346,7 @@ Não comece a passada seguinte sem o meu OK.
 ## Fontes
 
 - Anthropic: [Improving frontend design through Skills](https://claude.com/resources/articles/improving-frontend-design-through-skills) e a skill [frontend-design](https://github.com/anthropics/skills/tree/main/skills/frontend-design) (os sinais de IA e o processo em duas passadas)
-- Vercel: [Teaching agents product design at Vercel](https://vercel.com/blog/teaching-agents-product-design-at-vercel) (jun/2026), [How our agents build on-brand pages with design.md](https://vercel.com/blog/how-our-agents-build-on-brand-pages-with-design-md), [AGENTS.md outperforms skills in our agent evals](https://vercel.com/blog/agents-md-outperforms-skills-in-our-agent-evals) e a [cobertura do The New Stack](https://thenewstack.io/vercel-agent-design-guidance/) (os 57%)
-- Vercel: [Web Interface Guidelines](https://vercel.com/design/guidelines) ([repositório](https://github.com/vercel-labs/web-interface-guidelines))
+- Vercel: [Teaching agents product design at Vercel](https://vercel.com/blog/teaching-agents-product-design-at-vercel) (jun/2026), [How our agents build on-brand pages with design.md](https://vercel.com/blog/how-our-agents-build-on-brand-pages-with-design-md), [AGENTS.md outperforms skills in our agent evals](https://vercel.com/blog/agents-md-outperforms-skills-in-our-agent-evals)- Vercel: [Web Interface Guidelines](https://vercel.com/design/guidelines) ([repositório](https://github.com/vercel-labs/web-interface-guidelines))
 - Emil Kowalski: [Great animations](https://emilkowal.ski/ui/great-animations) e as [skills de animação](https://github.com/emilkowalski/skills)
 - ibelick: [ui-skills](https://github.com/ibelick/ui-skills) (a skill `baseline-ui`)
 - Paul Bakaus: [Skill engineering and the case against one-shot AI design](https://www.latent.space/p/skill-engineering-design) (Latent Space) e o [Impeccable](https://github.com/pbakaus/impeccable)
@@ -1251,3 +1368,5 @@ Não comece a passada seguinte sem o meu OK.
 - Jon Yablonski: [Laws of UX](https://lawsofux.com/) (Fitts, Hick, Jakob, Postel, pico e fim)
 - Max Stoiber: [Margin considered harmful](https://mxstbr.com/thoughts/margin) e [Gap is the new margin](https://frontendmasters.com/blog/gap-is-the-new-margin/) (Frontend Masters)
 - Expo: [Symbols](https://docs.expo.dev/versions/latest/sdk/symbols/) (SF Symbols e animações no iOS)
+- Dicas: [WCAG 1.4.13, conteúdo no hover ou no foco](https://www.w3.org/WAI/WCAG22/Understanding/content-on-hover-or-focus.html); Nielsen Norman Group, [tooltip guidelines](https://www.nngroup.com/articles/tooltip-guidelines/); Heydon Pickering, [Tooltips & Toggletips](https://inclusive-components.design/tooltips-toggletips/); o Tooltip do [Base UI](https://base-ui.com/react/components/tooltip) e do [Radix](https://www.radix-ui.com/primitives/docs/components/tooltip)
+- Teclado e barras do sistema: Expo, [keyboard handling](https://docs.expo.dev/guides/keyboard-handling/), [safe areas](https://docs.expo.dev/develop/user-interface/safe-areas/) e [edge-to-edge no Android](https://expo.dev/blog/edge-to-edge-display-now-streamlined-for-android); [react-native-keyboard-controller](https://kirillzyusko.github.io/react-native-keyboard-controller/); [react-native-safe-area-context](https://github.com/AppAndFlow/react-native-safe-area-context); Android, [edge-to-edge](https://developer.android.com/develop/ui/views/layout/edge-to-edge); Chrome, [o teclado e o viewport](https://developer.chrome.com/blog/viewport-resize-behavior)

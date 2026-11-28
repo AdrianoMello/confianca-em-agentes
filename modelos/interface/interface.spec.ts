@@ -71,6 +71,30 @@ for (const { nome, rota } of TELAS) {
       });
     }
 
+    test("botão só com ícone tem nome e mostra a dica no foco; Esc fecha (WCAG 1.4.13)", async ({ page }) => {
+      await page.goto(rota);
+      const problemas: string[] = [];
+      for (const alvo of await page.locator('button, a[href], [role="button"]').all()) {
+        if (!(await alvo.isVisible()) || (await alvo.innerText()).trim()) continue;
+        const resumo = (await alvo.evaluate((el) => el.outerHTML)).slice(0, 70);
+        const rotulo = ((await alvo.getAttribute("aria-label")) ?? "").trim();
+        if (!rotulo) { problemas.push(`${resumo}: sem aria-label`); continue; }
+        // Exceção à dica (nunca ao nome) leva data-sem-dica="motivo", e quem aprova é o humano.
+        if (await alvo.getAttribute("data-sem-dica")) continue;
+        await alvo.focus();
+        const dica = page.locator('[role="tooltip"]').filter({ hasText: rotulo }).first();
+        try {
+          await dica.waitFor({ state: "visible", timeout: 1500 });
+        } catch {
+          problemas.push(`${resumo}: a dica não aparece no foco do teclado`);
+          continue;
+        }
+        await page.keyboard.press("Escape");
+        if (await dica.isVisible()) problemas.push(`${resumo}: Esc não fecha a dica`);
+      }
+      expect(problemas).toEqual([]);
+    });
+
     if (REGRESSAO.includes(nome)) {
       for (const largura of [390, 1440]) {
         test(`${largura}px: igual à referência`, async ({ page }) => {

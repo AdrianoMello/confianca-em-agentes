@@ -39,55 +39,18 @@ Abra o `index.html` no navegador. Não precisa de build.
 - **Acabamento:** a luz vem de cima. O botão sobe e afunda ao apertar, o campo afunda, o que está
   selecionado sobe um nível, e a credencial parece um cartão de verdade.
 
-## Como foi feito (o ciclo do `ui-ux.md`)
+## Como verificar
 
-1. **Direção e `DESIGN.md`:** ferramenta de uso intenso. Cor só para status e para o tipo de
-   credencial; botão em tinta; quase nenhum movimento. O lint do DESIGN.md passa sem avisos e sem
-   contraste abaixo do AA nos dois temas.
-2. **Testes de tela:** o `verificar.mjs` confere:
-   - larguras de 320 a 1440 px e alvos de toque;
-   - o axe nos três casos, em claro e escuro;
-   - os fluxos de ponta a ponta e as regras de dependente;
-   - um **teste de tarefa**: abrir a Ana pelo CPF, resolver e emitir só com o teclado, em até 8
-     teclas.
-3. **O que os testes acharam e foi corrigido:**
-   - A página rolava 258 px para o lado no celular. Havia duas causas: a coluna do grid crescia
-     até a largura da tabela, e um texto só para leitor de tela escapava do contêiner de rolagem.
-   - O botão "Emitir" estava marcado como desabilitado, mas continuava clicável. Para o leitor de
-     tela, isso é contraditório.
-   - Rádio e checkbox dentro de `<label>` eram acusados como alvos pequenos. O alvo real é o
-     rótulo, e o `modelos/interface/interface.spec.ts` foi corrigido para medir o rótulo.
-4. **O que só o olho achou:**
-   - A contagem do agente subia quando quem preenchia era o atendente.
-   - O placar mostrava "0" em vermelho.
-   - Um título ficou colado no campo de cima.
-   - No celular, as pendências ficavam no fim da página. Agora vêm logo depois do resumo.
-   - A tabela de documentos escondia a coluna de situação.
-   - O cartão tinha um vazio no meio. O QR maior resolveu.
-5. **O tapa de design (seção 19 do `ui-ux.md`):** o inventário mostrou que o próprio exemplo fugia
-   do seu DESIGN.md. Foi arrumado numa passada, sem mudar comportamento:
+O `verificar.mjs` confere:
+- larguras de 320 a 1440 px e alvos de toque;
+- o axe nos três casos, em claro e escuro;
+- o contorno dos campos com 3:1, nos dois temas;
+- os fluxos de ponta a ponta e as regras de dependente;
+- o **teste de tarefa**: abrir a Ana pelo CPF, resolver e emitir só com o teclado, em até 8 teclas.
 
-   | Medida | Antes | Depois |
-   |---|---|---|
-   | Tamanhos de fonte | 9 | 5 |
-   | Pesos de fonte | 4 | 2 |
-   | Valores de espaço | 16 | 7 |
-   | Espaços fora da escala de 4 px | 8 | 0 |
-   | Tamanhos de ícone | 0 | 2 |
-
-   Parte das sobras eram margens que o próprio navegador põe em checkbox e `legend`.
-6. **O teste de tarefa obrigou a melhorar o uso:** antes, chegar às pendências pelo teclado pedia
-   dezenas de `Tab`. Agora o foco segue o atendimento.
-7. **O acabamento ("falta CSS", seção 11 do `ui-ux.md`):**
-   - os botões têm relevo nos quatro estados e afundam ao apertar;
-   - os campos afundam;
-   - a opção marcada e a etapa atual da navegação sobem;
-   - a barra de emitir flutua;
-   - a credencial tem sombra longa e o brilho de um cartão.
-
-   As sombras foram de 3 para 9 de propósito: são três níveis de elevação mais os estados. Num
-   projeto com o `inventario.mjs --comparar` no CI, esse PR atualiza a linha de base e diz o
-   porquê.
+O `inventario.mjs` mede o que a página usa de fato. Os números esperados, pelo `DESIGN.md` daqui:
+5 tamanhos de fonte, 2 pesos, nenhum espaço fora da escala de 4 px, 2 tamanhos de ícone e de 6 a 9
+sombras (três níveis de elevação mais os estados).
 
 ```bash
 # num terminal, nesta pasta

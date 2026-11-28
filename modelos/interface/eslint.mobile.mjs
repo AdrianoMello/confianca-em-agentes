@@ -32,11 +32,23 @@ export default defineConfig([
         },
       ],
       "no-restricted-imports": ["error", {
-        paths: [{
-          name: "react-native",
-          importNames: ["Animated", "TouchableOpacity", "TouchableHighlight"],
-          message: "Animação com Reanimated (roda na thread de UI); toque com Pressable e o feedback do tema.",
-        }],
+        paths: [
+          {
+            name: "react-native",
+            importNames: ["Animated", "TouchableOpacity", "TouchableHighlight"],
+            message: "Animação com Reanimated (roda na thread de UI); toque com Pressable e o feedback do tema.",
+          },
+          {
+            name: "react-native",
+            importNames: ["SafeAreaView"],
+            message: "Use react-native-safe-area-context (SafeAreaView ou useSafeAreaInsets): o do React Native não protege do Android e está depreciado.",
+          },
+          {
+            name: "react-native",
+            importNames: ["KeyboardAvoidingView"],
+            message: "Use react-native-keyboard-controller: KeyboardAwareScrollView em formulário, KeyboardStickyView no botão fixo embaixo.",
+          },
+        ],
       }],
     },
   },
